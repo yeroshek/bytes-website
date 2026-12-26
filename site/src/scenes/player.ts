@@ -292,7 +292,8 @@ const mounted = Object.fromEntries(
     let last = 0;
     let frame = 0;
     const step = (now: number) => {
-      t = (t + Math.min(0.1, (now - last) / 1000)) % player.length;
+      // A frame's time can be earlier than the clock was when it was asked for.
+      t = (t + Math.max(0, Math.min(0.1, (now - last) / 1000))) % player.length;
       last = now;
       player.seek(t);
       frame = requestAnimationFrame(step);
