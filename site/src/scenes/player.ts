@@ -1,0 +1,236 @@
+/**
+ * Plays every scene on the page, each only while it is on screen. A scene is a function of its time and nothing
+ * else (`seek`), so videos/film.mjs films it frame by frame; under Reduce Motion it stands still at `still`.
+ */
+import themes from "../themes.json";
+import { BAR, bar, dated, layout, palette, popover, uiAt, type Rect, type Scene, type Ui } from "./draw";
+
+const scenes = Object.fromEntries(
+  Object.entries(import.meta.glob<Scene>("./*.json", { eager: true, import: "default" })).map(([path, scene]) => [
+    path.slice(2, -5),
+    scene,
+  ]),
+);
+
+/** From 0 to 1, a spring that settles without swinging: half a second or so. */
+const spring = (seconds: number) => (seconds <= 0 ? 0 : 1 - Math.exp(-13 * seconds) * (1 + 13 * seconds));
+const mix = (a: number, b: number, p: number) => a + (b - a) * p;
+/** Shown at `at`, gone `hold` seconds later. */
+const blink = (since: number, hold: number) => Math.max(0, Math.min(1, since / 0.12, (hold - since) / 0.3));
+
+const THEME = { bg: "--bg", textPrimary: "--text", primary: "--primary", onPrimary: "--on-primary", warning: "--warning", agent: "--agent" };
+const paint = (device: HTMLElement, name?: string) => {
+  const theme = themes.find((each) => each.name === name);
+  Object.entries(THEME).forEach(([key, property]) =>
+    theme ? device.style.setProperty(property, theme.color[key as keyof typeof THEME]) : device.style.removeProperty(property),
+  );
+  device.style.colorScheme = theme?.scheme ?? "";
+};
+
+const mount = (root: HTMLElement, scene: Scene) => {
+  const find = (selector: string) => root.querySelector<HTMLElement>(selector);
+  const mac = find(".mac");
+  const phone = find(".phone");
+  const size = scene.size ?? [0, 0];
+
+  /** Redraws an element when what it shows changed. */
+  const drawn = new Map<Element, string>();
+  const draw = (el: HTMLElement | null, html: string) => {
+    if (!el || drawn.get(el) === html) return;
+    drawn.set(el, html);
+    el.innerHTML = html;
+  };
+
+  const sheets = Object.entries(scene.frames).map(([sheet, frames]) => ({
+    note: root.querySelector<HTMLElement>(`[data-sheet="${sheet}"]`)!,
+    frames,
+    shown: null as null | (typeof frames)[number],
+    /** The lines a move is still sliding, from where they were. */
+    sliding: [] as [HTMLElement, number][],
+  }));
+  const line = (i: number) => {
+    const holder = document.createElement("template");
+    holder.innerHTML = dated(scene.lines[i]);
+    return holder.content.firstChild as HTMLElement;
+  };
+  const write = (sheet: (typeof sheets)[number], t: number) => {
+    const next = sheet.frames.findLast(([at]) => at <= t)!;
+    const { children } = sheet.note;
+    if (next !== sheet.shown) {
+      sheet.sliding.forEach(([el]) => (el.style.translate = ""));
+      const was = sheet.shown?.[1] ?? [];
+      const tops = new Map(next[2] ? was.map((id, i) => [id, (children[i] as HTMLElement).offsetTop]) : []);
+      while (children.length > next[1].length) children[children.length - 1].remove();
+      // Only the lines that changed, so the rest of the page is left alone.
+      next[1].forEach((id, i) => {
+        if (id === was[i] && children[i]) return;
+        if (children[i]) children[i].replaceWith(line(id));
+        else sheet.note.append(line(id));
+      });
+      sheet.sliding = next[1].flatMap((id, i) => {
+        const el = children[i] as HTMLElement;
+        const top = tops.get(id);
+        return top === undefined || top === el.offsetTop ? [] : [[el, top - el.offsetTop] as [HTMLElement, number]];
+      });
+      sheet.shown = next;
+    }
+    const left = 1 - spring(t - next[0]);
+    sheet.sliding.forEach(([el, from]) => (el.style.translate = left > 0.001 ? `0 ${from * left}px` : ""));
+  };
+
+  /** An element's place in its device's points. */
+  const placed = (device: HTMLElement, el: Element) => {
+    const [outer, inner] = [device.getBoundingClientRect(), el.getBoundingClientRect()];
+    const scale = outer.width / device.offsetWidth;
+    const [x, y] = [(inner.left - outer.left) / scale, (inner.top - outer.top) / scale];
+    return { x, y, w: inner.width / scale, h: inner.height / scale };
+  };
+  /** Where each click landed, kept: what it was on may be gone after it. */
+  const landed: ReturnType<typeof placed>[] = [];
+  const aim = (k: number) => {
+    const [, on, selector, text, inside] = scene.hands[k];
+    const device = on === "mac" ? mac! : phone!;
+    const found = [...device.querySelectorAll(selector)].find((el) => !text || el.textContent!.includes(text));
+    const el = inside ? found?.querySelector(inside) : found;
+    if (el) landed[k] = placed(device, el);
+    return landed[k];
+  };
+  const middle = ({ x, y, w, h }: ReturnType<typeof placed>) => [x + Math.min(w / 2, 130), y + h / 2];
+
+  const hand = (on: "mac" | "phone", t: number) => {
+    const el = find(on === "mac" ? ".pointer" : ".tap");
+    const mine = scene.hands.flatMap((each, k) => (each[1] === on ? [k] : []));
+    if (!el || !mine.length) return;
+    const next = mine.findIndex((k) => scene.hands[k][0] >= t);
+    const k = next < 0 ? mine.at(-1)! : mine[next];
+    const at = scene.hands[k][0];
+    const to = t <= at ? aim(k) : landed[k];
+    if (!to) return;
+    const [x, y] = middle(to);
+    const near = Math.min(...mine.map((each) => Math.abs(scene.hands[each][0] - t)));
+    const press = Math.max(0, 1 - near / 0.14);
+    if (on === "phone") {
+      // A finger only comes down, just before its tap, and lifts just after.
+      const last = next > 0 && t - scene.hands[mine[next - 1]][0] < at - t ? landed[mine[next - 1]] : to;
+      const [fx, fy] = middle(last ?? to);
+      el.style.transform = `translate(${fx}px, ${fy}px) scale(${1.3 - 0.3 * press})`;
+      el.style.opacity = String(Math.max(0, Math.min(1, (0.36 - near) / 0.2)));
+      return;
+    }
+    const before = next < 0 ? null : landed[mine[next - 1]];
+    const [fx, fy] = before ? middle(before) : [size[0] * 0.62, size[1] * 0.82];
+    const p = next < 0 ? 1 : spring((t - (at - 0.95)) / 1.25);
+    el.style.transform = `translate(${mix(fx, x, p)}px, ${mix(fy, y, p)}px) scale(${1 - 0.14 * press})`;
+  };
+
+  const panes = [...root.querySelectorAll<HTMLElement>(".pane")];
+  const place = (state: Ui, before: Ui, p: number) => {
+    const [from, to] = [layout(before, size), layout(state, size)];
+    panes.forEach((pane) => {
+      const id = pane.dataset.note!;
+      const now = to.get(id);
+      pane.hidden = !now;
+      if (!now) return;
+      const was = from.get(id) ?? now;
+      const at = (key: keyof Rect) => mix(was[key], now[key], p);
+      pane.style.cssText = `left:${at("x")}px;top:${at("y")}px;width:${at("w")}px;height:${at("h")}px;opacity:${at("shown")};z-index:${Number(id === state.active)}`;
+      pane.classList.toggle("active", id === state.active);
+      const status = pane.querySelector<HTMLElement>(".status")!;
+      status.textContent = state.status?.[id] ?? "";
+      status.hidden = !status.textContent;
+    });
+  };
+  /** Where a tile too narrow for the window looks: at the open palette, else the active note. */
+  const focus = (state: Ui) => {
+    if (state.palette?.kind === "list") return size[0] - 16 - Math.min(520, size[0] - 32) / 2;
+    const { x, w } = layout(state, size).get(state.active)!;
+    return x + w / 2;
+  };
+
+  const float = find(".float");
+  const hang = () => {
+    const el = float?.firstElementChild as HTMLElement | null;
+    if (!el || !mac) return;
+    const caret = el.matches(".when") && mac.querySelector(".pane.active .caret");
+    const under = caret ? placed(mac, caret) : el.matches(".popover") ? landed[lastHand] : null;
+    if (!under) return;
+    const x = Math.min(Math.max(under.x + (caret ? -16 : Math.min(under.w / 2, 200) - 160), 16), size[0] - el.offsetWidth - 16);
+    const below = under.y + under.h + 10;
+    el.style.left = `${x}px`;
+    el.style.top = `${below + el.offsetHeight + 10 < size[1] ? below : under.y - el.offsetHeight - 10}px`;
+  };
+  let lastHand = 0;
+  let theme: string | undefined;
+
+  const seek = (t: number) => {
+    const { state, laidOut, pressed, changed } = uiAt(scene, t);
+    lastHand = scene.hands.findLastIndex(([at]) => at <= t);
+    if (mac) {
+      if (state.theme !== theme) paint(mac, (theme = state.theme));
+      draw(find(".bar"), bar(scene, state));
+      const moving = t - laidOut < 1;
+      place(state, moving ? uiAt(scene, laidOut - 0.001).state : state, moving ? spring(t - laidOut) : 1);
+      mac.classList.toggle("cards", !state.single && state.tabs.length > 1);
+      mac.classList.toggle("asking", Boolean(state.palette || state.popover));
+    }
+    sheets.forEach((sheet) => write(sheet, t));
+    if (mac) {
+      const tile = mac.parentElement!.parentElement!.clientWidth;
+      const scale = mac.getBoundingClientRect().width / size[0];
+      const spare = Math.max(0, size[0] * scale - tile + 32);
+      const from = uiAt(scene, changed - 0.001).state;
+      const look = mix(changed > 0 ? focus(from) : focus(state), focus(state), spring(t - changed));
+      mac.parentElement!.style.translate = spare ? `${spare / 2 - Math.max(0, Math.min(spare, look * scale - tile / 2 + 16))}px` : "";
+      scene.scrolls.forEach(([at, note, y], k) => {
+        if (t < at && k) return;
+        const from = scene.scrolls.slice(0, k).findLast((each) => each[1] === note)?.[2] ?? 0;
+        find(`[data-sheet="mac/${note}"]`)!.style.translate = `0 ${-mix(from, y, spring((t - at) / 1.8))}px`;
+      });
+      draw(float, palette(state.palette) || popover(state.popover));
+      hang();
+      hand("mac", t);
+    }
+    if (phone) {
+      const key = scene.ui.findLast(([at, patch]) => at <= t && patch.keyboard !== undefined);
+      const p = key ? spring(t - key[0]) : 0;
+      phone.style.setProperty("--keyboard", String(key?.[1].keyboard === false ? 1 - p : p));
+      phone.classList.toggle("typing", state.keyboard === true);
+      hand("phone", t);
+    }
+    const keys = find(".keys")!;
+    if (state.keys) keys.textContent = state.keys;
+    keys.style.opacity = String(blink(t - pressed, 1.7));
+    // The end fades into the start.
+    root.style.setProperty("--shown", String(Math.max(0, Math.min(1, t / 0.3, (scene.length - t) / 0.3))));
+  };
+  return { seek, length: scene.length, still: scene.still };
+};
+
+const mounted = Object.fromEntries(
+  [...document.querySelectorAll<HTMLElement>("[data-scene]")].map((root) => {
+    const player = mount(root, scenes[root.dataset.scene!]);
+    let t = 0;
+    let last = 0;
+    let frame = 0;
+    const step = (now: number) => {
+      t = (t + Math.min(0.1, (now - last) / 1000)) % player.length;
+      last = now;
+      player.seek(t);
+      frame = requestAnimationFrame(step);
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Up to it, not only at it: a click lands where the ones before it left the pointer.
+      for (let at = 0; at < player.still; at += 0.1) player.seek(at);
+      player.seek(player.still);
+    } else {
+      new IntersectionObserver(([entry]) => {
+        cancelAnimationFrame(frame);
+        if (!entry.isIntersecting) return;
+        last = performance.now();
+        frame = requestAnimationFrame(step);
+      }).observe(root);
+    }
+    return [root.dataset.scene!, player];
+  }),
+);
+Object.assign(window, { scenes: mounted });

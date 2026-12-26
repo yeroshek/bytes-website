@@ -54,7 +54,6 @@ body {
 }
 h1,
 h2,
-h3,
 p,
 ul,
 dl,
@@ -72,12 +71,6 @@ h2 {
   font-weight: 650;
   text-wrap: balance;
 }
-h3 {
-  font-size: 21px;
-  line-height: 1.3;
-  letter-spacing: -0.012em;
-  font-weight: 620;
-}
 p {
   text-wrap: pretty;
 }
@@ -93,14 +86,6 @@ input {
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
-}
-/* A note's title, in the windows drawn on the page. */
-.sheet {
-  margin-bottom: 14px;
-  font-size: 24px;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-  font-weight: 650;
 }
 .muted {
   color: var(--muted);
@@ -122,9 +107,6 @@ main {
   overflow: clip;
 }
 @media (min-width: 900px) {
-  .third {
-    grid-column: span 4;
-  }
   .five {
     grid-column: span 5;
   }

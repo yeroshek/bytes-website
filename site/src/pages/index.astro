@@ -1,7 +1,6 @@
 ---
 import "../styles/global.css";
-import Pair from "../components/Pair.astro";
-import Review from "../components/Review.astro";
+import Scene from "../components/Scene.astro";
 import Themes from "../components/Themes.astro";
 import Waitlist from "../components/Waitlist.astro";
 
@@ -9,12 +8,25 @@ const title = "Bytes. Notes and tasks in plain Markdown.";
 const description =
   "A native Mac and iPhone app for the Markdown folder you already have. Tasks are built in, and the AI edits instead of writing for you.";
 
-const keys = [
-  ["⌘O", "Open a note"],
-  ["⌘P", "Run any command"],
-  ["⌘L", "Go to a folder"],
-  ["⌘R", "Schedule a task"],
-];
+/** The app's features, each shown by its own scene: columns of twelve, title, one line, what the scene shows. */
+const features = [
+  ["edit", 5, "Markdown, drawn as you type", "The marks step aside until you need them.",
+    "Markdown is typed in a note and drawn at once; the Format list turns a line into a quote."],
+  ["panes", 7, "One note, or all of them", "⌘⇧↩ puts your tabs side by side, and back.",
+    "Three tabs switch between one note over the window and three side by side."],
+  ["schedule", 7, "Say when, move on", "Type +3, mon or 2w. The task shows up that day, and is one task in both notes.",
+    "A task is scheduled three days on, appears in that day's note, and is ticked in both."],
+  ["tasks", 5, "Tasks that hold things", "Notes, checklists, and an order you can drag.",
+    "A task opens to its notes and checklist, two steps are ticked, and another task is moved up the list."],
+  ["review", 7, "AI edits. You write.", "Jay suggests, you decide. What an AI wrote keeps its own colour.",
+    "Jay's first suggestion is accepted, its second is rejected."],
+  ["phone", 5, "The same notes on iPhone", "Your folder, in step through iCloud.",
+    "A task is typed on an iPhone, and two are ticked."],
+  ["note", 5, "It all fits in one note", "Tables, code, comments, frontmatter.",
+    "A row is typed into a table, and a comment is read and resolved."],
+  ["keys", 7, "Hands on the keyboard", "Every note and every command, a few letters away.",
+    "A note is opened by typing three letters, and a command is run the same way."],
+] as const;
 
 const questions = [
   [
@@ -50,100 +62,36 @@ const questions = [
   </head>
   <body>
     <main>
-      <section class="tile five hero">
-        <img src="/icon.svg" alt="" width="76" height="76" />
-        <h1>Notes and tasks in plain Markdown.</h1>
-        <p class="lead">{description}</p>
-        <Waitlist />
-      </section>
-
-      <div class="seven"><Pair /></div>
-
-      <section class="tile roll">
-        <div class="head">
-          <h2>Yesterday's loose ends, moved to today.</h2>
-          <p class="muted">
-            Today's note counts what you didn't finish. Click the count, untick what no longer
-            matters, and the rest comes with you.
-          </p>
+      <section class="tile hero">
+        <div>
+          <img src="/icon.svg" alt="" width="76" height="76" />
+          <h1>Notes and tasks in plain Markdown.</h1>
         </div>
-        <div class="film">
-          <video src="/videos/rollover.mp4" poster="/videos/rollover.jpg" width="1920" height="1080"
-            muted loop playsinline preload="none"
-            aria-label="Three unfinished tasks from yesterday's note are rolled over into today's note."
-          ></video>
-          <button aria-label="Play video">
-            <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
-              <path class="play" d="M4 2.5v11l9.5-5.5z"></path>
-              <path class="pause" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"></path>
-            </svg>
-          </button>
+        <div>
+          <p class="lead">A native Mac and iPhone app for the folder you already have.</p>
+          <Waitlist />
         </div>
       </section>
 
-      <section class="tile third card">
-        <pre class="figure" aria-label="A note as it is on disk"><code><b># Valencia</b>
+      <div class="wide">
+        <Scene name="main" label="A morning in Bytes on a Mac, with an iPhone in step: a task is typed, yesterday's are rolled over, a suggestion is accepted, a note with a table is opened, and the theme is changed." />
+      </div>
 
-- [x] Train tickets
-- [ ] Table for paella
+      {
+        features.map(([name, columns, heading, line, label]) => (
+          <section class="tile feature" style={`--columns:${columns}`}>
+            <header>
+              <h2>{heading}</h2>
+              <p class="muted">{line}</p>
+            </header>
+            <Scene name={name} label={label} />
+          </section>
+        ))
+      }
 
-Walk the Turia gardens,
-see [[Reading list]].</code></pre>
-        <h3>Your folder, as it is</h3>
-        <p class="muted">
-          Open the Obsidian or Markdown folder you already have. Nothing to import, and nothing to
-          export if you leave.
-        </p>
-      </section>
-
-      <section class="tile third card">
-        <dl class="figure rows">
-          {keys.map(([key, does]) => <div><dt><kbd>{key}</kbd></dt><dd>{does}</dd></div>)}
-        </dl>
-        <h3>Hands on the keyboard</h3>
-        <p class="muted">
-          Everything in the Mac app is a command, and every command can be typed. No Electron, just
-          a Mac app that acts like one.
-        </p>
-      </section>
-
-      <section class="tile third card">
-        <dl class="figure rows dates">
-          <div><dt><kbd>tod</kbd></dt><dd>Today</dd></div>
-          <div><dt><kbd>tom</kbd></dt><dd data-days="1">Tomorrow</dd></div>
-          <div><dt><kbd>in 3 days</kbd></dt><dd data-days="3">Three days from now</dd></div>
-          <div><dt><kbd>+2w</kbd></dt><dd data-days="14">Two weeks from now</dd></div>
-        </dl>
-        <h3>Say when, move on</h3>
-        <p class="muted">
-          Schedule a task in a few letters. It shows up in that day's note, and ticking it there
-          ticks it where you wrote it.
-        </p>
-      </section>
-
-      <section class="tile five words">
-        <h2>You write. AI edits.</h2>
-        <p>
-          Jay suggests and comments, and you decide. Whatever an AI did write keeps its own
-          colour, so you can always tell which thoughts are yours.
-        </p>
-        <p class="muted">
-          That goes for other agents too. Point Claude Code at the same folder, and its words are
-          marked when you open the note.
-        </p>
-      </section>
-      <section class="tile seven desk"><Review /></section>
-
-      <section class="tile five words">
-        <h2>The same notes on your iPhone.</h2>
-        <p>
-          A real iOS app: pull down to search, swipe a note to act on it, share into it from
-          anywhere. iCloud keeps the folder in step with your Mac.
-        </p>
-      </section>
-      <section class="tile seven words">
+      <section class="tile words">
         <h2>Make it yours.</h2>
-        <p>Hundreds of themes come with the app. Try one on this page.</p>
+        <p class="muted">Hundreds of themes. Try one on this page.</p>
         <Themes />
       </section>
 
@@ -167,156 +115,44 @@ see [[Reading list]].</code></pre>
   </body>
 </html>
 
-<script>
-  // The clip plays while it is on screen, unless the visitor paused it or prefers less motion.
-  const video = document.querySelector("video")!;
-  const button = document.querySelector<HTMLButtonElement>(".film button")!;
-  let wanted = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const play = () => video.play().catch(() => {});
-  new IntersectionObserver(([entry]) => (entry.isIntersecting && wanted ? play() : video.pause()), {
-    threshold: 0.35,
-  }).observe(video);
-  button.addEventListener("click", () => {
-    wanted = video.paused;
-    if (wanted) play();
-    else video.pause();
-  });
-  const label = () => {
-    button.setAttribute("aria-label", video.paused ? "Play video" : "Pause video");
-    button.toggleAttribute("data-playing", !video.paused);
-  };
-  video.addEventListener("play", label);
-  video.addEventListener("pause", label);
-
-  document.querySelectorAll<HTMLElement>("[data-days]").forEach((day) => {
-    const date = new Date();
-    date.setDate(date.getDate() + Number(day.dataset.days));
-    day.textContent = date.toLocaleDateString("en-GB", {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-    });
-  });
-</script>
-
 <style>
-  /* The icon's ruled paper: the headline sits on lines that run across the tile. */
   .hero {
-    --line: clamp(52px, 5vw, 68px);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: var(--pad);
-  }
-  h1 {
-    position: relative;
-    isolation: isolate;
-    margin: 28px 0 32px;
-    font-size: calc(var(--line) * 0.8);
-    line-height: var(--line);
-    letter-spacing: -0.035em;
-    font-weight: 680;
-  }
-  h1::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0 -100vw;
-    background: repeating-linear-gradient(
-      transparent 0 calc(var(--line) - 1px),
-      color-mix(in srgb, transparent, var(--text) 16%) calc(var(--line) - 1px) var(--line)
-    );
-    translate: 0 calc(var(--line) * -0.17);
-  }
-  .lead {
-    max-width: 30em;
-    margin-bottom: 28px;
-    font-size: 19px;
-  }
-
-  .desk {
     display: grid;
-    place-items: center;
-    padding: clamp(20px, 5vw, 72px);
-    background: color-mix(in srgb, var(--ground), var(--primary) 16%);
-  }
-  .desk > :global(.window) {
-    max-width: 720px;
-  }
-
-  .head {
-    display: grid;
-    gap: 16px 48px;
+    gap: 28px 48px;
     align-items: end;
     padding: var(--pad);
   }
-  .film {
-    position: relative;
+  h1 {
+    margin-top: 28px;
+    font-size: clamp(42px, 5vw, 68px);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    font-weight: 680;
+    text-wrap: balance;
   }
-  video {
-    display: block;
-    width: 100%;
-    height: auto;
+  .lead {
+    margin-bottom: 24px;
+    font-size: 19px;
   }
-  .film button {
-    position: absolute;
-    right: 20px;
-    bottom: 20px;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: 50%;
-    background: var(--text);
-    color: var(--bg);
-    cursor: pointer;
-  }
-  .pause,
-  [data-playing] .play {
-    display: none;
-  }
-  [data-playing] .pause {
-    display: inline;
+  .wide {
+    grid-column: 1 / -1;
+    min-width: 0;
   }
 
-  .card {
+  .feature {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+  }
+  .feature header {
+    display: grid;
+    gap: 6px;
     padding: clamp(24px, 3vw, 40px);
   }
-  .figure {
+  .feature h2 {
+    font-size: clamp(24px, 2.2vw, 30px);
+  }
+  .feature > :global(.scene) {
     flex: 1;
-    min-height: 230px;
-    margin: 0 0 20px;
-    font-size: 15px;
-  }
-  pre {
-    padding: 20px 22px;
-    border-radius: 12px;
-    background: var(--code);
-    line-height: 1.6;
-    white-space: pre-wrap;
-  }
-  code,
-  kbd {
-    font-family: var(--mono);
-    font-size: 14px;
-  }
-  .rows > div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  kbd {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 7px;
-    background: var(--code);
   }
 
   .words {
@@ -324,13 +160,6 @@ see [[Reading list]].</code></pre>
     flex-direction: column;
     gap: 16px;
     padding: var(--pad);
-  }
-  .words > p {
-    max-width: 34em;
-    font-size: 19px;
-  }
-  .words > .muted {
-    font-size: 17px;
   }
 
   .faq {
@@ -355,15 +184,11 @@ see [[Reading list]].</code></pre>
     padding: calc(var(--pad) * 1.6) var(--pad);
   }
 
-  .seven > :global(.pair) {
-    height: 100%;
-  }
-
   @media (min-width: 900px) {
-    .hero {
-      min-height: min(860px, calc(100vh - 16px));
+    .feature {
+      grid-column: span var(--columns);
     }
-    .head,
+    .hero,
     .end {
       grid-template-columns: 7fr 5fr;
       align-items: end;

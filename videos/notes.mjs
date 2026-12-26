@@ -1,53 +1,40 @@
 /**
- * The notes on the page, drawn by Bytes' own editor: plays a scene in it, headless, on a Mac's page and an
- * iPhone's, and keeps what it drew.
+ * Plays the scenes of scenes.mjs in Bytes' own editor, headless, and keeps what it drew.
  *
- *   node videos/notes.mjs            needs the Bytes checkout beside this one, or BYTES_CHECKOUT=…
+ *   node videos/notes.mjs [scene…]       needs the Bytes checkout beside this one, or BYTES_CHECKOUT=…
  *
- * Writes site/src/scene/note.json (the lines, and which show when) and note.css (the editor's rules those
- * lines use). Only markup and styles: none of the editor's code reaches the site.
+ * Writes site/src/scenes/<scene>.json (the lines, which show when, and what the window does) and note.css
+ * (the editor's rules any of those lines use). Only markup and styles: none of the editor's code reaches the site.
  */
 
 import { createRequire } from "node:module";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { DAY, SCENES, day } from "./scenes.mjs";
 
 const root = resolve(import.meta.dirname, "..");
+const out = `${root}/site/src/scenes`;
 const checkout = process.env.BYTES_CHECKOUT ?? resolve(root, "../Bytes");
 const { build } = createRequire(`${checkout}/package.json`)("esbuild");
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-const NOTE = `# Today
-
-- [x] Morning run
-- [ ] Send Ana the draft
-- [ ] Book train to Valencia
-- [ ] Read 20 pages
-
-Lunch with Marc. He swears by paper notebooks: nothing to migrate, nothing to sync. Add it to [[On keeping notes]].
-`;
-
-/** What happens, in seconds. `sync` is when the other device shows it. */
-const SCENE = [
-  { at: 1.4, on: "mac", key: "Enter", after: "Read 20 pages" },
-  { at: 1.7, on: "mac", type: "Buy coffee beans", sync: 4.1 },
-  { at: 5.6, on: "phone", tick: "Send Ana the draft", sync: 6.3 },
-  { at: 7.8, on: "mac", type: " He has a point.", after: "[[On keeping notes]].", sync: 10.3 },
-];
-const LENGTH = 13;
-
+// As packages/editor/src/main.js orders them, but those that need the app: images, drags, find.
 const FEATURES = {
-  editing: "editing", headings: "headings", emphasis: "emphasis", lists: "lists", links: "links",
-  folds: "folds", tasks: "tasks", taskNotes: "task-notes", scopes: "scopes", rows: "rows",
-  selection: "selection",
+  editing: "editing", headings: "headings", emphasis: "emphasis", code: "code", quotes: "quotes",
+  horizontalRules: "horizontal-rules", lists: "lists", links: "links", tables: "tables", folds: "folds",
+  tasks: "tasks", taskNotes: "task-notes", scopes: "scopes", rows: "rows", selection: "selection",
+  review: "review", authorship: "authorship",
 };
 const editor = await build({
   stdin: {
     contents: `
       import { createEditor } from "./src/editor.js";
+      import { writeAuthors } from "@bytes/note";
       ${Object.entries(FEATURES).map(([name, file]) => `import { ${name} } from "./src/features/${file}.js";`).join("\n")}
-      window.start = (platform) => {
+      window.start = (platform, text, agent) => {
         window.ed = createEditor({ parent: document.body, platform, features: [${Object.keys(FEATURES)}] });
+        const marks = agent.map((words) => ({ author: "jay", from: text.indexOf(words), to: text.indexOf(words) + words.length }));
+        ed.load(writeAuthors(text, marks), { key: "scene" });
       };`,
     resolveDir: `${checkout}/packages/editor`,
   },
@@ -55,16 +42,18 @@ const editor = await build({
 });
 
 const browser = await chromium.launch();
-const open = async (platform, options) => {
+const DEVICE = {
+  mac: ["desktop", { viewport: { width: 760, height: 1200 } }],
+  phone: ["mobile", { viewport: { width: 402, height: 1200 }, isMobile: true, hasTouch: true }],
+};
+const open = async (on, { text, agent = [] }) => {
+  const [platform, options] = DEVICE[on];
   const page = await browser.newPage(options);
+  await page.clock.setFixedTime(`${DAY}T12:00:00`);
   await page.setContent("<!doctype html><body style='margin:40px'>");
   await page.addScriptTag({ content: editor.outputFiles[0].text });
-  await page.evaluate(([platform, note]) => { start(platform); ed.load(note); }, [platform, NOTE]);
+  await page.evaluate(([platform, text, agent]) => start(platform, text, agent), [platform, text, agent]);
   return page;
-};
-const pages = {
-  mac: await open("desktop", { viewport: { width: 760, height: 700 } }),
-  phone: await open("mobile", { viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true }),
 };
 
 /** The lines as drawn, the caret marked where the selection is. */
@@ -82,55 +71,19 @@ const drawn = (page) => page.evaluate(() => {
     else at.insertBefore(caret, at.childNodes[anchorOffset] ?? null);
   }
   copy.querySelectorAll("img.cm-widgetBuffer, span:empty:not([class])").forEach((el) => el.remove());
-  copy.querySelectorAll("*").forEach((el) => ["contenteditable", "role", "aria-checked"].forEach((name) => el.removeAttribute(name)));
+  copy.querySelectorAll("*").forEach((el) => ["contenteditable", "role", "aria-checked", "aria-label", "tabindex", "title"].forEach((name) => el.removeAttribute(name)));
   copy.querySelectorAll('[style=""]').forEach((el) => el.removeAttribute("style"));
   return [...copy.children].map((line) => line.outerHTML);
 });
 
-const lines = [];
-const frames = { mac: [], phone: [] };
-const keep = async (on, t) => {
-  const show = (await drawn(pages[on])).map((html) => {
-    if (!lines.includes(html)) lines.push(html);
-    return lines.indexOf(html);
-  });
-  frames[on].push([Number(t.toFixed(3)), show]);
-};
-await keep("mac", 0);
-await keep("phone", 0);
+/** The scene's own days as marks the page fills with the visitor's: `{iso:3}`, `{day:3}`. */
+const dated = (html) => [-1, 0, 1, 2, 3].reduce((text, n) => {
+  const shown = new Date(`${day(n)}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return text.replaceAll(day(n), `{iso:${n}}`).replaceAll(shown, `{day:${n}}`);
+}, html);
 
-for (const step of SCENE) {
-  const page = pages[step.on];
-  let t = step.at;
-  if (step.after) {
-    // The caret at the end of that text, as a click there leaves it.
-    const offset = await page.evaluate((after) => ed.text().indexOf(after) + after.length, step.after);
-    await page.evaluate(([offset]) => ed.load(ed.text(), { caret: offset }), [offset]);
-    await page.locator(".cm-content").focus();
-    await keep(step.on, t - 0.35);
-  }
-  if (step.key) await page.keyboard.press(step.key);
-  if (step.tick) {
-    await page.locator(".cm-line", { hasText: step.tick }).locator(".bytes-task-box").tap();
-  }
-  if (step.type) {
-    for (const [i, letter] of [...step.type].entries()) {
-      await page.keyboard.type(letter);
-      // Uneven, as hands are.
-      t += letter === " " ? 0.12 : 0.055 + ((i * 7) % 5) * 0.012;
-      await keep(step.on, t);
-    }
-  } else await keep(step.on, t);
-  if (step.sync) {
-    const other = step.on === "mac" ? "phone" : "mac";
-    const text = await page.evaluate(() => ed.text());
-    await pages[other].evaluate((text) => ed.update(text), text);
-    await keep(other, step.sync);
-  }
-}
-
-/** The rules the kept lines use, media queries settled as that device settles them. */
-const styles = (on) => pages[on].evaluate(([html, scope]) => {
+/** The rules the lines use, media queries settled as that device settles them. */
+const styles = (page, html, scope) => page.evaluate(([html, scope]) => {
   const holder = document.createElement("div");
   holder.innerHTML = html.join("");
   const used = new Set([...holder.querySelectorAll("*")].flatMap((el) => [...el.classList]));
@@ -147,13 +100,125 @@ const styles = (on) => pages[on].evaluate(([html, scope]) => {
     if (!kept.length) return [];
     const own = kept.map((s) => { const rest = s.replace(/\.\u037c\w+/g, "").trim(); return `${scope}${rest ? ` ${rest}` : ""}`; });
     return [`${[...new Set(own)].join(", ")} { ${rule.style.cssText} }`];
-  }).join("\n");
-}, [lines, `.note-${on}`]);
+  });
+}, [html, scope]);
 
-const css = `/* Written by videos/notes.mjs from Bytes' editor; not edited by hand. */\n${await styles("mac")}\n${await styles("phone")}\n`;
+/** Uneven, as hands are. */
+const pause = (letter, i) => (letter === " " ? 0.12 : 0.055 + ((i * 7) % 5) * 0.012);
+
+const play = async (name, scene) => {
+  const lines = [];
+  const frames = {};
+  const pages = {};
+  const ui = [[0, scene.ui]];
+  const hands = [];
+  const scrolls = [];
+  let palette = scene.ui.palette ?? null;
+  const show = (t, patch) => {
+    if ("select" in patch) patch = { ...patch, palette: { ...palette, selected: patch.select }, select: undefined };
+    if (patch.palette !== undefined) palette = patch.palette;
+    ui.push([t, patch]);
+  };
+  const keep = async (sheet, t, move) => {
+    const shown = (await drawn(pages[sheet])).map((html) => {
+      const line = dated(html);
+      if (!lines.includes(line)) lines.push(line);
+      return lines.indexOf(line);
+    });
+    const last = frames[sheet].at(-1)?.[1];
+    if (JSON.stringify(last) !== JSON.stringify(shown)) frames[sheet].push([Number(t.toFixed(3)), shown, ...(move ? [1] : [])]);
+  };
+  const sheets = [
+    ...(scene.size ? Object.keys(scene.notes).map((note) => `mac/${note}`) : []),
+    ...(scene.phone ? [`phone/${scene.phone}`] : []),
+  ];
+  for (const sheet of sheets) {
+    const [on, note] = sheet.split("/");
+    pages[sheet] = await open(on, scene.notes[note]);
+    frames[sheet] = [];
+    await keep(sheet, 0);
+  }
+
+  for (const step of scene.steps) {
+    const { on = "mac", note } = step;
+    const sheet = `${on}/${note}`;
+    const page = pages[sheet];
+    let t = step.at;
+    if (step.ui) show(t, step.ui);
+    if (step.scroll) scrolls.push([t, ...step.scroll]);
+    if (step.point) hands.push([t, "mac", step.point]);
+    if (step.tap) hands.push([t, "phone", step.tap.startsWith("#") ? step.tap : ".cm-line", step.tap.startsWith("#") ? undefined : step.tap]);
+    if (step.tick) hands.push([t, on, `[data-note="${note}"] .cm-line`, step.tick, ".bytes-task-box"]);
+    if (step.ask) {
+      [...step.ask].forEach((letter, i) => {
+        const query = step.ask.slice(0, i + 1);
+        const rows = (step.rows ?? []).filter((row) => row.title.toLowerCase().split(" ").some((word) => word.startsWith(query)));
+        show(t, { palette: { ...palette, query, section: undefined, rows: rows.slice(0, 6) }, ...(i ? {} : { preview: step.preview }) });
+        t += 0.16;
+      });
+    }
+    if (!page) continue;
+    const at = step.caret ?? step.line;
+    if (at) {
+      await page.evaluate(([at, end]) => {
+        const text = ed.view.state.doc.toString();
+        if (!text.includes(at)) throw new Error(`no "${at}" in the note`);
+        ed.reveal(text.indexOf(at) + (end ? at.length : 0), 0);
+      }, [at, Boolean(step.caret)]);
+      await page.locator(".cm-content").focus();
+      if (step.back) await page.evaluate((back) => ed.reveal(ed.view.state.selection.main.head - back, 0), step.back);
+      if (step.key || step.type) await keep(sheet, t - 0.35);
+    }
+    if (step.key) await page.keyboard.press(step.key);
+    if (step.tick) {
+      const box = page.locator(".cm-line", { hasText: step.tick }).locator(".bytes-task-box");
+      await (on === "phone" ? box.tap() : box.click());
+    }
+    if (step.run && !(await page.evaluate((id) => ed.run(id), step.run))) throw new Error(`${name} ${t}: ${step.run} did nothing`);
+    if (step.text) {
+      const was = await page.evaluate(() => ed.text());
+      await page.evaluate((text) => ed.edit(text), typeof step.text === "function" ? step.text(was) : step.text);
+    }
+    if (step.type) {
+      for (const [i, letter] of [...step.type].entries()) {
+        if (letter === "\t") await page.keyboard.press("Tab");
+        else await page.keyboard.type(letter);
+        t += pause(letter, i) * (step.slow ?? 1) + (letter === "\t" ? 0.35 : 0);
+        await keep(sheet, t);
+      }
+    } else await keep(sheet, t, step.move);
+    if (step.sync) {
+      const other = `${on === "mac" ? "phone" : "mac"}/${note}`;
+      const text = await page.evaluate(() => ed.text());
+      await pages[other].evaluate((text) => ed.update(text), text);
+      await keep(other, step.sync);
+    }
+  }
+  Object.values(frames).forEach((each) => each.sort(([a], [b]) => a - b));
+  ui.sort(([a], [b]) => a - b);
+
+  await Promise.all(Object.values(pages).map((page) => page.close()));
+  const { size, length, still, phone } = scene;
+  const notes = Object.fromEntries(Object.entries(scene.notes).map(([id, { folder, title }]) => [id, { folder, title: dated(title) }]));
+  mkdirSync(out, { recursive: true });
+  writeFileSync(`${out}/${name}.json`, dated(JSON.stringify({ size, length, still, phone, notes, lines, frames, ui, hands, scrolls })));
+  console.log(`${name}: ${lines.length} lines, ${Object.values(frames).flat().length} frames`);
+};
+
+const wanted = process.argv.slice(2);
+const names = wanted.length ? wanted : Object.keys(SCENES);
+await Promise.all(names.map((name) => play(name, SCENES[name])));
+
+// The rules any kept line uses, of every scene there is, in the editor's order.
+const rules = [];
+for (const on of ["mac", "phone"]) {
+  const used = readdirSync(out).filter((file) => file.endsWith(".json")).flatMap((file) => {
+    const { lines, frames } = JSON.parse(readFileSync(`${out}/${file}`, "utf8"));
+    const ids = Object.entries(frames).filter(([sheet]) => sheet.startsWith(on)).flatMap(([, each]) => each.flatMap(([, shown]) => shown));
+    return [...new Set(ids)].map((id) => lines[id]);
+  });
+  const page = await open(on, { text: Object.values(SCENES).flatMap(({ notes }) => Object.values(notes)).map(({ text }) => text).join("\n\n") });
+  rules.push(...(await styles(page, used, `.note-${on}`)));
+}
 await browser.close();
-const out = `${root}/site/src/scene`;
-mkdirSync(out, { recursive: true });
-writeFileSync(`${out}/note.json`, JSON.stringify({ length: LENGTH, tap: SCENE.filter((s) => s.tick).map((s) => s.at), lines, frames }));
-writeFileSync(`${out}/note.css`, css);
-console.log(`${lines.length} lines, ${frames.mac.length} + ${frames.phone.length} frames, ${css.length} B of styles`);
+writeFileSync(`${out}/note.css`, `/* Written by videos/notes.mjs from Bytes' editor; not edited by hand. */\n${rules.join("\n")}\n`);
