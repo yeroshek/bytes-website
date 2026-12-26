@@ -9,6 +9,14 @@ The website for [Bytes](https://github.com/yeroshek/bytes), and the feature vide
 few app themes the page offers. The waitlist form posts `email` to `PUBLIC_WAITLIST_URL`, set when
 building; without it the form says the waitlist isn't open.
 
+## The app on the page
+
+The Mac and iPhone at the top are HTML, not a recording. `node videos/notes.mjs` plays a scene in Bytes' own
+editor, headless, and keeps the lines it drew and the styles they use in `site/src/scene/`; none of the
+editor's code comes with them. `Pair.astro` draws the toolbar and the phone round them.
+`node videos/film.mjs out.mp4` films the built page frame by frame, `out.png --at 3` takes a still. All of it
+runs on Linux; there text is set in the machine's font, not SF Pro.
+
 ## Presentation vault
 
 `vault/` holds the notes every video is recorded over. File names and text may use `{today}` and

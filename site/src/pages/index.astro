@@ -1,10 +1,9 @@
 ---
 import "../styles/global.css";
+import Pair from "../components/Pair.astro";
 import Review from "../components/Review.astro";
-import Tasks from "../components/Tasks.astro";
 import Themes from "../components/Themes.astro";
 import Waitlist from "../components/Waitlist.astro";
-import Window from "../components/Window.astro";
 
 const title = "Bytes. Notes and tasks in plain Markdown.";
 const description =
@@ -58,23 +57,7 @@ const questions = [
         <Waitlist />
       </section>
 
-      <section class="tile seven desk">
-        <Window folder="Daily" title="Today">
-          <p class="note">Today</p>
-          <Tasks
-            tasks={[
-              { text: "Morning run", done: true },
-              { text: "Send Ana the draft" },
-              { text: "Book train to Valencia" },
-              { text: "Read 20 pages" },
-            ]}
-          />
-          <p class="line">
-            Lunch with Marc. He swears by paper notebooks because nothing in them can be
-            migrated, deprecated or shut down. Fair. Add it to <span class="link">On keeping notes</span>.
-          </p>
-        </Window>
-      </section>
+      <div class="seven"><Pair /></div>
 
       <section class="tile roll">
         <div class="head">
@@ -151,30 +134,17 @@ see [[Reading list]].</code></pre>
       </section>
       <section class="tile seven desk"><Review /></section>
 
-      <section class="tile five desk phone-desk">
-        <div class="phone">
-          <p class="note">Groceries</p>
-          <Tasks
-            tasks={[
-              { text: "Coffee beans" },
-              { text: "Lemons", done: true },
-              { text: "Rice for paella" },
-              { text: "Something green" },
-            ]}
-          />
-        </div>
-      </section>
-      <section class="tile seven words">
+      <section class="tile five words">
         <h2>The same notes on your iPhone.</h2>
         <p>
           A real iOS app: pull down to search, swipe a note to act on it, share into it from
           anywhere. iCloud keeps the folder in step with your Mac.
         </p>
-        <div class="paint">
-          <h3>Make it yours</h3>
-          <p class="muted">Hundreds of themes come with the app. Try one on this page.</p>
-          <Themes />
-        </div>
+      </section>
+      <section class="tile seven words">
+        <h2>Make it yours.</h2>
+        <p>Hundreds of themes come with the app. Try one on this page.</p>
+        <Themes />
       </section>
 
       <section class="tile five words"><h2>Questions</h2></section>
@@ -273,15 +243,6 @@ see [[Reading list]].</code></pre>
   .desk > :global(.window) {
     max-width: 720px;
   }
-  .hero + .desk :global(.page) {
-    min-height: min(560px, 62vh);
-  }
-  .line {
-    margin-top: 20px;
-  }
-  .link {
-    color: var(--primary);
-  }
 
   .head {
     display: grid;
@@ -371,31 +332,6 @@ see [[Reading list]].</code></pre>
   .words > .muted {
     font-size: 17px;
   }
-  .paint {
-    display: grid;
-    gap: 6px;
-    margin-top: auto;
-    padding-top: 48px;
-  }
-  .paint p {
-    margin-bottom: 14px;
-  }
-
-  .phone-desk {
-    place-items: end center;
-    padding-bottom: 0;
-  }
-  .phone {
-    width: min(300px, 100%);
-    min-height: 420px;
-    padding: 72px 28px 0;
-    border-radius: 48px 48px 0 0;
-    background: var(--bg);
-    box-shadow:
-      0 0 0 8px #1b1a19,
-      0 0 0 9px var(--border),
-      0 24px 60px -10px rgb(0 0 0 / 0.3);
-  }
 
   .faq {
     padding: calc(var(--pad) - 20px) var(--pad);
@@ -417,6 +353,10 @@ see [[Reading list]].</code></pre>
     display: grid;
     gap: 28px;
     padding: calc(var(--pad) * 1.6) var(--pad);
+  }
+
+  .seven > :global(.pair) {
+    height: 100%;
   }
 
   @media (min-width: 900px) {

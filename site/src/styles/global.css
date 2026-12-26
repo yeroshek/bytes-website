@@ -95,7 +95,7 @@ input {
   outline-offset: 3px;
 }
 /* A note's title, in the windows drawn on the page. */
-.note {
+.sheet {
   margin-bottom: 14px;
   font-size: 24px;
   line-height: 1.3;
@@ -111,8 +111,12 @@ main {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: var(--gap);
 }
-.tile {
+.tile,
+.seven {
   grid-column: span 12;
+  min-width: 0;
+}
+.tile {
   border-radius: 20px;
   background: var(--bg);
   overflow: clip;
