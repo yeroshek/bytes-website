@@ -356,7 +356,7 @@ I never carry a notebook. {++The city does the editing. ++}If it is still with m
   /** Every note and every command, a few letters away. */
   keys: {
     size: [960, 600],
-    length: 17,
+    length: 20.5,
     still: 3.4,
     notes: {
       today: { ...today, text: TODAY },
@@ -374,6 +374,10 @@ I never carry a notebook. {++The city does the editing. ++}If it is still with m
       { at: 10.8, ui: { palette: list("Search notes", notes, { section: "Recent" }), keys: "⌘O" } },
       { at: 11.6, ask: "yes", rows: notes, preview: "yesterday" },
       { at: 13.4, ui: { palette: null, keys: "↩" } },
+      { at: 14.4, note: "yesterday", caret: "Slow morning.", ui: {} },
+      { at: 15, ui: { palette: list("Format", formats), keys: "⌘/" } },
+      { at: 15.9, ask: "quo", rows: formats },
+      { at: 17.4, note: "yesterday", run: "format.quote", ui: { palette: null, keys: "↩" } },
     ],
   },
 

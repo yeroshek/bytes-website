@@ -8,35 +8,25 @@ const title = "Bytes. Notes and tasks in plain Markdown.";
 const description =
   "A native Mac and iPhone app for the Markdown folder you already have. Tasks are built in, and the AI edits instead of writing for you.";
 
-/** The app's features, each shown by its own scene: columns of twelve, title, one line, what the scene shows. */
-const features = [
-  ["edit", 5, "Markdown, drawn as you type", "The marks step aside until you need them.",
-    "Markdown is typed in a note and drawn at once; the Format list turns a line into a quote."],
-  ["panes", 7, "One note, or all of them", "⌘⇧↩ puts your tabs side by side, and back.",
-    "Three tabs switch between one note over the window and three side by side."],
-  ["schedule", 7, "Say when, move on", "Type +3, mon or +2w. It is one task in both notes.",
-    "A task is scheduled three days on, appears in that day's note, and is ticked in both."],
-  ["tasks", 5, "Tasks that hold things", "Notes, a checklist, and an order you can drag.",
-    "A task opens to its notes and checklist, two steps are ticked, and another task is dragged up the list."],
-  ["days", 7, "A note a day", "Last year's comes back on its day.",
-    "The bars fade while a journal entry is typed; the note of the same day last year is opened, with its photos, and then the calendar."],
-  ["note", 5, "It all fits in one note", "Tables, code, comments, frontmatter.",
-    "A row is typed into a table, and a comment is read and resolved."],
-  ["review", 5, "An editor, not an author", "Jay suggests. You decide.",
-    "Jay's first suggestion is accepted, its second is rejected."],
-  ["jay", 7, "Jay sees what you see", "⌘J, about the notes you have open.",
-    "Jay is asked to file an inbox, and moves two of its lines into the notes open beside it."],
-  ["agents", 7, "Bring Claude Code", "Or any agent. What it wrote keeps its own colour.",
-    "Claude Code, in a terminal, adds three lines to a note open in Bytes; they show in another colour."],
-  ["cli", 5, "Or no window at all", "The app's commands, in your terminal.",
-    "A note is moved to another folder from the terminal, and the open window follows."],
-  ["keys", 7, "Hands on the keyboard", "Every note and every command, a few letters away.",
-    "A note is opened by typing three letters, and a command is run the same way."],
-  ["phone", 6, "The same notes on iPhone", "Swipe, pull, tap.",
-    "On an iPhone a note's row is swiped, search is pulled down, and a task is typed and ticked."],
-  ["share", 6, "Save it from anywhere", "Share a page, get a note.",
-    "A web page is shared to Bytes on an iPhone and becomes a note."],
-] as const;
+/** What each scene shows, for who can't see it. */
+const shows = {
+  main: "A morning in Bytes on a Mac, with an iPhone in step: a task is typed, yesterday's are rolled over, a suggestion is accepted, a note with a table is opened, and the theme is changed.",
+  edit: "Markdown is typed in a note and drawn at once.",
+  panes: "Three tabs switch between one note over the window and three side by side.",
+  schedule: "A task is scheduled three days on, appears in that day's note, and is ticked in both.",
+  tasks: "A task opens to its notes and checklist, two steps are ticked, and another task is dragged up the list.",
+  days: "The bars fade while a journal entry is typed; the note of the same day last year is opened, with its photos, and then the calendar.",
+  note: "A row is typed into a table, and a comment is read and resolved.",
+  keys: "A note is opened by typing three letters, a command is run and a line made a quote the same way.",
+  jay: "Jay is asked to file an inbox, and moves two of its lines into the notes open beside it.",
+  review: "Jay's first suggestion is accepted, its second is rejected.",
+  agents: "Claude Code, in a terminal, adds three lines to a note open in Bytes; they show in another colour.",
+  cli: "From a terminal a note is moved to another folder and a task added to it, and the open window follows.",
+  phone: "On an iPhone a note's row is swiped, search is pulled down, and a task is typed and ticked.",
+  share: "A web page is shared to Bytes on an iPhone and becomes a note.",
+};
+const dates = [["+1", "tomorrow"], ["mon", "Monday"], ["+2w", "in two weeks"]];
+const shortcuts = [["⌘O", "any note"], ["⌘P", "any command"], ["⌘/", "any format"], ["⌘J", "Jay"], ["⌘⇧↩", "one or all"]];
 
 const questions = [
   [
@@ -83,32 +73,116 @@ const questions = [
         </div>
       </section>
 
-      <div class="wide">
-        <Scene name="main" label="A morning in Bytes on a Mac, with an iPhone in step: a task is typed, yesterday's are rolled over, a suggestion is accepted, a note with a table is opened, and the theme is changed." />
-      </div>
+      <div class="wide"><Scene name="main" label={shows.main} /></div>
 
-      {
-        features.map(([name, columns, heading, line, label]) => (
-          <>
-            <section class="tile feature" style={`--columns:${columns}`}>
-              <header>
-                <h2>{heading}</h2>
-                <p class="muted">{line}</p>
-              </header>
-              <Scene name={name} label={label} />
-            </section>
-            {name === "keys" && (
-              <section class="tile feature" style="--columns:5">
-                <header>
-                  <h2>Make it yours</h2>
-                  <p class="muted">Hundreds of themes. Try one on this page.</p>
-                </header>
-                <Themes />
-              </section>
-            )}
-          </>
-        ))
-      }
+      <p class="wide statement">Your notes are plain files in your own folder. <span>Bytes is a better place to write them.</span></p>
+
+      <section class="split">
+        <header>
+          <h2>Markdown, drawn as you type</h2>
+          <p class="muted">The marks step aside until you need them.</p>
+        </header>
+        <Scene name="edit" label={shows.edit} />
+      </section>
+
+      <section class="tile wide">
+        <header class="row">
+          <h2>One note, or all of them</h2>
+          <p class="muted"><kbd>⌘⇧↩</kbd> puts your tabs side by side, and back.</p>
+        </header>
+        <Scene name="panes" label={shows.panes} />
+      </section>
+
+      <section class="wide tasks">
+        <header>
+          <h2>Say when, move on</h2>
+          <dl>
+            {dates.map(([typed, means]) => <div><dt><kbd>{typed}</kbd></dt><dd>{means}</dd></div>)}
+          </dl>
+        </header>
+        <Scene name="schedule" label={shows.schedule} />
+        <div class="tile">
+          <Scene name="tasks" label={shows.tasks} />
+          <header>
+            <h3>Tasks that hold things</h3>
+            <p class="muted">Notes, a checklist, an order you can drag.</p>
+          </header>
+        </div>
+      </section>
+
+      <section class="wide day">
+        <div class="leaf">
+          <time><span></span><strong></strong></time>
+          <header>
+            <h2>A note a day</h2>
+            <p>Last year's comes back on its day.</p>
+          </header>
+        </div>
+        <Scene name="days" label={shows.days} />
+      </section>
+
+      <section class="split flip">
+        <header>
+          <h2>It all fits in one note</h2>
+          <p class="muted">Tables, code, comments, frontmatter.</p>
+        </header>
+        <Scene name="note" label={shows.note} />
+      </section>
+
+      <section class="tile wide keyboard-block">
+        <h2>Hands on the keyboard</h2>
+        <dl class="caps">
+          {shortcuts.map(([keys, opens]) => <div><dt><kbd>{keys}</kbd></dt><dd>{opens}</dd></div>)}
+        </dl>
+        <Scene name="keys" label={shows.keys} />
+      </section>
+
+      <section class="wide night">
+        <header>
+          <h2>An editor, not an author</h2>
+          <p class="muted">Jay sees the notes you have open. It suggests. You decide.</p>
+        </header>
+        <Scene name="jay" label={shows.jay} />
+        <div class="pair-of">
+          <div>
+            <Scene name="review" label={shows.review} />
+            <h3>Accept, or don't</h3>
+          </div>
+          <div>
+            <Scene name="agents" label={shows.agents} />
+            <h3>Bring Claude Code. Its words keep their own colour.</h3>
+          </div>
+        </div>
+      </section>
+
+      <section class="split">
+        <header>
+          <h2>Or no window at all</h2>
+          <ul>
+            <li><code>bytes notes.move</code></li>
+            <li><code>bytes notes.rename</code></li>
+            <li><code>bytes help</code></li>
+          </ul>
+        </header>
+        <Scene name="cli" label={shows.cli} />
+      </section>
+
+      <section class="tile wide looks">
+        <header class="row">
+          <h2>Make it yours</h2>
+          <p class="muted">Hundreds of themes. Try one on this page.</p>
+        </header>
+        <Themes />
+      </section>
+
+      <section class="wide phones">
+        <Scene name="phone" label={shows.phone} />
+        <header>
+          <h2>The same notes on iPhone</h2>
+          <p>Swipe, pull, tap. Share a page, get a note.</p>
+        </header>
+        <Scene name="share" label={shows.share} />
+      </section>
 
       <section class="tile five words"><h2>Questions</h2></section>
       <section class="tile seven faq">
@@ -123,12 +197,21 @@ const questions = [
       </section>
 
       <section class="tile end">
+        <img src="/icon.svg" alt="" width="76" height="76" />
         <h2>Open your folder. Start writing.</h2>
         <Waitlist />
       </section>
     </main>
   </body>
 </html>
+
+<script>
+  // The leaf of today, wherever the visitor's day has got to.
+  const [month, day] = document.querySelectorAll(".leaf time > *");
+  const now = new Date();
+  month.textContent = now.toLocaleDateString("en-US", { month: "long" });
+  day.textContent = String(now.getDate());
+</script>
 
 <style>
   .hero {
@@ -154,20 +237,226 @@ const questions = [
     min-width: 0;
   }
 
-  .feature {
+  h3 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  header {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  dl {
+    margin: 0;
+  }
+  kbd,
+  code {
+    font: inherit;
+  }
+
+  .statement {
+    max-width: 23em;
+    margin-inline: auto;
+    padding: clamp(72px, 11vw, 160px) 20px;
+    font-size: clamp(28px, 3.6vw, 48px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .statement span {
+    color: var(--muted);
+  }
+
+  /* Words on the page's own ground, beside a scene. */
+  .split {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 28px;
+    min-width: 0;
+    padding: clamp(40px, 6vw, 88px) 0;
+  }
+  .split header {
+    padding-inline: 20px;
+  }
+  .split ul {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  code {
+    font-family: var(--mono);
+  }
+
+  .row {
+    padding: var(--pad);
+  }
+  .tile > :global(.scene) {
+    border-radius: 0;
+  }
+
+  .tasks {
+    display: grid;
+    gap: var(--gap);
+    padding-top: clamp(40px, 6vw, 88px);
+  }
+  .tasks > header {
+    gap: 24px;
+    padding: 0 20px 32px;
+  }
+  .tasks dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    color: var(--muted);
+  }
+  .tasks dl > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tasks kbd {
+    padding: 5px 12px;
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .tasks .tile {
+    display: grid;
+    grid-column: auto;
+    grid-template-rows: 1fr auto;
+  }
+  .tasks .tile header {
+    gap: 4px;
+    padding: 24px 28px 28px;
+  }
+
+  .day {
+    display: grid;
+    gap: var(--gap);
+  }
+  .leaf {
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    padding: clamp(28px, 3vw, 44px);
+    border-radius: 20px;
+    background: var(--primary);
+    color: var(--on-primary);
   }
-  .feature header {
+  .leaf time {
     display: grid;
-    gap: 6px;
-    padding: clamp(24px, 3vw, 40px);
+    font-size: 24px;
+    font-weight: 600;
   }
-  .feature h2 {
-    font-size: clamp(24px, 2.2vw, 30px);
+  .leaf strong {
+    margin-left: -0.05em;
+    font-size: clamp(130px, 17vw, 240px);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.06em;
+    font-variant-numeric: tabular-nums;
   }
-  .feature > :global(.scene) {
-    flex: 1;
+
+  .keyboard-block {
+    display: grid;
+    justify-items: center;
+    gap: 40px;
+    padding-top: calc(var(--pad) * 1.3);
+    text-align: center;
+  }
+  .keyboard-block > :global(.scene) {
+    width: 100%;
+    text-align: left;
+  }
+  .caps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px clamp(16px, 3vw, 44px);
+    padding: 0 20px;
+    color: var(--muted);
+  }
+  .caps kbd {
+    display: grid;
+    place-items: center;
+    min-width: 88px;
+    height: 72px;
+    margin-bottom: 12px;
+    padding: 0 18px;
+    border-radius: 16px;
+    background: var(--ground);
+    box-shadow: inset 0 -4px 0 var(--border);
+    color: var(--text);
+    font-size: 26px;
+    font-weight: 600;
+  }
+
+  /* The night theme, whatever the page wears. */
+  .night {
+    --bg: #1a1d32;
+    --text: #e2eeff;
+    --primary: #4eafe4;
+    --on-primary: #1a1d32;
+    --warning: #ffbc27;
+    --agent: #bcade0;
+    --muted: color-mix(in srgb, var(--text), var(--bg) 30%);
+    --border: color-mix(in srgb, transparent, var(--text) 12%);
+    color-scheme: dark;
+    display: grid;
+    gap: clamp(32px, 5vw, 64px);
+    padding: calc(var(--pad) * 1.5) clamp(12px, 3vw, 44px) clamp(20px, 3vw, 44px);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--bg), #000 35%);
+    color: var(--text);
+  }
+  .night > header {
+    justify-items: center;
+    text-align: center;
+  }
+  .night > header h2 {
+    font-size: clamp(36px, 5vw, 68px);
+  }
+  .pair-of {
+    display: grid;
+    gap: 32px clamp(12px, 2vw, 28px);
+    min-width: 0;
+  }
+  .pair-of > div {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .looks :global(.themes) {
+    padding: 0 var(--pad) var(--pad);
+  }
+
+  /* One sky behind two phones and the words between them. */
+  .phones {
+    display: grid;
+    align-items: center;
+    border-radius: 20px;
+    overflow: clip;
+    background:
+      radial-gradient(60% 75% at 104% 108%, color-mix(in srgb, var(--warning), var(--bg) 45%), transparent),
+      radial-gradient(60% 80% at 15% 0%, color-mix(in srgb, var(--primary), var(--bg) 30%), transparent),
+      color-mix(in srgb, var(--primary), var(--bg) 62%);
+  }
+  .phones :global(.scene) {
+    --sky: none;
+  }
+  .phones header {
+    padding: 40px 24px 0;
+    text-align: center;
   }
 
   .words {
@@ -195,18 +484,54 @@ const questions = [
 
   .end {
     display: grid;
+    justify-items: center;
     gap: 28px;
-    padding: calc(var(--pad) * 1.6) var(--pad);
+    padding: calc(var(--pad) * 2) var(--pad);
+    text-align: center;
   }
 
   @media (min-width: 900px) {
-    .feature {
-      grid-column: span var(--columns);
-    }
-    .hero,
-    .end {
+    .hero {
       grid-template-columns: 7fr 5fr;
+    }
+    .split {
+      grid-template-columns: 4fr 8fr;
+      align-items: center;
+      gap: 48px;
+    }
+    .split header {
+      padding: 0 0 0 clamp(20px, 3vw, 44px);
+    }
+    .flip {
+      grid-template-columns: 8fr 4fr;
+    }
+    .flip header {
+      order: 1;
+      padding: 0 clamp(20px, 3vw, 44px) 0 0;
+    }
+    .row {
+      grid-template-columns: 1fr auto;
       align-items: end;
+    }
+    .tasks {
+      grid-template-columns: 7fr 5fr;
+    }
+    .tasks > header {
+      grid-column: 1 / -1;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+    .day {
+      grid-template-columns: 4fr 8fr;
+    }
+    .pair-of {
+      grid-template-columns: 5fr 7fr;
+    }
+    .phones {
+      grid-template-columns: 1fr minmax(220px, 0.7fr) 1fr;
+    }
+    .phones header {
+      padding: 0;
     }
   }
 </style>

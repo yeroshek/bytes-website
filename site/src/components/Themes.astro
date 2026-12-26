@@ -4,12 +4,12 @@ import themes from "../themes.json";
 ---
 
 <div class="themes" role="group" aria-label="Theme">
-  <button aria-pressed="true"><i class="own"></i>Bytes</button>
+  <button aria-pressed="true" class="own"><i></i><span>Bytes</span></button>
   {
     themes.map(({ name, scheme, color }) => (
-      <button aria-pressed="false" data-scheme={scheme} data-color={JSON.stringify(color)}>
-        <i style={`background:${color.bg};color:${color.primary}`} />
-        {name}
+      <button aria-pressed="false" data-scheme={scheme} data-color={JSON.stringify(color)}
+        style={`--bg:${color.bg};--text:${color.textPrimary};--primary:${color.primary}`}>
+        <i /><span>{name}</span>
       </button>
     ))
   }
@@ -43,41 +43,52 @@ import themes from "../themes.json";
 
 <style>
   .themes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
   }
+  /* A page in each theme: its name for a title, a ticked task, two lines. */
   button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 0 18px 0 10px;
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    min-height: 120px;
+    padding: 20px;
     border: 1px solid var(--border);
-    border-radius: 99px;
-    background: none;
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 650;
+    text-align: left;
     cursor: pointer;
   }
+  .own {
+    --bg: light-dark(#fffaee, #1a1d32);
+    --text: light-dark(#403731, #e2eeff);
+    --primary: light-dark(#0082d5, #4eafe4);
+  }
   button[aria-pressed="true"] {
-    border-color: var(--text);
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
   }
   i {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    box-shadow: 0 0 0 1px var(--border);
+    order: 1;
+    height: 34px;
+    background:
+      linear-gradient(var(--primary) 0 0) 0 0 / 12px 12px,
+      linear-gradient(color-mix(in srgb, var(--text), var(--bg) 70%) 0 0) 20px 3px / 62% 6px,
+      linear-gradient(color-mix(in srgb, var(--text), var(--bg) 70%) 0 0) 0 25px / 80% 6px;
+    background-repeat: no-repeat;
   }
-  i::after {
-    content: "";
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-  .own {
-    background: light-dark(#fffaee, #1a1d32);
-    color: light-dark(#0082d5, #4eafe4);
+  @media (min-width: 900px) {
+    .themes {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    button {
+      min-height: 170px;
+      padding: 26px;
+      font-size: 20px;
+    }
   }
 </style>

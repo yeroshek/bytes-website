@@ -202,7 +202,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
     const under = state.popover && landed[lastHand];
     if (under) return Math.min(under.x + Math.min(under.w / 2, 200), size[0] - 176) - view / 2;
     const { x, w } = layout(state, size).get(state.active)!;
-    return w < view ? x + (w - view) / 2 : x + Math.max(0, (w - 672) / 2) + 40;
+    return w < view ? x + (w - view) / 2 : x + Math.max((w - 672) / 2, Math.min(64, w / 10)) - 28;
   };
 
   const float = find(".mac .float");

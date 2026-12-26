@@ -5,6 +5,10 @@
     radial-gradient(80% 80% at 15% 0%, color-mix(in srgb, var(--primary), var(--bg) 30%), transparent),
     color-mix(in srgb, var(--primary), var(--bg) 62%);
 }
+.scene {
+  border-radius: 20px;
+  overflow: clip;
+}
 .scene.both {
   display: grid;
   gap: var(--gap);
@@ -136,6 +140,7 @@
   align-items: center;
   gap: 4px;
   height: 52px;
+  border-radius: 16px 16px 0 0;
   padding: 0 8px 0 19px;
   font-size: 13px;
   white-space: nowrap;
@@ -367,7 +372,7 @@
 }
 /* As wide as a phone's tile shows of it. */
 @container (max-width: 420px) {
-  .mac .palette {
+  .mac :is(.palette, .chat) {
     max-width: calc((100cqw - 40px) / 0.74);
   }
 }
@@ -484,7 +489,7 @@
   bottom: -11px;
   rotate: 180deg;
 }
-.popover > div {
+.popover:not(.calendar) > div {
   display: grid;
   gap: 14px;
   padding: 16px;
@@ -659,7 +664,7 @@
   background: var(--panel);
   box-shadow:
     var(--rim),
-    0 3px 12px rgb(0 0 0 / 0.07);
+    0 4px 18px rgb(0 0 0 / 0.13);
 }
 .said {
   padding: 12px 20px 14px;
@@ -970,19 +975,17 @@ ul.said {
   line-height: 22px;
 }
 .phone .palette .field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
   margin: 16px 68px 4px 16px;
   padding: 0 14px;
   border: 0;
   border-radius: 22px;
   background: var(--glass);
   box-shadow: var(--rim);
+  line-height: 44px;
 }
-.phone .field .caret {
-  margin-right: -8px;
+.phone .field svg {
+  margin-right: 8px;
+  vertical-align: -3px;
 }
 .phone .palette > b {
   position: absolute;
@@ -1144,6 +1147,7 @@ ul.said {
 }
 .keyboard {
   position: absolute;
+  z-index: 4;
   inset: auto 0 0;
   height: 336px;
   padding: 51px 6px 0;
