@@ -1,0 +1,83 @@
+---
+/** Themes from the app; choosing one recolours the page. */
+import themes from "../themes.json";
+---
+
+<div class="themes" role="group" aria-label="Theme">
+  <button aria-pressed="true"><i class="own"></i>Bytes</button>
+  {
+    themes.map(({ name, scheme, color }) => (
+      <button aria-pressed="false" data-scheme={scheme} data-color={JSON.stringify(color)}>
+        <i style={`background:${color.bg};color:${color.primary}`} />
+        {name}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  const root = document.documentElement;
+  const names = {
+    bg: "--bg",
+    textPrimary: "--text",
+    primary: "--primary",
+    onPrimary: "--on-primary",
+    warning: "--warning",
+    agent: "--agent",
+  };
+  const buttons = document.querySelectorAll<HTMLButtonElement>(".themes button");
+  buttons.forEach((button) =>
+    button.addEventListener("click", () => {
+      buttons.forEach((each) => each.setAttribute("aria-pressed", String(each === button)));
+      const { scheme, color } = button.dataset;
+      const colors = color ? JSON.parse(color) : null;
+      Object.entries(names).forEach(([key, name]) =>
+        colors ? root.style.setProperty(name, colors[key]) : root.style.removeProperty(name),
+      );
+      root.toggleAttribute("data-theme", Boolean(colors));
+      if (scheme) root.dataset.scheme = scheme;
+      else delete root.dataset.scheme;
+    }),
+  );
+</script>
+
+<style>
+  .themes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 18px 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    background: none;
+    cursor: pointer;
+  }
+  button[aria-pressed="true"] {
+    border-color: var(--text);
+  }
+  i {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  i::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .own {
+    background: light-dark(#fffaee, #1a1d32);
+    color: light-dark(#0082d5, #4eafe4);
+  }
+</style>

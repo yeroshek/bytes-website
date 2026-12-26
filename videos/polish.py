@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Polish a raw recording of Bytes windows into a website clip.
 
-  python3 videos/polish.py raw/rollover.mov raw/rollover.json site/videos/rollover.mp4 [--preview]
+  python3 videos/polish.py raw/rollover.mov raw/rollover.json site/public/videos/rollover.mp4 [--preview]
 
 --preview renders a quick 960×540, 30 fps draft in a fraction of the time.
 

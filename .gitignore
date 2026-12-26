@@ -2,3 +2,6 @@
 *.mov
 *.png
 .build/
+node_modules/
+site/dist/
+site/.astro/

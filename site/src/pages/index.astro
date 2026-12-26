@@ -1,0 +1,432 @@
+---
+import "../styles/global.css";
+import Review from "../components/Review.astro";
+import Tasks from "../components/Tasks.astro";
+import Themes from "../components/Themes.astro";
+import Waitlist from "../components/Waitlist.astro";
+import Window from "../components/Window.astro";
+
+const title = "Bytes. Notes and tasks in plain Markdown.";
+const description =
+  "A native Mac and iPhone app for the Markdown folder you already have. Tasks are built in, and the AI edits instead of writing for you.";
+
+const keys = [
+  ["⌘O", "Open a note"],
+  ["⌘P", "Run any command"],
+  ["⌘L", "Go to a folder"],
+  ["⌘R", "Schedule a task"],
+];
+
+const questions = [
+  [
+    "Will it work with my Obsidian vault?",
+    "Yes. Choose the folder and your notes are there, wikilinks, frontmatter, images and all. You can keep using Obsidian on the same folder.",
+  ],
+  [
+    "Does Bytes change my files?",
+    "It writes what you type, as Markdown. When an AI agent wrote part of a note, Bytes adds one comment at the end of that file to remember which part. Its settings live in a .bytes folder next to your notes.",
+  ],
+  [
+    "Where do my notes live, and how do they sync?",
+    "In a folder you choose. Put it in iCloud Drive and the same notes are on your Mac and iPhone. There is no Bytes account and no Bytes server.",
+  ],
+  [
+    "Do I have to use the AI?",
+    "No. Jay, the assistant in Bytes, does nothing until you add your own OpenRouter key. When you ask it something, the notes it reads go to the model you use through that key.",
+  ],
+  ["What does it run on?", "macOS 26 and iOS 26."],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main>
+      <section class="tile five hero">
+        <img src="/icon.svg" alt="" width="76" height="76" />
+        <h1>Notes and tasks in plain Markdown.</h1>
+        <p class="lead">{description}</p>
+        <Waitlist />
+      </section>
+
+      <section class="tile seven desk">
+        <Window folder="Daily" title="Today">
+          <p class="note">Today</p>
+          <Tasks
+            tasks={[
+              { text: "Morning run", done: true },
+              { text: "Send Ana the draft" },
+              { text: "Book train to Valencia" },
+              { text: "Read 20 pages" },
+            ]}
+          />
+          <p class="line">
+            Lunch with Marc. He swears by paper notebooks because nothing in them can be
+            migrated, deprecated or shut down. Fair. Add it to <span class="link">On keeping notes</span>.
+          </p>
+        </Window>
+      </section>
+
+      <section class="tile roll">
+        <div class="head">
+          <h2>Yesterday's loose ends, moved to today.</h2>
+          <p class="muted">
+            Today's note counts what you didn't finish. Click the count, untick what no longer
+            matters, and the rest comes with you.
+          </p>
+        </div>
+        <div class="film">
+          <video src="/videos/rollover.mp4" poster="/videos/rollover.jpg" width="1920" height="1080"
+            muted loop playsinline preload="none"
+            aria-label="Three unfinished tasks from yesterday's note are rolled over into today's note."
+          ></video>
+          <button aria-label="Play video">
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path class="play" d="M4 2.5v11l9.5-5.5z"></path>
+              <path class="pause" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"></path>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="tile third card">
+        <pre class="figure" aria-label="A note as it is on disk"><code><b># Valencia</b>
+
+- [x] Train tickets
+- [ ] Table for paella
+
+Walk the Turia gardens,
+see [[Reading list]].</code></pre>
+        <h3>Your folder, as it is</h3>
+        <p class="muted">
+          Open the Obsidian or Markdown folder you already have. Nothing to import, and nothing to
+          export if you leave.
+        </p>
+      </section>
+
+      <section class="tile third card">
+        <dl class="figure rows">
+          {keys.map(([key, does]) => <div><dt><kbd>{key}</kbd></dt><dd>{does}</dd></div>)}
+        </dl>
+        <h3>Hands on the keyboard</h3>
+        <p class="muted">
+          Everything in the Mac app is a command, and every command can be typed. No Electron, just
+          a Mac app that acts like one.
+        </p>
+      </section>
+
+      <section class="tile third card">
+        <dl class="figure rows dates">
+          <div><dt><kbd>tod</kbd></dt><dd>Today</dd></div>
+          <div><dt><kbd>tom</kbd></dt><dd data-days="1">Tomorrow</dd></div>
+          <div><dt><kbd>in 3 days</kbd></dt><dd data-days="3">Three days from now</dd></div>
+          <div><dt><kbd>+2w</kbd></dt><dd data-days="14">Two weeks from now</dd></div>
+        </dl>
+        <h3>Say when, move on</h3>
+        <p class="muted">
+          Schedule a task in a few letters. It shows up in that day's note, and ticking it there
+          ticks it where you wrote it.
+        </p>
+      </section>
+
+      <section class="tile five words">
+        <h2>You write. AI edits.</h2>
+        <p>
+          Jay suggests and comments, and you decide. Whatever an AI did write keeps its own
+          colour, so you can always tell which thoughts are yours.
+        </p>
+        <p class="muted">
+          That goes for other agents too. Point Claude Code at the same folder, and its words are
+          marked when you open the note.
+        </p>
+      </section>
+      <section class="tile seven desk"><Review /></section>
+
+      <section class="tile five desk phone-desk">
+        <div class="phone">
+          <p class="note">Groceries</p>
+          <Tasks
+            tasks={[
+              { text: "Coffee beans" },
+              { text: "Lemons", done: true },
+              { text: "Rice for paella" },
+              { text: "Something green" },
+            ]}
+          />
+        </div>
+      </section>
+      <section class="tile seven words">
+        <h2>The same notes on your iPhone.</h2>
+        <p>
+          A real iOS app: pull down to search, swipe a note to act on it, share into it from
+          anywhere. iCloud keeps the folder in step with your Mac.
+        </p>
+        <div class="paint">
+          <h3>Make it yours</h3>
+          <p class="muted">Hundreds of themes come with the app. Try one on this page.</p>
+          <Themes />
+        </div>
+      </section>
+
+      <section class="tile five words"><h2>Questions</h2></section>
+      <section class="tile seven faq">
+        {
+          questions.map(([question, answer]) => (
+            <details>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))
+        }
+      </section>
+
+      <section class="tile end">
+        <h2>Open your folder. Start writing.</h2>
+        <Waitlist />
+      </section>
+    </main>
+  </body>
+</html>
+
+<script>
+  // The clip plays while it is on screen, unless the visitor paused it or prefers less motion.
+  const video = document.querySelector("video")!;
+  const button = document.querySelector<HTMLButtonElement>(".film button")!;
+  let wanted = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const play = () => video.play().catch(() => {});
+  new IntersectionObserver(([entry]) => (entry.isIntersecting && wanted ? play() : video.pause()), {
+    threshold: 0.35,
+  }).observe(video);
+  button.addEventListener("click", () => {
+    wanted = video.paused;
+    if (wanted) play();
+    else video.pause();
+  });
+  const label = () => {
+    button.setAttribute("aria-label", video.paused ? "Play video" : "Pause video");
+    button.toggleAttribute("data-playing", !video.paused);
+  };
+  video.addEventListener("play", label);
+  video.addEventListener("pause", label);
+
+  document.querySelectorAll<HTMLElement>("[data-days]").forEach((day) => {
+    const date = new Date();
+    date.setDate(date.getDate() + Number(day.dataset.days));
+    day.textContent = date.toLocaleDateString("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    });
+  });
+</script>
+
+<style>
+  /* The icon's ruled paper: the headline sits on lines that run across the tile. */
+  .hero {
+    --line: clamp(52px, 5vw, 68px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: var(--pad);
+  }
+  h1 {
+    position: relative;
+    isolation: isolate;
+    margin: 28px 0 32px;
+    font-size: calc(var(--line) * 0.8);
+    line-height: var(--line);
+    letter-spacing: -0.035em;
+    font-weight: 680;
+  }
+  h1::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 -100vw;
+    background: repeating-linear-gradient(
+      transparent 0 calc(var(--line) - 1px),
+      color-mix(in srgb, transparent, var(--text) 16%) calc(var(--line) - 1px) var(--line)
+    );
+    translate: 0 calc(var(--line) * -0.17);
+  }
+  .lead {
+    max-width: 30em;
+    margin-bottom: 28px;
+    font-size: 19px;
+  }
+
+  .desk {
+    display: grid;
+    place-items: center;
+    padding: clamp(20px, 5vw, 72px);
+    background: color-mix(in srgb, var(--ground), var(--primary) 16%);
+  }
+  .desk > :global(.window) {
+    max-width: 720px;
+  }
+  .hero + .desk :global(.page) {
+    min-height: min(560px, 62vh);
+  }
+  .line {
+    margin-top: 20px;
+  }
+  .link {
+    color: var(--primary);
+  }
+
+  .head {
+    display: grid;
+    gap: 16px 48px;
+    align-items: end;
+    padding: var(--pad);
+  }
+  .film {
+    position: relative;
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .film button {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--text);
+    color: var(--bg);
+    cursor: pointer;
+  }
+  .pause,
+  [data-playing] .play {
+    display: none;
+  }
+  [data-playing] .pause {
+    display: inline;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: clamp(24px, 3vw, 40px);
+  }
+  .figure {
+    flex: 1;
+    min-height: 230px;
+    margin: 0 0 20px;
+    font-size: 15px;
+  }
+  pre {
+    padding: 20px 22px;
+    border-radius: 12px;
+    background: var(--code);
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+  code,
+  kbd {
+    font-family: var(--mono);
+    font-size: 14px;
+  }
+  .rows > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  kbd {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 7px;
+    background: var(--code);
+  }
+
+  .words {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: var(--pad);
+  }
+  .words > p {
+    max-width: 34em;
+    font-size: 19px;
+  }
+  .words > .muted {
+    font-size: 17px;
+  }
+  .paint {
+    display: grid;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 48px;
+  }
+  .paint p {
+    margin-bottom: 14px;
+  }
+
+  .phone-desk {
+    place-items: end center;
+    padding-bottom: 0;
+  }
+  .phone {
+    width: min(300px, 100%);
+    min-height: 420px;
+    padding: 72px 28px 0;
+    border-radius: 48px 48px 0 0;
+    background: var(--bg);
+    box-shadow:
+      0 0 0 8px #1b1a19,
+      0 0 0 9px var(--border),
+      0 24px 60px -10px rgb(0 0 0 / 0.3);
+  }
+
+  .faq {
+    padding: calc(var(--pad) - 20px) var(--pad);
+  }
+  details + details {
+    border-top: 1px solid var(--border);
+  }
+  summary {
+    padding: 20px 0;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  details p {
+    max-width: 38em;
+    padding: 0 0 24px 18px;
+  }
+
+  .end {
+    display: grid;
+    gap: 28px;
+    padding: calc(var(--pad) * 1.6) var(--pad);
+  }
+
+  @media (min-width: 900px) {
+    .hero {
+      min-height: min(860px, calc(100vh - 16px));
+    }
+    .head,
+    .end {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+    }
+  }
+</style>

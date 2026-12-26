@@ -1,0 +1,59 @@
+---
+/** A Bytes window with one note in it: the toolbar with the note's path, and the page. */
+interface Props {
+  folder: string;
+  title: string;
+}
+const { folder, title } = Astro.props;
+---
+
+<div class="window">
+  <div class="bar" aria-hidden="true">
+    <i></i><i></i><i></i>
+    <span><span class="muted">{folder} ›</span> {title}</span>
+  </div>
+  <div class="page"><slot /></div>
+</div>
+
+<style>
+  .window {
+    width: 100%;
+    border-radius: 14px;
+    background: var(--bg);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 24px 60px -18px rgb(0 0 0 / 0.28);
+  }
+  .bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+  .bar i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+  .bar i:nth-child(2) {
+    background: #febc2e;
+  }
+  .bar i:nth-child(3) {
+    background: #28c840;
+  }
+  .bar > span {
+    position: absolute;
+    left: 50%;
+    translate: -50%;
+    padding: 4px 18px;
+    border-radius: 99px;
+    background: var(--code);
+  }
+  .page {
+    padding: clamp(16px, 3vw, 32px) clamp(24px, 5vw, 56px) clamp(32px, 5vw, 56px);
+  }
+</style>

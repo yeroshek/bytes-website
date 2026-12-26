@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Rose Pine Dawn",
+    "scheme": "light",
+    "color": {
+      "bg": "#faf4ed",
+      "textPrimary": "#575279",
+      "primary": "#56949f",
+      "onPrimary": "#faf4ed",
+      "warning": "#ea9d34",
+      "agent": "#907aa9"
+    }
+  },
+  {
+    "name": "Everforest",
+    "scheme": "light",
+    "color": {
+      "bg": "#efebd4",
+      "textPrimary": "#5c6a72",
+      "primary": "#3a94c5",
+      "onPrimary": "#efebd4",
+      "warning": "#c1a266",
+      "agent": "#df69ba"
+    }
+  },
+  {
+    "name": "Catppuccin Latte",
+    "scheme": "light",
+    "color": {
+      "bg": "#eff1f5",
+      "textPrimary": "#4c4f69",
+      "primary": "#1e66f5",
+      "onPrimary": "#eff1f5",
+      "warning": "#df8e1d",
+      "agent": "#ea76cb"
+    }
+  },
+  {
+    "name": "Nord",
+    "scheme": "dark",
+    "color": {
+      "bg": "#2e3440",
+      "textPrimary": "#d8dee9",
+      "primary": "#81a1c1",
+      "onPrimary": "#2e3440",
+      "warning": "#ebcb8b",
+      "agent": "#b48ead"
+    }
+  },
+  {
+    "name": "Gruvbox",
+    "scheme": "dark",
+    "color": {
+      "bg": "#282828",
+      "textPrimary": "#ebdbb2",
+      "primary": "#83a598",
+      "onPrimary": "#282828",
+      "warning": "#d79921",
+      "agent": "#d3869b"
+    }
+  },
+  {
+    "name": "Tokyo Night",
+    "scheme": "dark",
+    "color": {
+      "bg": "#1a1b26",
+      "textPrimary": "#c0caf5",
+      "primary": "#7aa2f7",
+      "onPrimary": "#1a1b26",
+      "warning": "#e0af68",
+      "agent": "#bb9af7"
+    }
+  },
+  {
+    "name": "Kanagawa",
+    "scheme": "dark",
+    "color": {
+      "bg": "#1f1f28",
+      "textPrimary": "#dcd7ba",
+      "primary": "#7fb4ca",
+      "onPrimary": "#1f1f28",
+      "warning": "#c0a36e",
+      "agent": "#938aa9"
+    }
+  }
+]

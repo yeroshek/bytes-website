@@ -2,6 +2,13 @@
 
 The website for [Bytes](https://github.com/yeroshek/bytes), and the feature videos it shows.
 
+## Site
+
+`site/` is the page, in Astro: `cd site && npm install && npm run dev`; `npm run build` writes
+`site/dist/`. Its colours are the Bytes theme's own, in `src/styles/global.css`; `src/themes.json` holds the
+few app themes the page offers. The waitlist form posts `email` to `PUBLIC_WAITLIST_URL`, set when
+building; without it the form says the waitlist isn't open.
+
 ## Presentation vault
 
 `vault/` holds the notes every video is recorded over. File names and text may use `{today}` and
