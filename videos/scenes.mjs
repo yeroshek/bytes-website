@@ -189,15 +189,13 @@ export const SCENES = {
       { at: 8.5, note: "paella", key: "Backspace" },
       { at: 8.8, note: "paella", key: "Enter" },
       { at: 9.1, note: "paella", type: "Never stir it, says his mother." },
-      { at: 12.2, ui: { palette: list("Format", formats), keys: "⌘/" } },
-      { at: 12.9, ask: "quo", rows: formats },
-      { at: 14.1, note: "paella", run: "format.quote", ui: { palette: null, keys: "↩" } },
+      { at: 12.4, note: "paella", run: "format.quote", ui: {} },
     ],
   },
 
   /** One note, or all of them side by side. */
   panes: {
-    size: [900, 520],
+    size: [960, 560],
     length: 15,
     still: 3.4,
     notes: {
@@ -262,7 +260,7 @@ English needs nine words for that last one.
 
   /** A day in a few letters; the task shows in that day's note, and is one task in both. */
   schedule: {
-    size: [900, 480],
+    size: [900, 620],
     length: 15,
     still: 6.4,
     notes: {
@@ -357,7 +355,7 @@ I never carry a notebook. {++The city does the editing. ++}If it is still with m
 
   /** Every note and every command, a few letters away. */
   keys: {
-    size: [840, 480],
+    size: [960, 600],
     length: 17,
     still: 3.4,
     notes: {
@@ -381,7 +379,7 @@ I never carry a notebook. {++The city does the editing. ++}If it is still with m
 
   /** A day's note, the same day in other years, and a calendar of all of them. */
   days: {
-    size: [840, 520],
+    size: [900, 600],
     length: 22,
     still: 11,
     notes: {
@@ -417,7 +415,7 @@ Oranges from the market, four for a euro.
 
   /** Jay knows what is open, and files an inbox into it. */
   jay: {
-    size: [940, 560],
+    size: [1000, 620],
     length: 20,
     still: 12.5,
     notes: {
@@ -491,8 +489,8 @@ Old barrels, a marble bar, and the best anchovies in the city.
     steps: [
       { at: 1, shell: 'bytes notes.move --notes Inbox/Tapas.md --destination Trips' },
       { at: 4.6, ui: { moved: { tapas: { folder: "Trips", title: "Tapas" } } } },
-      { at: 6, shell: 'bytes notes.rename --notes Trips/Tapas.md --name "Friday tapas"' },
-      { at: 10, ui: { moved: { tapas: { folder: "Trips", title: "Friday tapas" } } } },
+      { at: 6.4, shell: 'echo "- [ ] Bring Ana" >> Trips/Tapas.md' },
+      { at: 9.2, note: "tapas", text: (was) => `${was}- [ ] Bring Ana\n` },
     ],
   },
 

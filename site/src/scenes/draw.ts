@@ -116,8 +116,8 @@ export const layout = ({ tabs, active, single }: Ui, [width, height]: [number, n
       id,
       single
         ? // The others wait past the edge they come in from.
-          { x: Math.sign(i - tabs.indexOf(active)) * width * 0.4, y: BAR, w: width, h: height - BAR, shown: Number(id === active) }
-        : { x: GAP + i * (w + GAP), y: BAR, w, h: height - BAR - GAP, shown: 1 },
+          { x: Math.sign(i - tabs.indexOf(active)) * width * 0.4, y: 0, w: width, h: height, shown: Number(id === active) }
+        : { x: GAP + i * (w + GAP), y: BAR + GAP, w, h: height - BAR - 2 * GAP, shown: 1 },
     ]),
   );
 };
@@ -143,7 +143,14 @@ const icon = (box: string, size: number, path: string, line = 1.6) => {
   return `<svg viewBox="${box}" width="${size}" height="${(size * h) / w}" fill="none" stroke="currentColor" stroke-width="${line}" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
 };
 const jay = `<svg viewBox="1388 1040 110 102" width="19" fill="currentColor"><path d="M1452.30 1066.92C1452.30 1069.67 1453.04 1072.13 1454.54 1074.40L1494.03 1133.60C1495.80 1136.26 1493.90 1139.82 1490.70 1139.82L1440.88 1139.82C1415.82 1139.82 1395.72 1111.10 1400.42 1085.15C1401.12 1081.17 1400.93 1078.08 1399.97 1075.86L1391.97 1063.84C1390.20 1061.18 1392.11 1057.62 1395.30 1057.62L1403.70 1057.62C1407.45 1048.11 1416.68 1041.72 1427.10 1041.72C1441.02 1041.72 1452.30 1053.00 1452.30 1066.92ZM1410.45 1062.62C1409.99 1064.38 1408.40 1065.62 1406.58 1065.62L1402.76 1065.62L1406.85 1071.75C1406.96 1071.93 1407.06 1072.11 1407.15 1072.30C1408.94 1076.19 1409.28 1080.95 1408.30 1086.55C1404.43 1107.91 1421.16 1131.82 1440.88 1131.82L1483.22 1131.82L1481.38 1129.05C1478.48 1127.90 1475.15 1126.68 1470.27 1124.94C1469.71 1124.74 1467.69 1124.03 1467.30 1123.88C1454.42 1119.31 1448.09 1116.72 1442.24 1113.23C1434.16 1108.41 1429.77 1102.91 1429.77 1096.07C1429.77 1087.30 1436.88 1080.19 1445.65 1080.19C1446.74 1080.19 1447.84 1080.27 1448.95 1080.43L1447.88 1078.83C1445.50 1075.24 1444.30 1071.24 1444.30 1066.92C1444.30 1057.42 1436.60 1049.72 1427.10 1049.72C1419.26 1049.72 1412.41 1055.02 1410.45 1062.62ZM1435.02 1096.07C1435.02 1100.68 1438.27 1104.75 1444.92 1108.72C1450.38 1111.97 1456.51 1114.48 1469.05 1118.94C1469.45 1119.08 1471.47 1119.79 1472.03 1120.00C1473.63 1120.56 1475.07 1121.08 1476.38 1121.56L1453.42 1087.14C1451.19 1086.09 1448.31 1085.44 1445.65 1085.44C1439.78 1085.44 1435.02 1090.20 1435.02 1096.07ZM1430.77 1066.39C1430.77 1068.71 1428.89 1070.59 1426.57 1070.59C1424.25 1070.59 1422.37 1068.71 1422.37 1066.39C1422.37 1064.07 1424.25 1062.19 1426.57 1062.19C1428.89 1062.19 1430.77 1064.07 1430.77 1066.39Z"/></svg>`;
-const plus = icon("0 0 16 16", 16, '<path d="M8 1v14M1 8h14"/>');
+const plus = icon("0 0 14 14", 14, '<path d="M7 .8v12.400M.8 7h12.400"/>', 1.6);
+const days = `<svg viewBox="0 0 17 16" width="17" fill="currentColor"><path fill-rule="evenodd" d="M3 .500h11A2.500 2.500 0 0 1 16.500 3v10a2.500 2.500 0 0 1-2.500 2.500H3A2.500 2.500 0 0 1 .500 13V3A2.500 2.500 0 0 1 3 .500zM2 5v7.800A1.200 1.200 0 0 0 3.200 14h10.600a1.200 1.200 0 0 0 1.200-1.200V5z"/>${[
+  [7, 9.4, 11.8],
+  [4.6, 7, 9.4, 11.8],
+  [4.6, 7, 9.4],
+]
+  .flatMap((row, y) => row.map((x) => `<circle cx="${x}" cy="${7 + y * 2.3}" r=".75"/>`))
+  .join("")}</svg>`;
 
 const label = ({ folder, title }: { folder: string; title: string }) =>
   `<span>${folder ? `<em>${folder} › </em>` : ""}${dated(title)}</span>`;
@@ -158,12 +165,12 @@ export const bar = (scene: Scene, { tabs, active, single, moved }: Ui) => {
     return `<div class="tab${at ? " active" : ""}" data-note="${id}">${label(notes[id])}${end}</div>`;
   });
   return `<i></i><i></i><i></i><b>${icon("0 0 20 16", 20, '<rect x=".75" y=".75" width="18.5" height="14.5" rx="3"/><path d="M7.5 1v14M3 4.5h2M3 7h2M3 9.5h2"/>', 1.5)}</b>${
-    tabs.length > 1 ? `<div class="strip">${strip.join("")}</div>` : `<div class="lone">${tabs.map((id) => label(notes[id])).join("")}</div>`
-  }<b>${plus}</b>`;
+    tabs.length > 1 ? `<div class="strip">${strip.join("")}</div>` : `<div class="lone">${tabs.map((id) => `<div>${label(notes[id])}</div>`).join("")}</div>`
+  }<b class="pair">${days}${plus}</b>`;
 };
 
 const box = (checked: boolean) =>
-  `<svg class="check" data-on="${checked}" viewBox="0 0 16 16" width="17"><rect x="1" y="1" width="14" height="14" rx="3.5"/><path d="m4.700 8.300 2.300 2.300 4.400-5"/></svg>`;
+  `<svg class="check" data-on="${checked}" viewBox="0 0 14 14" width="14"><rect x=".5" y=".5" width="13" height="13" rx="2.500"/><path d="m4 7.300 2 2.300 4-5.200"/></svg>`;
 
 const names = `<div class="month names">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((name) => `<span>${name}</span>`).join("")}</div>`;
 /** A month, `ahead` of this one: the days with a note in ink, `chosen` days from today on the accent. */
@@ -190,25 +197,27 @@ const when = ({ query }: Palette) => {
   }
   const star = '<svg viewBox="0 0 16 16" width="15" fill="var(--warning)"><path d="m8 .8 2.200 4.700 5.100.6-3.800 3.500 1 5.100L8 12.200l-4.500 2.500 1-5.100L.7 6.100l5.100-.6z"/></svg>';
   const sun = '<svg viewBox="0 0 16 16" width="15" fill="var(--primary)"><path d="M3.500 11a4.500 4.500 0 0 1 9 0zM.8 12.500h14.400V14H.800zM7.300 1h1.400v3H7.300z"/></svg>';
-  return `${field}<p class="day">${star}Today</p><p class="day">${sun}Tomorrow</p>${names}<div class="months">${month(0)}${month(1)}</div>`;
+  return `${field}<p class="day at">${star}Today</p><p class="day">${sun}Tomorrow</p>${names}<div class="months">${month(0)}${month(1)}</div>`;
 };
 
+const glass = icon("0 0 18 18", 17, '<circle cx="7.500" cy="7.500" r="5.500"/><path d="m12 12 4.500 4.500"/>', 1.8);
+const cross = icon("0 0 14 14", 15, '<path d="m1.500 1.500 11 11M12.500 1.500l-11 11"/>', 1.8);
 export const palette = (shown: Palette | null | undefined) => {
   if (!shown) return "";
   if (shown.kind === "when") return `<div class="palette when">${when(shown)}</div>`;
   if (shown.kind === "calendar")
-    return `<div class="palette when calendar"><p class="folder">Daily</p>${names}<div class="months">${month(-1, shown.selected, true)}${month(0, shown.selected, true)}</div></div>`;
+    return `<div class="popover when calendar"><p class="folder">Daily</p>${names}<div class="months">${month(-1, shown.selected, true)}${month(0, shown.selected, true)}</div></div>`;
   const { prompt, query, section, rows, selected, checked, action } = shown;
   const mark = (title: string) => {
     const at = query ? title.toLowerCase().search(new RegExp(`\\b${query}`)) : -1;
     return at < 0 ? title : `${title.slice(0, at)}<mark>${title.slice(at, at + query.length)}</mark>${title.slice(at + query.length)}`;
   };
-  return `<div class="palette"><p class="field">${query}<i class="caret"></i>${query ? "" : `<em>${prompt}</em>`}</p><ul>${section ? `<h6>${section}</h6>` : ""}${rows
+  return `<div class="palette${query ? " typed" : ""}"><p class="field">${glass}${query}<i class="caret"></i>${query ? "" : `<em>${prompt}</em>`}</p><ul>${section ? `<h6>${section}</h6>` : ""}${rows
     .map(
       (row, i) =>
         `<li${i === selected ? ' class="on"' : ""}>${row.checked === undefined ? "" : box(row.checked)}<span>${mark(row.title)}</span><em>${i === checked ? "✓" : row.right}</em></li>`,
     )
-    .join("")}</ul>${action ? `<footer><button class="action" tabindex="-1">${action}</button></footer>` : ""}</div>`;
+    .join("")}</ul><b>${cross}</b>${action ? `<footer><button class="action" tabindex="-1">${action}</button></footer>` : ""}</div>`;
 };
 
 export const popover = (shown: Popover | null | undefined) => {
@@ -230,7 +239,7 @@ export const chat = (shown: Chat | null | undefined) => {
     : field
       ? ""
       : `<ul class="said">${prompts.map((prompt, i) => `<li${i ? "" : ' class="on"'}>${prompt}</li>`).join("")}</ul>`;
-  return `<div class="chat">${page}<p class="ask">${field}<i class="caret"></i>${field ? "" : "<em>Ask Jay</em>"}</p></div>`;
+  return `<div class="chat">${page}<p class="ask">${field}<i class="caret"></i>${field ? "" : "<em>Ask Jay</em>"}${doing ? "<u></u>" : ""}</p></div>`;
 };
 
 export const terminal = (lines: Ui["terminal"] = []) =>
@@ -238,7 +247,6 @@ export const terminal = (lines: Ui["terminal"] = []) =>
 
 const key = (letter: string) => `<span>${letter}</span>`;
 const letters = (row: string) => [...row].map(key).join("");
-const glass = icon("0 0 18 18", 17, '<circle cx="7.500" cy="7.500" r="5.500"/><path d="m12 12 4.500 4.500"/>', 1.8);
 const card = (icon: string, name: string, day: string, count: string) =>
   `<div class="card"><div>${icon}<strong class="count">${count}</strong></div>${name}<em>${day}</em></div>`;
 const calendar = `<b class="round">${icon("0 0 18 18", 18, '<rect x="2" y="3" width="14" height="13" rx="2.500"/><path d="M2 7h14M6 1.500v3M12 1.500v3"/>', 1.6)}</b>`;
@@ -263,6 +271,7 @@ export const phone = ({ folder, title }: { folder: string; title: string }) => (
     '<path d="M8 3.500h8M8 9h8M8 14.500h8M2 3.500h2M2 9h2M2 14.500h2"/>',
     '<path d="M15 11A7 7 0 1 1 7 3a5.600 5.600 0 0 0 8 8z"/>',
     '<rect x="2" y="3" width="14" height="13" rx="2.500"/><path d="M2 7h14M6 1.500v3M12 1.500v3"/>',
-  ].map((path) => icon("0 0 18 18", 20, path)).join("")}<u id="hide">${icon("0 0 22 18", 24, '<rect x="1" y="1" width="20" height="11" rx="2.500"/><path d="M5 5h.01M9 5h.01M13 5h.01M17 5h.01M7 8.500h8M9 15l2 2 2-2"/>')}</u></div><div class="row">${letters("qwertyuiop")}</div><div class="row">${letters("asdfghjkl")}</div><div class="row"><span class="wide">⇧</span>${letters("zxcvbnm")}<span class="wide">⌫</span></div><div class="row"><span class="wide">123</span><span class="space"></span><span class="wide" id="return">return</span></div></div>`,
+    '<path d="M6.500 6.500V4A2.500 2.500 0 1 0 4 6.500h10A2.500 2.500 0 1 0 11.500 4v10a2.500 2.500 0 1 0 2.500-2.500H4A2.500 2.500 0 1 0 6.500 14z"/>',
+  ].map((path) => icon("0 0 18 18", 20, path)).join("")}<u id="hide">${icon("0 0 22 18", 24, '<rect x="1" y="1" width="20" height="11" rx="2.500"/><path d="M5 5h.01M9 5h.01M13 5h.01M17 5h.01M7 8.500h8M9 15l2 2 2-2"/>')}</u></div><div class="guesses"><span>and</span><span>to</span><span>the</span></div><div class="row">${letters("qwertyuiop")}</div><div class="row">${letters("asdfghjkl")}</div><div class="row"><span class="wide shift">${icon("0 0 20 18", 20, '<path d="M10 1.500 2 9.500h4v6h8v-6h4z"/>')}</span>${letters("zxcvbnm")}<span class="wide delete">${icon("0 0 22 16", 22, '<path d="M7 1.500h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7L1 8zM10.500 5.500l5 5M15.500 5.500l-5 5"/>')}</span></div><div class="row"><span class="wide">123</span><span class="wide">${icon("0 0 22 22", 22, '<circle cx="11" cy="11" r="9.500"/><path d="M6.500 12.500a4.600 4.600 0 0 0 9 0zM8 7.500v1M14 7.500v1"/>')}</span><span class="space"></span><span class="wide" id="return">${icon("0 0 22 16", 22, '<path d="M20.500 2v6H2M7 3 2 8l5 5"/>', 1.8)}</span></div><div class="under">${icon("0 0 26 26", 27, '<circle cx="13" cy="13" r="11.500"/><path d="M1.500 13h23M13 1.500c-8 7-8 16 0 23M13 1.500c8 7 8 16 0 23M3.500 7h19M3.500 19h19"/>', 1.5)}${icon("0 0 18 28", 18, '<rect x="5.500" y="1.500" width="7" height="15" rx="3.500"/><path d="M1.500 12v1.500a7.500 7.500 0 0 0 15 0V12M9 21v5M5 26h8"/>', 1.6)}</div></div>`,
 });
 export const jayButton = `<b class="jay">${jay}</b>`;

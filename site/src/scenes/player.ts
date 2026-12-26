@@ -5,6 +5,13 @@
 import themes from "../themes.json";
 import { bar, chat, dated, layout, palette, popover, terminal, uiAt, type Rect, type Scene, type Ui } from "./draw";
 
+/** After dark, the themes a scene tries are dark ones. */
+const NIGHT = { "Light Theme": "Dark Theme", "Rose Pine Dawn": "Nord", Everforest: "Tokyo Night", "Catppuccin Latte": "Kanagawa" };
+const lit = (scene: Scene): Scene =>
+  matchMedia("(prefers-color-scheme: dark)").matches
+    ? { ...scene, ui: JSON.parse(Object.entries(NIGHT).reduce((ui, [day, night]) => ui.replaceAll(day, night), JSON.stringify(scene.ui))) }
+    : scene;
+
 const scenes = Object.fromEntries(
   Object.entries(import.meta.glob<Scene>("./*.json", { eager: true, import: "default" })).map(([path, scene]) => [
     path.slice(2, -5),
@@ -34,8 +41,10 @@ const paint = (device: HTMLElement, name?: string) => {
 const mount = (root: HTMLElement, scene: Scene) => {
   const find = (selector: string) => root.querySelector<HTMLElement>(selector);
   const mac = find(".mac");
+  const side = mac?.closest<HTMLElement>(".side");
   const phone = find(".phone");
-  const size = scene.size ?? [0, 0];
+  const size: [number, number] = [...(scene.size ?? [0, 0])];
+  const lone = scene.ui.every(([, { tabs = [] }]) => tabs.length < 2);
 
   /** Redraws an element when what it shows changed. */
   const drawn = new Map<Element, string>();
@@ -146,6 +155,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
     const [x, y] = middle(to);
     const near = Math.min(...mine.map((each) => Math.abs(scene.hands[each][0] - t)));
     const press = Math.max(0, 1 - near / 0.14);
+    if (on === "mac") mac!.classList.toggle("on-tab", mine.some((each) => scene.hands[each][2] === ".switch" && scene.hands[each][0] - t < 0.35 && t - scene.hands[each][0] < 0.8));
     if (on === "phone") {
       // One that drags stays down, and goes where it is dragged.
       const held = mine.findLast((each) => scene.hands[each][0] <= t);
@@ -187,11 +197,12 @@ const mount = (root: HTMLElement, scene: Scene) => {
       status.hidden = !status.textContent;
     });
   };
-  /** Where a tile too narrow for the window looks: at the open palette, else the active note. */
-  const focus = (state: Ui) => {
-    if (state.palette?.kind === "list" || state.chat) return size[0] - 16 - Math.min(520, size[0] - 32) / 2;
+  /** Where a tile showing `view` points of a wider window looks: at the popover, else the active note's text. */
+  const focus = (state: Ui, view: number) => {
+    const under = state.popover && landed[lastHand];
+    if (under) return Math.min(under.x + Math.min(under.w / 2, 200), size[0] - 176) - view / 2;
     const { x, w } = layout(state, size).get(state.active)!;
-    return x + w / 2;
+    return w < view ? x + (w - view) / 2 : x + Math.max(0, (w - 672) / 2) + 40;
   };
 
   const float = find(".mac .float");
@@ -199,13 +210,17 @@ const mount = (root: HTMLElement, scene: Scene) => {
   const hang = () => {
     const el = float?.firstElementChild as HTMLElement | null;
     if (!el || !mac) return;
-    const caret = el.matches(".when:not(.calendar)") && mac.querySelector(".pane.active .caret");
+    if (el.matches(".calendar")) return;
+    const caret = el.matches(".when") && mac.querySelector(".pane.active .caret");
     const under = caret ? placed(mac, caret) : el.matches(".popover") ? landed[lastHand] : null;
     if (!under) return;
-    const x = Math.min(Math.max(under.x + (caret ? -16 : Math.min(under.w / 2, 200) - 160), 16), size[0] - el.offsetWidth - 16);
-    const below = under.y + under.h + 10;
+    const x = Math.min(Math.max(under.x + (caret ? 0 : Math.min(under.w / 2, 200) - 160), 16), size[0] - el.offsetWidth - 16);
+    const below = under.y + under.h + (caret ? 8 : 14);
+    const fits = below + el.offsetHeight + (caret ? 16 : 10) < size[1];
     el.style.left = `${x}px`;
-    el.style.top = `${below + el.offsetHeight + 10 < size[1] ? below : under.y - el.offsetHeight - 10}px`;
+    el.style.top = `${fits ? below : Math.max(caret ? 68 : 8, under.y - el.offsetHeight - (caret ? 8 : 14))}px`;
+    el.classList.toggle("above", !fits);
+    if (!caret) el.style.setProperty("--arrow", `${under.x + Math.min(under.w / 2, 200) - x}px`);
   };
   let lastHand = 0;
   let theme: string | undefined;
@@ -214,21 +229,19 @@ const mount = (root: HTMLElement, scene: Scene) => {
     const { state, laidOut, pressed, changed } = uiAt(scene, t);
     lastHand = scene.hands.findLastIndex(([at]) => at <= t);
     if (mac) {
+      // A lone note's window is as narrow as a phone needs it.
+      const width = Math.round(Math.min(scene.size![0], Math.max(400, (side!.clientWidth - 32) / 0.74)));
+      if (lone && width !== size[0]) side!.style.setProperty("--w", String((size[0] = width)));
       if (state.theme !== theme) paint(mac, (theme = state.theme));
       draw(find(".bar"), bar(scene, state));
       const moving = t - laidOut < 1;
       place(state, moving ? uiAt(scene, laidOut - 0.001).state : state, moving ? spring(t - laidOut) : 1);
       mac.classList.toggle("cards", !state.single && state.tabs.length > 1);
+      mac.classList.toggle("dimmed", Boolean(state.palette && state.palette.kind !== "calendar"));
       mac.classList.toggle("asking", Boolean(state.palette || state.popover || state.chat));
     }
     sheets.forEach((sheet) => write(sheet, t));
     if (mac) {
-      const tile = mac.parentElement!.parentElement!.clientWidth;
-      const scale = mac.getBoundingClientRect().width / size[0];
-      const spare = Math.max(0, size[0] * scale - tile + 32);
-      const from = uiAt(scene, changed - 0.001).state;
-      const look = mix(changed > 0 ? focus(from) : focus(state), focus(state), spring(t - changed));
-      mac.parentElement!.style.translate = spare ? `${spare / 2 - Math.max(0, Math.min(spare, look * scale - tile / 2 + 16))}px` : "";
       scene.scrolls.forEach(([at, note, y], k) => {
         if (t < at && k) return;
         const from = scene.scrolls.slice(0, k).findLast((each) => each[1] === note)?.[2] ?? 0;
@@ -243,6 +256,14 @@ const mount = (root: HTMLElement, scene: Scene) => {
       mac.style.setProperty("--quiet", String(turned("quiet", t, 1.6)));
       draw(find(".terminal"), terminal(state.terminal));
       hang();
+      // On a phone it is seen in part, and what opens over it opens in that part.
+      const scale = mac.getBoundingClientRect().width / size[0];
+      const view = side!.clientWidth / scale;
+      const spare = Math.max(0, size[0] + 32 / scale - view);
+      const from = changed > 0 ? focus(uiAt(scene, changed - 0.001).state, view) : focus(state, view);
+      const look = Math.max(0, Math.min(spare, mix(from, focus(state, view), spring(t - changed)) + 16 / scale));
+      mac.parentElement!.style.translate = spare ? `${(spare / 2 - look) * scale}px` : "";
+      mac.style.setProperty("--unseen", `${Math.max(0, spare - look - 16 / scale)}px`);
       hand("mac", t);
     }
     if (phone) {
@@ -266,7 +287,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
 
 const mounted = Object.fromEntries(
   [...document.querySelectorAll<HTMLElement>("[data-scene]")].map((root) => {
-    const player = mount(root, scenes[root.dataset.scene!]);
+    const player = mount(root, lit(scenes[root.dataset.scene!]));
     let t = 0;
     let last = 0;
     let frame = 0;
