@@ -18,24 +18,25 @@ const checkout = process.env.BYTES_CHECKOUT ?? resolve(root, "../Bytes");
 const { build } = createRequire(`${checkout}/package.json`)("esbuild");
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-// As packages/editor/src/main.js orders them, but those that need the app: images, drags, find.
+// As packages/editor/src/main.js orders them, but those that need the app: drags, find, autocomplete.
 const FEATURES = {
   editing: "editing", headings: "headings", emphasis: "emphasis", code: "code", quotes: "quotes",
   horizontalRules: "horizontal-rules", lists: "lists", links: "links", tables: "tables", folds: "folds",
-  tasks: "tasks", taskNotes: "task-notes", scopes: "scopes", rows: "rows", selection: "selection",
+  tasks: "tasks", taskNotes: "task-notes", scopes: "scopes", images: "images", rows: "rows", selection: "selection",
   review: "review", authorship: "authorship",
 };
 const editor = await build({
   stdin: {
     contents: `
       import { createEditor } from "./src/editor.js";
-      import { writeAuthors } from "@bytes/note";
+      import { attribute, writeAuthors } from "@bytes/note";
       ${Object.entries(FEATURES).map(([name, file]) => `import { ${name} } from "./src/features/${file}.js";`).join("\n")}
       window.start = (platform, text, agent) => {
         window.ed = createEditor({ parent: document.body, platform, features: [${Object.keys(FEATURES)}] });
         const marks = agent.map((words) => ({ author: "jay", from: text.indexOf(words), to: text.indexOf(words) + words.length }));
-        ed.load(writeAuthors(text, marks), { key: "scene" });
-      };`,
+        ed.load(writeAuthors(text, marks), { key: "scene", files: (link) => link });
+      };
+      window.written = (text, by) => attribute(text, by, "jay", () => null);`,
     resolveDir: `${checkout}/packages/editor`,
   },
   bundle: true, write: false, format: "iife",
@@ -50,9 +51,16 @@ const open = async (on, { text, agent = [] }) => {
   const [platform, options] = DEVICE[on];
   const page = await browser.newPage(options);
   await page.clock.setFixedTime(`${DAY}T12:00:00`);
-  await page.setContent("<!doctype html><body style='margin:40px'>");
+  // The site's own pictures, so a photo has its size.
+  await page.route("http://site.test/**", async (route) => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname === "/") return route.fulfill({ contentType: "text/html", body: "<!doctype html><body style='margin:40px'>" });
+    return route.fulfill({ path: `${root}/site/public${pathname}` });
+  });
+  await page.goto("http://site.test/");
   await page.addScriptTag({ content: editor.outputFiles[0].text });
   await page.evaluate(([platform, text, agent]) => start(platform, text, agent), [platform, text, agent]);
+  await page.waitForFunction(() => !document.querySelector(".bytes-image-unshaped"));
   return page;
 };
 
@@ -77,7 +85,7 @@ const drawn = (page) => page.evaluate(() => {
 });
 
 /** The scene's own days as marks the page fills with the visitor's: `{iso:3}`, `{day:3}`. */
-const dated = (html) => [-1, 0, 1, 2, 3].reduce((text, n) => {
+const dated = (html) => [-365, -1, 0, 1, 2, 3].reduce((text, n) => {
   const shown = new Date(`${day(n)}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   return text.replaceAll(day(n), `{iso:${n}}`).replaceAll(shown, `{day:${n}}`);
 }, html);
@@ -113,15 +121,18 @@ const play = async (name, scene) => {
   const ui = [[0, scene.ui]];
   const hands = [];
   const scrolls = [];
-  let palette = scene.ui.palette ?? null;
+  const drags = [];
+  let { palette = null, chat = null, terminal = null } = scene.ui;
   const show = (t, patch) => {
+    if (patch.chat !== undefined) chat = patch.chat;
+    if (patch.terminal) terminal = patch.terminal;
     if ("select" in patch) patch = { ...patch, palette: { ...palette, selected: patch.select }, select: undefined };
     if (patch.palette !== undefined) palette = patch.palette;
     ui.push([t, patch]);
   };
   const keep = async (sheet, t, move) => {
     const shown = (await drawn(pages[sheet])).map((html) => {
-      const line = dated(html);
+      const line = dated(html).replaceAll("http://site.test", "");
       if (!lines.includes(line)) lines.push(line);
       return lines.indexOf(line);
     });
@@ -147,7 +158,7 @@ const play = async (name, scene) => {
     if (step.ui) show(t, step.ui);
     if (step.scroll) scrolls.push([t, ...step.scroll]);
     if (step.point) hands.push([t, "mac", step.point]);
-    if (step.tap) hands.push([t, "phone", step.tap.startsWith("#") ? step.tap : ".cm-line", step.tap.startsWith("#") ? undefined : step.tap]);
+    if (step.tap) hands.push(/^[.#]/.test(step.tap) ? [t, "phone", step.tap, null, null, ...(step.moves ? [step.moves] : [])] : [t, "phone", ".cm-line", step.tap]);
     if (step.tick) hands.push([t, on, `[data-note="${note}"] .cm-line`, step.tick, ".bytes-task-box"]);
     if (step.ask) {
       [...step.ask].forEach((letter, i) => {
@@ -156,6 +167,25 @@ const play = async (name, scene) => {
         show(t, { palette: { ...palette, query, section: undefined, rows: rows.slice(0, 6) }, ...(i ? {} : { preview: step.preview }) });
         t += 0.16;
       });
+    }
+    if (step.shell) {
+      const line = { at: step.prompt ?? "$", text: "" };
+      show(t, { terminal: [...terminal, line] });
+      t += 0.4;
+      [...step.shell].forEach((letter, i) => {
+        show((t += pause(letter, i) * 0.7), { terminal: [...terminal.slice(0, -1), { ...line, text: step.shell.slice(0, i + 1) }] });
+      });
+    }
+    if (step.out) show(t, { terminal: [...terminal, { text: step.out }] });
+    if (step.asks) {
+      [...step.asks].forEach((letter, i) => show((t += pause(letter, i) * 0.8), { chat: { ...chat, field: step.asks.slice(0, i + 1) } }));
+      show(t + 0.5, { chat: { field: "", lines: [...chat.lines, { asked: step.asks }], doing: "Working" }, keys: "↩" });
+    }
+    if (step.doing !== undefined) show(t, { chat: { ...chat, doing: step.doing } });
+    if (step.answer) {
+      const { lines: said } = chat;
+      const words = step.answer.split(" ");
+      words.forEach((_, i) => show(t + i * 0.055, { chat: { ...chat, lines: [...said, { answer: words.slice(0, i + 1).join(" ") }] } }));
     }
     if (!page) continue;
     const at = step.caret ?? step.line;
@@ -179,6 +209,22 @@ const play = async (name, scene) => {
       const was = await page.evaluate(() => ed.text());
       await page.evaluate((text) => ed.edit(text), typeof step.text === "function" ? step.text(was) : step.text);
     }
+    if (step.agent) {
+      const was = await page.evaluate(() => ed.text());
+      if (!was.includes(step.after)) throw new Error(`no "${step.after}" in ${note}`);
+      await page.evaluate(([was, now]) => ed.edit(written(was, now)), [was, was.replace(step.after, step.after + step.agent)]);
+    }
+    if (step.drag) {
+      const rows = (await page.evaluate(() => ed.text())).split("\n");
+      const at = rows.findIndex((row) => row.includes(step.drag));
+      const [row] = rows.splice(at, 1);
+      rows.splice(rows.findIndex((each) => each.includes(step.above)), 0, row);
+      drags.push([t, note, step.drag, step.above, step.takes]);
+      hands.push([t, "mac", `[data-note="${note}"] .cm-line`, step.drag]);
+      t += step.takes;
+      hands.push([t, "mac", `[data-note="${note}"] .cm-line`, step.drag]);
+      await page.evaluate((text) => ed.edit(text), rows.join("\n"));
+    }
     if (step.type) {
       for (const [i, letter] of [...step.type].entries()) {
         if (letter === "\t") await page.keyboard.press("Tab");
@@ -198,10 +244,10 @@ const play = async (name, scene) => {
   ui.sort(([a], [b]) => a - b);
 
   await Promise.all(Object.values(pages).map((page) => page.close()));
-  const { size, length, still, phone } = scene;
+  const { size, length, still, phone, terminal: window } = scene;
   const notes = Object.fromEntries(Object.entries(scene.notes).map(([id, { folder, title }]) => [id, { folder, title: dated(title) }]));
   mkdirSync(out, { recursive: true });
-  writeFileSync(`${out}/${name}.json`, dated(JSON.stringify({ size, length, still, phone, notes, lines, frames, ui, hands, scrolls })));
+  writeFileSync(`${out}/${name}.json`, dated(JSON.stringify({ size, length, still, phone, terminal: window, notes, lines, frames, ui, hands, scrolls, drags })));
   console.log(`${name}: ${lines.length} lines, ${Object.values(frames).flat().length} frames`);
 };
 

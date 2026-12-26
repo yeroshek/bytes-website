@@ -9,7 +9,7 @@ export interface Row {
   checked?: boolean;
 }
 export interface Palette {
-  kind: "list" | "when";
+  kind: "list" | "when" | "calendar";
   prompt?: string;
   query: string;
   section?: string;
@@ -26,6 +26,12 @@ export interface Popover {
   text?: string;
   comments?: [string, string][];
 }
+export interface Chat {
+  lines: { asked?: string; answer?: string }[];
+  field: string;
+  /** What Jay is at while it works. */
+  doing?: string;
+}
 export interface Ui {
   tabs: string[];
   active: string;
@@ -34,7 +40,22 @@ export interface Ui {
   palette?: Palette | null;
   popover?: Popover | null;
   theme?: string;
+  /** The bars, faded while the user writes. */
+  quiet?: boolean;
+  chat?: Chat | null;
+  /** A terminal in front of the window: what was typed after its prompt, `at`, and what came of it. */
+  terminal?: { at?: string; text: string }[];
+  /** Notes moved or renamed since the scene began. */
+  moved?: Scene["notes"];
+  /** The iPhone: the keyboard, the list of notes and what is done to it, and another app sharing to Bytes. */
   keyboard?: boolean;
+  home?: boolean;
+  count?: string;
+  swiped?: boolean;
+  pulled?: boolean;
+  web?: boolean;
+  sheet?: boolean;
+  compose?: boolean;
   /** The keys just pressed, shown under the window for a moment. */
   keys?: string;
   /** A note the palette shows in the active tab before it is chosen. */
@@ -45,13 +66,17 @@ export interface Scene {
   size?: [number, number];
   length: number;
   still: number;
+  /** The terminal's size, where there is one. */
+  terminal?: [number, number];
   phone?: string;
   notes: Record<string, { folder: string; title: string }>;
   lines: string[];
   frames: Record<string, Frame[]>;
   ui: [number, Partial<Ui>][];
-  hands: [at: number, on: "mac" | "phone", selector: string, text?: string, inside?: string][];
+  hands: [at: number, on: "mac" | "phone", selector: string, text?: string | null, inside?: string | null, moves?: [number, number, number]][];
   scrolls: [at: number, note: string, y: number][];
+  /** A task dragged above another, and the seconds it takes. */
+  drags: [at: number, note: string, task: string, above: string, takes: number][];
 }
 
 /** The window's state after every change up to `t`, and when its layout and its keys last changed. */
@@ -97,15 +122,21 @@ export const layout = ({ tabs, active, single }: Ui, [width, height]: [number, n
   );
 };
 
-const DAY = 864e5;
-const on = (n: number) => new Date(Date.now() + n * DAY);
+/** The day `n` days from now; -365 is this day last year. */
+const on = (n: string) => {
+  const day = new Date();
+  if (n === "-365") day.setFullYear(day.getFullYear() - 1);
+  else day.setDate(day.getDate() + Number(n));
+  return day;
+};
 const local = (date: Date, options: Intl.DateTimeFormatOptions) => date.toLocaleDateString("en-US", options);
-/** The scene's days as today's visitor has them: `{iso:3}`, `{day:3}`, `{weekday:3}`. */
+/** The scene's days as today's visitor has them: `{iso:3}`, `{day:3}`, `{weekday:3}`, `{year:-365}`. */
 export const dated = (html: string) =>
-  html
-    .replace(/\{iso:(-?\d)\}/g, (_, n) => on(Number(n)).toLocaleDateString("en-CA"))
-    .replace(/\{day:(-?\d)\}/g, (_, n) => local(on(Number(n)), { month: "short", day: "numeric", year: "numeric" }))
-    .replace(/\{weekday:(-?\d)\}/g, (_, n) => local(on(Number(n)), { weekday: "short", month: "short", day: "numeric" }));
+  html.replace(/\{(iso|day|weekday|year):(-?\d+)\}/g, (_, as, n) =>
+    as === "iso"
+      ? on(n).toLocaleDateString("en-CA")
+      : local(on(n), as === "year" ? { year: "numeric" } : as === "day" ? { month: "short", day: "numeric", year: "numeric" } : { weekday: "short", month: "short", day: "numeric" }),
+  );
 
 const icon = (box: string, size: number, path: string, line = 1.6) => {
   const [, , w, h] = box.split(" ").map(Number);
@@ -118,7 +149,8 @@ const label = ({ folder, title }: { folder: string; title: string }) =>
   `<span>${folder ? `<em>${folder} › </em>` : ""}${dated(title)}</span>`;
 
 /** The toolbar: the tabs in a bar of their own between the buttons, or a lone note's path on the window. */
-export const bar = ({ notes }: Scene, { tabs, active, single }: Ui) => {
+export const bar = (scene: Scene, { tabs, active, single, moved }: Ui) => {
+  const notes = { ...scene.notes, ...moved };
   const arrows = single ? '<path d="M7 1v4h4M5 11V7H1M11 1 7 5M1 11l4-4"/>' : '<path d="M7 1h4v4M5 11H1V7M11 1 7 5M1 11l4-4"/>';
   const strip = tabs.map((id) => {
     const at = id === active;
@@ -133,6 +165,21 @@ export const bar = ({ notes }: Scene, { tabs, active, single }: Ui) => {
 const box = (checked: boolean) =>
   `<svg class="check" data-on="${checked}" viewBox="0 0 16 16" width="17"><rect x="1" y="1" width="14" height="14" rx="3.5"/><path d="m4.700 8.300 2.300 2.300 4.400-5"/></svg>`;
 
+const names = `<div class="month names">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((name) => `<span>${name}</span>`).join("")}</div>`;
+/** A month, `ahead` of this one: the days with a note in ink, `chosen` days from today on the accent. */
+const month = (ahead: number, chosen = 0, noted = false) => {
+  const now = new Date();
+  const first = new Date(now.getFullYear(), now.getMonth() + ahead, 1);
+  const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const cursor = on(String(chosen)).toDateString();
+  const cells = Array.from({ length: days }, (_, i) => {
+    const day = new Date(first.getFullYear(), first.getMonth(), i + 1);
+    const kind = day.toDateString() === cursor ? "on" : day.toDateString() === now.toDateString() ? "today" : noted && day < now && (i * 7) % 5 ? "noted" : "";
+    return `<span class="${kind}">${i + 1}</span>`;
+  });
+  return `<h6>${local(first, { month: "long", year: "numeric" })}</h6><div class="month">${"<span></span>".repeat(first.getDay())}${cells.join("")}</div>`;
+};
+
 /** The day picker: a field, then the days it reads in what is typed, or the months. */
 const when = ({ query }: Palette) => {
   const field = `<p class="field">${query || "<em>When</em>"}</p>`;
@@ -141,23 +188,16 @@ const when = ({ query }: Palette) => {
     const day = icon("0 0 14 14", 14, '<rect x="1" y="2" width="12" height="11" rx="2.500"/><path d="M1 5.500h12M4 .8v2M10 .8v2"/>', 1.4);
     return dated(`${field}<p class="day on">${day}{weekday:3}<em>in 3 days</em></p>`);
   }
-  const now = new Date();
-  const month = (ahead: number) => {
-    const first = new Date(now.getFullYear(), now.getMonth() + ahead, 1);
-    const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-    const cells = [...Array(first.getDay()).fill(0), ...Array.from({ length: days }, (_, i) => i + 1)];
-    return `<h6>${local(first, { month: "long", year: "numeric" })}</h6><div class="month">${cells
-      .map((day) => `<span${!ahead && day === now.getDate() ? ' class="on"' : ""}>${day || ""}</span>`)
-      .join("")}</div>`;
-  };
   const star = '<svg viewBox="0 0 16 16" width="15" fill="var(--warning)"><path d="m8 .8 2.200 4.700 5.100.6-3.800 3.500 1 5.100L8 12.200l-4.500 2.500 1-5.100L.7 6.100l5.100-.6z"/></svg>';
   const sun = '<svg viewBox="0 0 16 16" width="15" fill="var(--primary)"><path d="M3.500 11a4.500 4.500 0 0 1 9 0zM.8 12.500h14.400V14H.800zM7.300 1h1.400v3H7.300z"/></svg>';
-  return `${field}<p class="day">${star}Today</p><p class="day">${sun}Tomorrow</p><div class="month names">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((name) => `<span>${name}</span>`).join("")}</div><div class="months">${month(0)}${month(1)}</div>`;
+  return `${field}<p class="day">${star}Today</p><p class="day">${sun}Tomorrow</p>${names}<div class="months">${month(0)}${month(1)}</div>`;
 };
 
 export const palette = (shown: Palette | null | undefined) => {
   if (!shown) return "";
   if (shown.kind === "when") return `<div class="palette when">${when(shown)}</div>`;
+  if (shown.kind === "calendar")
+    return `<div class="palette when calendar"><p class="folder">Daily</p>${names}<div class="months">${month(-1, shown.selected, true)}${month(0, shown.selected, true)}</div></div>`;
   const { prompt, query, section, rows, selected, checked, action } = shown;
   const mark = (title: string) => {
     const at = query ? title.toLowerCase().search(new RegExp(`\\b${query}`)) : -1;
@@ -179,12 +219,45 @@ export const popover = (shown: Popover | null | undefined) => {
     .join("")}</div><footer>${change ? '<button class="reject" tabindex="-1">Reject</button>' : ""}<button class="accept" tabindex="-1">${change ? "Accept" : "Resolve"}</button></footer></div>`;
 };
 
+const working = icon("0 0 16 16", 16, '<path d="M8 1.500v2.500M8 12v2.500M1.500 8H4M12 8h2.500M3.400 3.400l1.800 1.800M10.800 10.800l1.800 1.800M3.400 12.600l1.800-1.800M10.800 5.200l1.800-1.800"/>', 1.5);
+export const chat = (shown: Chat | null | undefined) => {
+  if (!shown) return "";
+  const { lines, field, doing } = shown;
+  const said = lines.map(({ asked, answer }) => (asked ? `<p class="asked"><span>${asked}</span></p>` : `<p>${answer}</p>`)).join("");
+  const prompts = ["Cut 10%", "Cut 20%", "Highlight clichés", "Ask clarifying questions on the vaguest points"];
+  const page = said
+    ? `<div class="said">${said}${doing ? `<p class="doing">${working}${doing}</p>` : ""}</div>`
+    : field
+      ? ""
+      : `<ul class="said">${prompts.map((prompt, i) => `<li${i ? "" : ' class="on"'}>${prompt}</li>`).join("")}</ul>`;
+  return `<div class="chat">${page}<p class="ask">${field}<i class="caret"></i>${field ? "" : "<em>Ask Jay</em>"}</p></div>`;
+};
+
+export const terminal = (lines: Ui["terminal"] = []) =>
+  `<header><i></i><i></i><i></i></header>${lines.map(({ at, text }, i) => `<p>${at ? `<b>${at}</b> ` : ""}${text.replaceAll("<", "&lt;")}${i === lines.length - 1 && at ? '<i class="block"></i>' : ""}</p>`).join("")}${lines.length ? "" : '<p><b>$</b> <i class="block"></i></p>'}`;
+
 const key = (letter: string) => `<span>${letter}</span>`;
 const letters = (row: string) => [...row].map(key).join("");
+const glass = icon("0 0 18 18", 17, '<circle cx="7.500" cy="7.500" r="5.500"/><path d="m12 12 4.500 4.500"/>', 1.8);
+const card = (icon: string, name: string, day: string, count: string) =>
+  `<div class="card"><div>${icon}<strong class="count">${count}</strong></div>${name}<em>${day}</em></div>`;
+const calendar = `<b class="round">${icon("0 0 18 18", 18, '<rect x="2" y="3" width="14" height="13" rx="2.500"/><path d="M2 7h14M6 1.500v3M12 1.500v3"/>', 1.6)}</b>`;
+/** The iPhone's first screen: search, today in each daily folder, pinned and recent notes. */
+export const home = `<div class="pulled"><p class="search">${glass}Search…</p><div class="today-cards">${card(calendar, "Daily", "Today", "")}${card(calendar, "Training", "Today", "✓ 2")}</div><h5>Pinned</h5><div class="rows"><div class="pin"><span>Valencia</span><u class="acts"><u>Rename</u><u>Move</u><u>Delete</u></u></div><div><span>Reading list</span></div></div><h5>Recent</h5><div class="rows"><div><span>On keeping notes</span><em>Writing</em></div><div><span>Spanish words</span><em>Learning</em></div><div><span>Sunday paella</span><em>Recipes</em></div><div><span>Café numbers</span><em>Work</em></div></div></div>`;
+const apps = [
+  ["Messages", "#34c759", '<path d="M9 2.500c4 0 7 2.500 7 5.800s-3 5.800-7 5.800c-.7 0-1.300 0-2-.2L4 15.500l.4-2.800C3 11.600 2 10 2 8.300c0-3.300 3-5.800 7-5.800z" fill="currentColor"/>'],
+  ["Mail", "#1e8fff", '<rect x="1.500" y="3.500" width="15" height="11" rx="2"/><path d="m2 5 7 5 7-5"/>'],
+  ["Files", "#7b8794", '<path d="M1.500 14V4.500h5l1.500 2h8.500V14z"/>'],
+].map(([name, ground, path]) => `<span><u style="background:${ground}">${icon("0 0 18 18", 34, path, 1.4)}</u>${name}</span>`);
+/** Another app's page, the share sheet over it, and what Bytes makes of it. */
+export const web = `<div class="site"><h4>Where to eat paella</h4><p>By the lagoon, at two in the afternoon, and never for dinner.</p><img src="/photos/beach.svg" alt=""><p>Start in El Palmar. Order it when you book, as good rice waits for no one.</p></div><div class="browser"><span>comer.example</span><u class="share">${icon("0 0 18 22", 18, '<path d="M9 14V2M5 5.500 9 1.500l4 4M5 9H2.500v11h13V9H13"/>', 1.7)}</u></div><div class="sheet"><p>Where to eat paella<em>comer.example</em></p><div><span class="bytes"><img src="/icon.svg" alt="">Bytes</span>${apps.join("")}</div></div><div class="compose"><header><u>Cancel</u><strong>Bytes</strong><u class="save">Save</u></header><p>Where to eat paella</p><p>https://comer.example/paella<i class="caret"></i></p></div>`;
+
 /** The phone's bars and buttons; the keyboard waits under its edge. */
 export const phone = ({ folder, title }: { folder: string; title: string }) => ({
-  top: `<div class="status-bar"><span>9:41</span><s></s><svg viewBox="0 0 52 14" width="52" fill="currentColor"><path d="M9 3.200c2.300 0 4.400.9 6 2.400l1.200-1.300A10.500 10.500 0 0 0 9 1.400a10.500 10.500 0 0 0-7.200 2.900L3 5.600a8.700 8.700 0 0 1 6-2.400zM9 7c1.300 0 2.500.5 3.400 1.300l1.200-1.300A6.700 6.700 0 0 0 9 5.200 6.700 6.700 0 0 0 4.400 7l1.200 1.300A5 5 0 0 1 9 7zM9 9.200c-.8 0-1.500.3-2 .8l2 2.200 2-2.200c-.5-.5-1.200-.8-2-.8z"/><rect x="24.500" y="1" width="23" height="11.500" rx="3.600" fill="none" stroke="currentColor" opacity=".4"/><rect x="26" y="2.500" width="20" height="8.500" rx="2.300"/><path d="M49 5v3.600c.9-.3 1.400-1 1.400-1.800S49.900 5.300 49 5z" opacity=".5"/></svg></div><div class="nav"><b>${icon("0 0 12 20", 11, '<path d="M10 2 2 10l8 8"/>', 2.6)}</b><span>${title}<em>${folder}</em></span><b>${icon("0 0 20 4", 20, '<path d="M2 2h.01M10 2h.01M18 2h.01"/>', 4)}</b></div>`,
-  end: `<b class="jay">${jay}</b><b class="add">${plus}</b><div class="keyboard"><div class="tools">${[
+  clock: `<div class="status-bar"><span>9:41</span><s></s><svg viewBox="0 0 52 14" width="52" fill="currentColor"><path d="M9 3.200c2.300 0 4.400.9 6 2.400l1.200-1.300A10.500 10.500 0 0 0 9 1.400a10.500 10.500 0 0 0-7.200 2.900L3 5.600a8.700 8.700 0 0 1 6-2.400zM9 7c1.300 0 2.500.5 3.400 1.300l1.200-1.300A6.700 6.700 0 0 0 9 5.200 6.700 6.700 0 0 0 4.400 7l1.200 1.300A5 5 0 0 1 9 7zM9 9.200c-.8 0-1.500.3-2 .8l2 2.200 2-2.200c-.5-.5-1.200-.8-2-.8z"/><rect x="24.500" y="1" width="23" height="11.500" rx="3.600" fill="none" stroke="currentColor" opacity=".4"/><rect x="26" y="2.500" width="20" height="8.500" rx="2.300"/><path d="M49 5v3.600c.9-.3 1.400-1 1.400-1.800S49.900 5.300 49 5z" opacity=".5"/></svg></div>`,
+  top: `<div class="nav"><b>${icon("0 0 12 20", 11, '<path d="M10 2 2 10l8 8"/>', 2.6)}</b><span>${title}<em>${folder}</em></span><b>${icon("0 0 20 4", 20, '<path d="M2 2h.01M10 2h.01M18 2h.01"/>', 4)}</b></div>`,
+  buttons: `<b class="jay">${jay}</b><b class="add">${plus}</b>`,
+  keyboard: `<div class="keyboard"><div class="tools">${[
     '<rect x="2" y="2" width="14" height="14" rx="3"/><path d="m6 9.300 2.200 2.200L12.500 7"/>',
     '<path d="M2 3h14M2 7h9M2 11h14M2 15h9"/>',
     '<path d="M8 3.500h8M8 9h8M8 14.500h8M2 3.500h2M2 9h2M2 14.500h2"/>',

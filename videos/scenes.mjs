@@ -10,6 +10,9 @@
  *   sync          when the other device shows it
  *   ui            what changes in the window: tabs, active, single, palette, popover, theme, keys, status
  *   ask           letters typed in the open palette, the rows left at each, and the note it previews
+ *   shell, out    a command typed in the terminal, and a line it prints
+ *   ask Jay       asks: typed in the chat's field; doing: what it is at; answer: what it says
+ *   drag          a task dragged above another, over `takes` seconds
  *   point, tap    where the pointer clicks on the Mac, or a finger on the iPhone
  *   scroll        a note scrolled to that many points
  *
@@ -39,7 +42,7 @@ const notes = [
 ];
 const commands = [
   row("Add Notes", ""),
-  row("Calendar…", "⌘⌥D"),
+  row("Calendar…", "⌘⇧C"),
   row("Fold All", "⌥⇧⌘←"),
   row("Go to Heading…", "⌘G"),
   row("Light Theme…", ""),
@@ -111,7 +114,7 @@ export const SCENES = {
   /** Editing, tasks, one full note, AI, themes: a morning in Bytes, on a Mac and an iPhone. */
   main: {
     size: [1060, 660],
-    length: 41,
+    length: 42.5,
     still: 9.4,
     notes: {
       yesterday: { ...yesterday, text: YESTERDAY },
@@ -150,10 +153,12 @@ export const SCENES = {
       { at: 19.2, ui: { palette: list("Search notes", notes, { section: "Recent" }), keys: "⌘O" } },
       { at: 20, ask: "val", rows: notes, preview: "valencia" },
       { at: 21.6, ui: { palette: null, keys: "↩" } },
-      { at: 22.6, note: "valencia", caret: "la cuenta: the bill", key: "Enter" },
-      { at: 22.9, note: "valencia", type: "el tren: the train" },
-      { at: 25.2, note: "valencia", line: "To pack", run: "note.fold", ui: { keys: "⌥⌘←" } },
-      { at: 26.9, note: "valencia", run: "note.unfold", ui: { keys: "⌥⌘→" } },
+      { at: 22.2, scroll: ["valencia", 190] },
+      { at: 22.8, note: "valencia", caret: "la cuenta: the bill", key: "Enter" },
+      { at: 23.1, note: "valencia", type: "el tren: the train" },
+      { at: 25.2, scroll: ["valencia", 0] },
+      { at: 25.7, note: "valencia", line: "To pack", run: "note.fold", ui: { keys: "⌥⌘←" } },
+      { at: 27.1, note: "valencia", run: "note.unfold", ui: { keys: "⌥⌘→" } },
 
       { at: 28.4, ui: { palette: list("Command", commands), keys: "⌘P" } },
       { at: 29.2, ask: "theme", rows: commands },
@@ -164,6 +169,7 @@ export const SCENES = {
       { at: 34.4, ui: { select: 2, theme: "Everforest", keys: "↑" } },
       { at: 35.4, ui: { palette: null, keys: "↩" } },
       { at: 37, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
+      { at: 39.4, note: "today", on: "phone", tick: "Buy coffee beans", sync: 39.9 },
     ],
   },
 
@@ -248,10 +254,9 @@ English needs nine words for that last one.
       { at: 3.4, note: "hall", tick: "Tape the edges" },
       { at: 5, note: "hall", tick: "Move the shelf" },
       { at: 6.8, note: "hall", line: "Paint the hallway", run: "note.fold", ui: { keys: "⌥⌘←" } },
-      { at: 8.6, note: "hall", line: "Return the ladder", key: "Alt+ArrowUp", move: true, ui: { keys: "⌥↑" } },
-      { at: 9.4, note: "hall", key: "Alt+ArrowUp", move: true },
-      { at: 10.2, note: "hall", key: "Alt+ArrowUp", move: true },
-      { at: 12.2, note: "hall", key: "ControlOrMeta+.", ui: { keys: "⌘." } },
+      { at: 9, note: "hall", drag: "Return the ladder", above: "Hang the mirror", takes: 1.5 },
+      { at: 12, note: "hall", line: "Return the ladder", key: "Space", ui: {} },
+      { at: 12.3, note: "hall", key: "ControlOrMeta+.", ui: { keys: "⌘." } },
     ],
   },
 
@@ -330,7 +335,7 @@ const cups = (euros) => euros / price;
 
   /** An editor, not an author: suggestions to accept or reject, and an agent's words in its own colour. */
   review: {
-    size: [840, 480],
+    size: [600, 440],
     length: 17,
     still: 3,
     notes: { walk: { folder: "Writing", title: "On walking", agent: ["that's when", "The city does the editing."], text: `# On walking
@@ -374,20 +379,162 @@ I never carry a notebook. {++The city does the editing. ++}If it is still with m
     ],
   },
 
-  /** The same note on an iPhone, written with a thumb. */
+  /** A day's note, the same day in other years, and a calendar of all of them. */
+  days: {
+    size: [840, 520],
+    length: 22,
+    still: 11,
+    notes: {
+      today: { ...today, text: `# ${day(0)}
+
+Coffee on the balcony, sun already on the wall.
+` },
+      past: { folder: "Daily", title: "{day:-365}", text: `# ${day(-365)}
+
+First swim of the year. Cold for a minute, then perfect.
+
+![](/photos/beach.svg)
+![](/photos/street.svg)
+![](/photos/oranges.svg)
+
+Oranges from the market, four for a euro.
+` },
+      yesterday: { ...yesterday, text: YESTERDAY },
+    },
+    ui: { tabs: ["today"], active: "today", single: true, status: { today: "↺ {year:-365}" } },
+    steps: [
+      { at: 1, note: "today", caret: "on the wall.", type: " Nobody up yet but the swifts, and me with one good idea about the ending.", ui: { status: {} } },
+      { at: 2.4, ui: { quiet: true } },
+      { at: 8.4, ui: { quiet: false, status: { today: "↺ {year:-365}" } } },
+      { at: 9.4, point: ".pane.active .status", ui: { preview: "past" } },
+      { at: 13.4, ui: { palette: { kind: "calendar", query: "", rows: [], selected: 0 }, preview: "today", keys: "⌘⇧C" } },
+      { at: 15, ui: { select: -1, preview: "yesterday", keys: "←" } },
+      { at: 16.4, ui: { select: 0, preview: "today", keys: "→" } },
+      { at: 17.8, ui: { select: -1, preview: "yesterday", keys: "←" } },
+      { at: 19, ui: { palette: null, keys: "↩" } },
+    ],
+  },
+
+  /** Jay knows what is open, and files an inbox into it. */
+  jay: {
+    size: [940, 560],
+    length: 20,
+    still: 12.5,
+    notes: {
+      inbox: { folder: "", title: "Inbox", text: `# Inbox
+
+- Casa Montaña, for the anchovies
+- The Shadow of the Wind, says Ana
+- la madrugada: the hours before dawn
+- 14:30 something?
+` },
+      trip: { ...valencia, text: "# Valencia\n\nFour days, one suitcase.\n\n- Tapas in Ruzafa\n- Turia gardens\n" },
+      words: { folder: "Learning", title: "Spanish words", text: "# Spanish words\n\n- la mesa: the table\n- el puente: the bridge\n" },
+    },
+    ui: { tabs: ["inbox", "trip", "words"], active: "inbox", single: false },
+    steps: [
+      { at: 1.2, ui: { chat: { lines: [], field: "" }, keys: "⌘J" } },
+      { at: 2.2, asks: "File my inbox into the notes I have open" },
+      { at: 5.6, doing: "Reading the open notes" },
+      { at: 7.4, doing: "Filing two lines" },
+      { at: 8, note: "trip", agent: "\n- Casa Montaña, for the anchovies", after: "Turia gardens" },
+      { at: 8.05, note: "inbox", text: (was) => was.replace("- Casa Montaña, for the anchovies\n", "") },
+      { at: 9, note: "words", agent: "\n- la madrugada: the hours before dawn", after: "the bridge" },
+      { at: 9.05, note: "inbox", text: (was) => was.replace("- la madrugada: the hours before dawn\n", "") },
+      { at: 10, doing: "" },
+      { at: 10.2, answer: "The restaurant is in Valencia and the word in Spanish words. I left the book and “14:30 something?”, as neither fits an open note." },
+      { at: 16, ui: { chat: null, keys: "esc" } },
+    ],
+  },
+
+  /** Another agent on the same folder: its words are marked, whoever it is. */
+  agents: {
+    size: [860, 540],
+    terminal: [460, 240],
+    length: 18,
+    still: 11.5,
+    notes: { cafe: { folder: "Work", title: "Launch", text: `# Launch
+
+We open on Friday at nine.
+
+- [ ] Print the menu
+- [ ] Fix the sign
+
+## What people asked for
+
+` } },
+    ui: { tabs: ["cafe"], active: "cafe", single: true, terminal: [] },
+    steps: [
+      { at: 0.8, shell: "claude" },
+      { at: 2.2, shell: "Sum up Feedback/ in Launch.md", prompt: "›" },
+      { at: 5.4, out: "⏺ Read 14 files" },
+      { at: 7, out: "⏺ Update(Work/Launch.md)" },
+      { at: 7.4, note: "cafe", agent: "- Oat milk, nine times\n- A table outside\n- Earlier on Sundays", after: "What people asked for\n\n" },
+      { at: 8.4, out: "  Added 3 lines" },
+      { at: 11, note: "cafe", caret: "A table outside", type: ", in the shade" },
+    ],
+  },
+
+  /** The app's commands on the same folder, with no window. */
+  cli: {
+    size: [600, 440],
+    terminal: [530, 184],
+    length: 13,
+    still: 5.4,
+    notes: { tapas: { folder: "Inbox", title: "Tapas", text: `# Tapas
+
+Old barrels, a marble bar, and the best anchovies in the city.
+
+- [ ] Book for four
+` } },
+    ui: { tabs: ["tapas"], active: "tapas", single: true, terminal: [] },
+    steps: [
+      { at: 1, shell: 'bytes notes.move --notes Inbox/Tapas.md --destination Trips' },
+      { at: 4.6, ui: { moved: { tapas: { folder: "Trips", title: "Tapas" } } } },
+      { at: 6, shell: 'bytes notes.rename --notes Trips/Tapas.md --name "Friday tapas"' },
+      { at: 10, ui: { moved: { tapas: { folder: "Trips", title: "Friday tapas" } } } },
+    ],
+  },
+
+  /** An iPhone by its gestures: swipe a row, pull to search, swipe back. */
   phone: {
-    length: 15,
-    still: 6,
+    length: 24,
+    still: 14,
     notes: { today: { ...today, text: TODAY } },
     phone: "today",
-    ui: { tabs: [], active: "today" },
+    ui: { tabs: [], active: "today", home: true, count: "1 of 2" },
     steps: [
-      { at: 1.4, note: "today", on: "phone", tap: "Send Ana the draft", caret: "Send Ana the draft", ui: { keyboard: true } },
-      { at: 2.6, note: "today", on: "phone", key: "Enter", tap: "#return" },
-      { at: 3.4, note: "today", on: "phone", type: "Buy sunscreen", slow: 1.9 },
-      { at: 8, tap: "#hide", ui: { keyboard: false } },
-      { at: 9.4, note: "today", on: "phone", tick: "Buy sunscreen" },
-      { at: 10.8, note: "today", on: "phone", tick: "Send Ana the draft" },
+      { at: 1.4, tap: ".home .pin", moves: [-170, 0, 0.6], ui: { swiped: true } },
+      { at: 3.6, tap: ".home .pin", moves: [170, 0, 0.5], ui: { swiped: false } },
+      { at: 5, tap: ".home .search", moves: [0, 120, 0.8], ui: { pulled: true } },
+      { at: 5.9, ui: { pulled: false, keyboard: true, palette: list("Search notes", notes.slice(1), { section: "Recent" }) } },
+      { at: 6.9, ask: "tod", rows: notes },
+      { at: 8.4, tap: ".palette li", ui: { palette: null, home: false, keyboard: false } },
+      { at: 10, note: "today", on: "phone", tap: "Send Ana the draft", caret: "Send Ana the draft", ui: { keyboard: true } },
+      { at: 11, note: "today", on: "phone", key: "Enter", tap: "#return" },
+      { at: 11.6, note: "today", on: "phone", type: "Buy sunscreen", slow: 1.7 },
+      { at: 15.2, tap: "#hide", ui: { keyboard: false } },
+      { at: 16.6, note: "today", on: "phone", tick: "Send Ana the draft" },
+      { at: 17.8, note: "today", on: "phone", tick: "Buy sunscreen" },
+      { at: 19.4, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true, count: "✓ 3" } },
+    ],
+  },
+
+  /** Something found elsewhere, shared into the folder. */
+  share: {
+    length: 13,
+    still: 5.6,
+    notes: { found: { folder: "Inbox", title: "Where to eat paella", text: `# Where to eat paella
+
+https://comer.example/paella
+` } },
+    phone: "found",
+    ui: { tabs: [], active: "found", web: true },
+    steps: [
+      { at: 1.8, tap: ".web .share", ui: { sheet: true } },
+      { at: 4, tap: ".sheet .bytes", ui: { sheet: false, compose: true } },
+      { at: 6.6, tap: ".compose .save", ui: { compose: false } },
+      { at: 7.6, ui: { web: false } },
     ],
   },
 };

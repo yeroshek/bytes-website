@@ -2,7 +2,7 @@
 /** A scene of the app, drawn as HTML and played in place: a Mac's window, an iPhone, or both in step. */
 import "../scenes/note.css";
 import "../scenes/scene.css";
-import { bar, dated, jayButton, layout, phone, uiAt, type Scene } from "../scenes/draw";
+import { bar, dated, home, jayButton, layout, phone, terminal, uiAt, web, type Scene } from "../scenes/draw";
 
 interface Props {
   name: string;
@@ -20,7 +20,7 @@ const bars = scene.phone && phone(scene.notes[scene.phone]);
 <div class:list={["scene", { both: scene.size && bars }]} data-scene={name} role="img" aria-label={label}>
   {
     scene.size && (
-      <div class="side" style={`--w:${scene.size[0]};--h:${scene.size[1]}`}>
+      <div class="side" style={`--w:${scene.size[0]};--h:${scene.size[1]};--term:${scene.terminal?.[0]};--term-h:${scene.terminal?.[1]}`}>
         <div class="fit">
           <div class="mac twin">
             <div class="bar" set:html={bar(scene, state)} />
@@ -30,7 +30,7 @@ const bars = scene.phone && phone(scene.notes[scene.phone]);
                 <div class:list={["pane", { active: id === state.active }]} data-note={id} hidden={!at}
                   style={at && `left:${at.x}px;top:${at.y}px;width:${at.w}px;height:${at.h}px;opacity:${at.shown}`}>
                   <div class="note note-mac" data-sheet={`mac/${id}`} set:html={written(`mac/${id}`)} />
-                  <span class="status" hidden={!state.status?.[id]}>{state.status?.[id]}</span>
+                  <span class="status" hidden={!state.status?.[id]}>{dated(state.status?.[id] ?? "")}</span>
                 </div>
               );
             })}
@@ -40,6 +40,7 @@ const bars = scene.phone && phone(scene.notes[scene.phone]);
               <path d="M1.500 1.500v20.500l4.800-4.400 3.100 7.300 3.800-1.600-3.100-7.200h6.500z" fill="#000" stroke="#fff" stroke-width="1.500"></path>
             </svg>
           </div>
+          {state.terminal && <div class="terminal" set:html={terminal(state.terminal)} />}
         </div>
         <kbd class="keys" />
       </div>
@@ -50,9 +51,17 @@ const bars = scene.phone && phone(scene.notes[scene.phone]);
       <div class="side" style="--w:402;--h:874">
         <div class="fit">
           <div class="phone twin" data-note={scene.phone}>
-            <Fragment set:html={bars.top} />
-            <div class="note note-phone" data-sheet={`phone/${scene.phone}`} set:html={written(`phone/${scene.phone}`)} />
-            <Fragment set:html={bars.end} />
+            <Fragment set:html={bars.clock} />
+            {state.home && <div class="home" set:html={home} />}
+            <div class="page">
+              <Fragment set:html={bars.top} />
+              <div class="note note-phone" data-sheet={`phone/${scene.phone}`} set:html={written(`phone/${scene.phone}`)} />
+              {state.home && <i class="edge" />}
+            </div>
+            <Fragment set:html={bars.buttons} />
+            {state.web && <div class="web" set:html={web} />}
+            <div class="float" />
+            <Fragment set:html={bars.keyboard} />
             <u class="tap" />
           </div>
         </div>

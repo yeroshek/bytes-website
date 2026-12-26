@@ -14,18 +14,28 @@ const features = [
     "Markdown is typed in a note and drawn at once; the Format list turns a line into a quote."],
   ["panes", 7, "One note, or all of them", "⌘⇧↩ puts your tabs side by side, and back.",
     "Three tabs switch between one note over the window and three side by side."],
-  ["schedule", 7, "Say when, move on", "Type +3, mon or 2w. The task shows up that day, and is one task in both notes.",
+  ["schedule", 7, "Say when, move on", "Type +3, mon or +2w. It is one task in both notes.",
     "A task is scheduled three days on, appears in that day's note, and is ticked in both."],
-  ["tasks", 5, "Tasks that hold things", "Notes, checklists, and an order you can drag.",
-    "A task opens to its notes and checklist, two steps are ticked, and another task is moved up the list."],
-  ["review", 7, "AI edits. You write.", "Jay suggests, you decide. What an AI wrote keeps its own colour.",
-    "Jay's first suggestion is accepted, its second is rejected."],
-  ["phone", 5, "The same notes on iPhone", "Your folder, in step through iCloud.",
-    "A task is typed on an iPhone, and two are ticked."],
+  ["tasks", 5, "Tasks that hold things", "Notes, a checklist, and an order you can drag.",
+    "A task opens to its notes and checklist, two steps are ticked, and another task is dragged up the list."],
+  ["days", 7, "A note a day", "Last year's comes back on its day.",
+    "The bars fade while a journal entry is typed; the note of the same day last year is opened, with its photos, and then the calendar."],
   ["note", 5, "It all fits in one note", "Tables, code, comments, frontmatter.",
     "A row is typed into a table, and a comment is read and resolved."],
+  ["review", 5, "An editor, not an author", "Jay suggests. You decide.",
+    "Jay's first suggestion is accepted, its second is rejected."],
+  ["jay", 7, "Jay sees what you see", "⌘J, about the notes you have open.",
+    "Jay is asked to file an inbox, and moves two of its lines into the notes open beside it."],
+  ["agents", 7, "Bring Claude Code", "Or any agent. What it wrote keeps its own colour.",
+    "Claude Code, in a terminal, adds three lines to a note open in Bytes; they show in another colour."],
+  ["cli", 5, "Or no window at all", "The app's commands, in your terminal.",
+    "A note is moved to another folder from the terminal, and the open window follows."],
   ["keys", 7, "Hands on the keyboard", "Every note and every command, a few letters away.",
     "A note is opened by typing three letters, and a command is run the same way."],
+  ["phone", 6, "The same notes on iPhone", "Swipe, pull, tap.",
+    "On an iPhone a note's row is swiped, search is pulled down, and a task is typed and ticked."],
+  ["share", 6, "Save it from anywhere", "Share a page, get a note.",
+    "A web page is shared to Bytes on an iPhone and becomes a note."],
 ] as const;
 
 const questions = [
@@ -79,21 +89,26 @@ const questions = [
 
       {
         features.map(([name, columns, heading, line, label]) => (
-          <section class="tile feature" style={`--columns:${columns}`}>
-            <header>
-              <h2>{heading}</h2>
-              <p class="muted">{line}</p>
-            </header>
-            <Scene name={name} label={label} />
-          </section>
+          <>
+            <section class="tile feature" style={`--columns:${columns}`}>
+              <header>
+                <h2>{heading}</h2>
+                <p class="muted">{line}</p>
+              </header>
+              <Scene name={name} label={label} />
+            </section>
+            {name === "keys" && (
+              <section class="tile feature" style="--columns:5">
+                <header>
+                  <h2>Make it yours</h2>
+                  <p class="muted">Hundreds of themes. Try one on this page.</p>
+                </header>
+                <Themes />
+              </section>
+            )}
+          </>
         ))
       }
-
-      <section class="tile words">
-        <h2>Make it yours.</h2>
-        <p class="muted">Hundreds of themes. Try one on this page.</p>
-        <Themes />
-      </section>
 
       <section class="tile five words"><h2>Questions</h2></section>
       <section class="tile seven faq">

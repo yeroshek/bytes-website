@@ -107,6 +107,9 @@ main {
   overflow: clip;
 }
 @media (min-width: 900px) {
+  .third {
+    grid-column: span 4;
+  }
   .five {
     grid-column: span 5;
   }
