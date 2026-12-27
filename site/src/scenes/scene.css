@@ -64,7 +64,7 @@
     0 0 0 0.5px color-mix(in srgb, transparent, var(--text) 26%),
     inset 0 0 1px 0.5px light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.12));
   position: relative;
-  width: calc(var(--w) * var(--of, 1) * 1px);
+  width: calc(var(--w) * 1px);
   height: calc(var(--h) * 1px);
   transform-origin: 0 0;
   scale: tan(atan2(var(--fit), var(--w) * 1px));
@@ -121,9 +121,8 @@
   opacity: 0;
 }
 
-/* The Mac's window; narrower than its place for one note, `--of` it, and in the middle. */
+/* The Mac's window. */
 .mac {
-  left: calc(var(--fit) * (1 - var(--of, 1)) / 2);
   border-radius: 16px;
   box-shadow:
     0 0 0 0.5px rgb(0 0 0 / 0.25),

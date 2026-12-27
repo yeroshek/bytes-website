@@ -2,7 +2,7 @@
 /** A scene of the app, drawn as HTML and played in place: a Mac's window, an iPhone, or both in step. */
 import "../scenes/note.css";
 import "../scenes/scene.css";
-import { bar, dated, home, jayButton, layout, phone, terminal, uiAt, web, wide, type Scene } from "../scenes/draw";
+import { bar, dated, home, jayButton, layout, phone, terminal, uiAt, web, type Scene } from "../scenes/draw";
 
 interface Props {
   name: string;
@@ -11,10 +11,9 @@ interface Props {
 const { name, label } = Astro.props;
 const scenes = import.meta.glob<Scene>("../scenes/*.json", { eager: true, import: "default" });
 const scene = scenes[`../scenes/${name}.json`];
-const { state } = uiAt(scene, 0);
+const { state, scrolled } = uiAt(scene, 0);
 const written = (sheet: string) => dated(scene.frames[sheet][0][1].map((i) => scene.lines[i]).join(""));
-const width = scene.size && wide(scene, state);
-const places = scene.size && layout(state, [width!, scene.size[1]]);
+const places = scene.size && layout(state, scene.size, scrolled.to);
 const bars = scene.phone && phone(scene.notes[scene.phone]);
 ---
 
@@ -23,7 +22,7 @@ const bars = scene.phone && phone(scene.notes[scene.phone]);
     scene.size && (
       <div class="side" style={`--w:${scene.size[0]};--h:${scene.size[1]};--term:${scene.terminal?.[0]};--term-h:${scene.terminal?.[1]}`}>
         <div class="fit">
-          <div class="mac twin" style={`--of:${width! / scene.size[0]}`}>
+          <div class="mac twin">
             <div class="bar" set:html={bar(scene, state)} />
             {Object.keys(scene.notes).map((id) => {
               const at = places!.get(id);

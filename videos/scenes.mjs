@@ -17,7 +17,7 @@
  *   point, tap    where the pointer clicks on the Mac, or a finger on the iPhone
  *   scroll        a note scrolled to that many points
  *
- * A scene's `size` is its window's; `alone`, how wide that is while it shows one note.
+ * A scene's `size` is its window's, whatever it shows: cards that don't fit it scroll, as in the app.
  * A note marked `past` is a day gone by, whose finished tasks stay in sight.
  *
  * The editor's clock is stopped on DAY, so `day(3)` is always three days on; the page shows the visitor's
@@ -200,8 +200,7 @@ Chat. Everybody asks, nobody would switch.
 export const SCENES = {
   /** Editing, tasks, one full note, AI, themes: a morning in Bytes, on a Mac and an iPhone. */
   main: {
-    size: [860, 800],
-    alone: 640,
+    size: [680, 800],
     length: 43.5,
     still: 11.4,
     notes: {
@@ -235,7 +234,8 @@ export const SCENES = {
 
       { at: 13.4, note: "today", on: "phone", tick: "Reply to Acme", sync: 13.9 },
 
-      { at: 16.2, point: '.pane[data-note="files"] .bytes-deletion', ui: { active: "files", popover: { by: "Jay", text: "Half the words, and it sounds like you.", change: "Replace “It was at that point in time that I understood” with “That's when I saw”" } } },
+      { at: 15, point: '.tab[data-note="files"]', ui: { active: "files" } },
+      { at: 16.4, point: '.pane[data-note="files"] .bytes-deletion', ui: { popover: { by: "Jay", text: "Half the words, and it sounds like you.", change: "Replace “It was at that point in time that I understood” with “That's when I saw”" } } },
       { at: 18.4, point: ".popover .accept", ui: { popover: null } },
       { at: 18.45, note: "files", caret: "that a format", back: 20, run: "review.accept" },
 
@@ -282,19 +282,18 @@ export const SCENES = {
 
   /** One note, or all of them side by side. */
   panes: {
-    size: [1080, 640],
-    alone: 620,
+    size: [760, 620],
     length: 15,
     still: 3.4,
     notes: { roadmap: { ...roadmap, text: ROADMAP }, bugs: { ...bugs, text: BUGS }, books: { ...books, text: BOOKS } },
     ui: { tabs: ["roadmap", "bugs", "books"], active: "bugs", single: true },
     steps: [
       { at: 2, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
-      { at: 4.6, point: '.pane[data-note="roadmap"] .cm-line:nth-child(4)', ui: { active: "roadmap" } },
-      { at: 6.6, point: ".switch", ui: { single: true, keys: "⌘⇧↩" } },
-      { at: 8.6, point: '.tab[data-note="books"]', ui: { active: "books" } },
-      { at: 10.6, point: '.tab[data-note="bugs"]', ui: { active: "bugs" } },
-      { at: 12.6, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
+      { at: 4.4, point: '.tab[data-note="books"]', ui: { active: "books" } },
+      { at: 6.4, point: '.tab[data-note="roadmap"]', ui: { active: "roadmap" } },
+      { at: 8.6, point: ".switch", ui: { single: true, keys: "⌘⇧↩" } },
+      { at: 10.4, point: '.tab[data-note="books"]', ui: { active: "books" } },
+      { at: 12.4, point: '.tab[data-note="bugs"]', ui: { active: "bugs" } },
     ],
   },
 

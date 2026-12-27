@@ -68,8 +68,6 @@ export interface Ui {
 type Frame = [at: number, lines: number[], moved?: 1];
 export interface Scene {
   size?: [number, number];
-  /** The window's width while it shows one note. */
-  alone?: number;
   length: number;
   still: number;
   /** The terminal's size, where there is one. */
@@ -85,11 +83,25 @@ export interface Scene {
   drags: [at: number, note: string, task: string, above: string, takes: number][];
 }
 
-/** The window's state after every change up to `t`, and when it and its keys last changed. */
-export const uiAt = ({ ui }: Scene, t: number) => {
+export const BAR = 52;
+const GAP = 6;
+/** The app's: a card for every tab, in equal shares, and past this the row scrolls. */
+const LEAST = 300;
+const share = (tabs: string[], width: number) => Math.max(LEAST, (width - GAP * (tabs.length + 1)) / tabs.length);
+/** Where the row of cards scrolls to show the active one whole: the least move from `row`. */
+const shows = ({ tabs, active, single }: Ui, width: number, row: number) => {
+  if (single) return 0;
+  const step = share(tabs, width) + GAP;
+  const start = tabs.indexOf(active) * step;
+  return Math.min(start, Math.max(row, start + step + GAP - width));
+};
+
+/** The window's state after every change up to `t`, when it and its keys last changed, and its row's last scroll. */
+export const uiAt = ({ ui, size }: Scene, t: number) => {
   let state = {} as Ui;
   let pressed = -9;
   let changed = -9;
+  let scrolled = { from: 0, to: 0, at: -9 };
   ui.filter(([at]) => at <= t).forEach(([at, patch]) => {
     if (patch.keys) pressed = at;
     changed = at;
@@ -99,25 +111,25 @@ export const uiAt = ({ ui }: Scene, t: number) => {
       const tabs = state.tabs.map((id) => (id === state.active ? preview : id));
       state = { ...state, tabs: [...new Set(tabs)], active: preview };
     }
+    if (!size) return;
+    const to = shows(state, size[0], scrolled.to);
+    // From one note to all of them is a cut.
+    if (to !== scrolled.to) scrolled = { from: "single" in patch ? to : scrolled.to, to, at };
   });
-  return { state, pressed, changed };
+  return { state, pressed, changed, scrolled };
 };
 
-export const BAR = 52;
-const GAP = 6;
 export interface Rect {
   x: number;
   y: number;
   w: number;
   h: number;
 }
-/** How wide the window is: narrower for one note, where the scene says so. */
-export const wide = ({ size, alone }: Scene, { single }: Ui) => (single && alone) || size![0];
-/** Where each note is: one over the whole window, or a card for every tab. */
-export const layout = ({ tabs, active, single }: Ui, [width, height]: [number, number]) => {
+/** Where each note is: one over the whole window, or a card for every tab in a row scrolled by `row`. */
+export const layout = ({ tabs, active, single }: Ui, [width, height]: [number, number], row = 0) => {
   if (single) return new Map<string, Rect>([[active, { x: 0, y: 0, w: width, h: height }]]);
-  const w = (width - GAP * (tabs.length + 1)) / tabs.length;
-  return new Map<string, Rect>(tabs.map((id, i) => [id, { x: GAP + i * (w + GAP), y: BAR + GAP, w, h: height - BAR - 2 * GAP }]));
+  const w = share(tabs, width);
+  return new Map<string, Rect>(tabs.map((id, i) => [id, { x: GAP + i * (w + GAP) - row, y: BAR + GAP, w, h: height - BAR - 2 * GAP }]));
 };
 
 /** The day `n` days from now; -365 is this day last year. */
@@ -157,10 +169,12 @@ const label = ({ folder, title }: { folder: string; title: string }, whole = tru
 export const bar = (scene: Scene, { tabs, active, single, moved }: Ui) => {
   const notes = { ...scene.notes, ...moved };
   const arrows = single ? '<path d="M7 1v4h4M5 11V7H1M11 1 7 5M1 11l4-4"/>' : '<path d="M7 1h4v4M5 11H1V7M11 1 7 5M1 11l4-4"/>';
+  // The active one's folder is the last to go as the bar narrows.
+  const roomy = scene.size![0] / tabs.length > LEAST;
   const strip = tabs.map((id) => {
     const at = id === active;
     const end = at ? `<u class="switch${single ? " lit" : ""}">${icon("0 0 12 12", 10, arrows, 1.7)}</u>` : "";
-    return `<div class="tab${at ? " active" : ""}" data-note="${id}">${label(notes[id], at || !(single && scene.alone))}${end}</div>`;
+    return `<div class="tab${at ? " active" : ""}" data-note="${id}">${label(notes[id], at || roomy)}${end}</div>`;
   });
   return `<i></i><i></i><i></i><b>${icon("0 0 20 16", 20, '<rect x=".75" y=".75" width="18.5" height="14.5" rx="3"/><path d="M7.5 1v14M3 4.5h2M3 7h2M3 9.5h2"/>', 1.5)}</b>${
     tabs.length > 1 ? `<div class="strip">${strip.join("")}</div>` : `<div class="lone">${tabs.map((id) => `<div>${label(notes[id])}</div>`).join("")}</div>`

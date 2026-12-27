@@ -283,10 +283,10 @@ const play = async (name, scene) => {
   ui.sort(([a], [b]) => a - b);
 
   await Promise.all(Object.values(pages).map((page) => page.close()));
-  const { size, alone, length, still, phone, terminal: window } = scene;
+  const { size, length, still, phone, terminal: window } = scene;
   const notes = Object.fromEntries(Object.entries(scene.notes).map(([id, { folder, title }]) => [id, { folder, title: dated(title) }]));
   mkdirSync(out, { recursive: true });
-  writeFileSync(`${out}/${name}.json`, dated(JSON.stringify({ size, alone, length, still, phone, terminal: window, notes, lines, frames, ui, hands, scrolls, drags })));
+  writeFileSync(`${out}/${name}.json`, dated(JSON.stringify({ size, length, still, phone, terminal: window, notes, lines, frames, ui, hands, scrolls, drags })));
   console.log(`${name}: ${lines.length} lines, ${Object.values(frames).flat().length} frames`);
 };
 
