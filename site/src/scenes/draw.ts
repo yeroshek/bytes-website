@@ -81,14 +81,12 @@ export interface Scene {
   drags: [at: number, note: string, task: string, above: string, takes: number][];
 }
 
-/** The window's state after every change up to `t`, and when its layout and its keys last changed. */
+/** The window's state after every change up to `t`, and when it and its keys last changed. */
 export const uiAt = ({ ui }: Scene, t: number) => {
   let state = {} as Ui;
-  let laidOut = -9;
   let pressed = -9;
   let changed = -9;
   ui.filter(([at]) => at <= t).forEach(([at, patch]) => {
-    if (at && patch.single !== undefined && patch.single !== state.single) laidOut = at;
     if (patch.keys) pressed = at;
     changed = at;
     state = { ...state, ...patch };
@@ -98,7 +96,7 @@ export const uiAt = ({ ui }: Scene, t: number) => {
       state = { ...state, tabs: [...new Set(tabs)], active: preview };
     }
   });
-  return { state, laidOut, pressed, changed };
+  return { state, pressed, changed };
 };
 
 export const BAR = 52;
@@ -108,20 +106,12 @@ export interface Rect {
   y: number;
   w: number;
   h: number;
-  shown: number;
 }
 /** Where each note is: one over the whole window, or a card for every tab. */
 export const layout = ({ tabs, active, single }: Ui, [width, height]: [number, number]) => {
+  if (single) return new Map<string, Rect>([[active, { x: 0, y: 0, w: width, h: height }]]);
   const w = (width - GAP * (tabs.length + 1)) / tabs.length;
-  return new Map<string, Rect>(
-    tabs.map((id, i) => [
-      id,
-      single
-        ? // The others wait past the edge they come in from.
-          { x: Math.sign(i - tabs.indexOf(active)) * width * 0.4, y: 0, w: width, h: height, shown: Number(id === active) }
-        : { x: GAP + i * (w + GAP), y: BAR + GAP, w, h: height - BAR - 2 * GAP, shown: 1 },
-    ]),
-  );
+  return new Map<string, Rect>(tabs.map((id, i) => [id, { x: GAP + i * (w + GAP), y: BAR + GAP, w, h: height - BAR - 2 * GAP }]));
 };
 
 /** The day `n` days from now; -365 is this day last year. */

@@ -2,7 +2,6 @@
 import "../styles/global.css";
 import Folder from "../components/Folder.astro";
 import Scene from "../components/Scene.astro";
-import Source from "../components/Source.astro";
 import Themes from "../components/Themes.astro";
 import Waitlist from "../components/Waitlist.astro";
 
@@ -27,8 +26,7 @@ const shows = {
   phone: "On an iPhone a note's row is swiped, search is pulled down, and a task is typed and ticked.",
   share: "A web page is shared to Bytes on an iPhone and becomes a note.",
 };
-const dates = [["+1", "tomorrow"], ["mon", "Monday"], ["+2w", "in two weeks"]];
-const shortcuts = [["⌘O", "any note"], ["⌘P", "any command"], ["⌘/", "any format"], ["⌘J", "Jay"], ["⌘⇧↩", "one or all"]];
+const shortcuts = [["⌘O", "Open any note"], ["⌘P", "Run any command"], ["⌘/", "Set any format"], ["⌘R", "Schedule a task"], ["⌘J", "Ask Jay"]];
 
 /** What no scene names, each with its mark on a 20 pt square. */
 const more = [
@@ -77,145 +75,108 @@ const questions = [
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <nav aria-label="Bytes">
-      <a href="#top" class="brand"><img src="/icon.svg" alt="" width="36" height="36" />Bytes</a>
+    <nav aria-label="Bytes" inert>
+      <a href="#top" class="brand"><img src="/icon.svg" alt="" width="28" height="28" />Bytes</a>
       <a href="#questions">Questions</a>
       <a href="#waitlist" class="join">Join the waitlist</a>
     </nav>
     <main id="top">
-      <section class="tile hero">
-        <div>
-          <h1>Notes and tasks in plain Markdown.</h1>
-        </div>
-        <div>
-          <p class="lead">A native Mac and iPhone app for the folder you already have.</p>
+      <section class="hero">
+        <div class="tile words">
+          <img src="/icon.svg" alt="" width="68" height="68" />
+          <h1>Meet Bytes. <span>Notes and tasks in plain Markdown.</span></h1>
           <Waitlist />
         </div>
+        <Scene name="main" label={shows.main} />
       </section>
 
-      <div class="wide"><Scene name="main" label={shows.main} /></div>
-
-      <p class="wide statement">Your notes are plain files in your own folder. <span>Bytes is a better place to write them.</span></p>
-      <div class="wide"><Source /></div>
-
-      <section class="split">
-        <header>
-          <h2>Markdown, drawn as you type</h2>
-          <p class="muted">The marks step aside until you need them.</p>
-        </header>
+      <section class="tile night close">
+        <h2>
+          Your notes are plain files in your own folder.{" "}
+          <span>Bytes is a better place to write them. Markdown is drawn as you type, and its marks step aside until you need them.</span>
+        </h2>
         <Scene name="edit" label={shows.edit} />
       </section>
 
-      <section class="tile wide">
-        <header class="row">
-          <h2>One note, or all of them</h2>
-          <p class="muted"><kbd>⌘⇧↩</kbd> puts your tabs side by side, and back.</p>
-        </header>
-        <Scene name="panes" label={shows.panes} />
+      <section class="pair">
+        <div class="tile shown">
+          <Scene name="panes" label={shows.panes} />
+          <h2>One note, or all of them. <span>⌘⇧↩ puts your tabs side by side, and back.</span></h2>
+        </div>
+        <Folder />
       </section>
 
-      <section class="wide tasks">
-        <header>
-          <h2>Say when, move on</h2>
-          <dl>
-            {dates.map(([typed, means]) => <div><dt><kbd>{typed}</kbd></dt><dd>{means}</dd></div>)}
-          </dl>
-        </header>
-        <Scene name="schedule" label={shows.schedule} />
-        <div class="tile">
+      <section class="pair wide-first">
+        <div class="tile shown">
+          <Scene name="schedule" label={shows.schedule} />
+          <h2>Say when, move on. <span>+1, mon, +2w. The task turns up in that day's note.</span></h2>
+        </div>
+        <div class="tile shown">
           <Scene name="tasks" label={shows.tasks} />
-          <header>
-            <h3>Tasks that hold things</h3>
-            <p class="muted">Notes, a checklist, an order you can drag.</p>
-          </header>
+          <h2>Tasks that hold things. <span>Notes, a checklist, an order you can drag.</span></h2>
         </div>
       </section>
 
-      <section class="wide day">
+      <section class="pair wide-last">
         <div class="leaf">
           <time><span></span><strong></strong></time>
-          <header>
-            <h2>A note a day</h2>
-            <p>Last year's comes back on its day.</p>
-          </header>
+          <h2>A note a day. <span>Last year's comes back on its day.</span></h2>
         </div>
-        <Scene name="days" label={shows.days} />
+        <div class="tile shown"><Scene name="days" label={shows.days} /></div>
       </section>
 
-      <section class="split flip">
-        <header>
-          <h2>It all fits in one note</h2>
-          <p class="muted">Tables, code, comments, frontmatter.</p>
-        </header>
-        <Scene name="note" label={shows.note} />
-      </section>
-
-      <section class="tile wide keyboard-block">
-        <h2>Hands on the keyboard</h2>
-        <dl class="caps">
-          {shortcuts.map(([keys, opens]) => <div><dt><kbd>{keys}</kbd></dt><dd>{opens}</dd></div>)}
-        </dl>
+      <section class="tile shortcuts">
+        <div>
+          <h2>Hands on the keyboard</h2>
+          <dl>
+            {shortcuts.map(([keys, does]) => <div><dt><kbd>{keys}</kbd></dt><dd>{does}</dd></div>)}
+          </dl>
+        </div>
         <Scene name="keys" label={shows.keys} />
       </section>
 
-      <section class="wide night">
-        <header>
-          <h2>An editor, not an author</h2>
-          <p class="muted">Jay sees the notes you have open. It suggests. You decide.</p>
-        </header>
-        <p class="words-of">
-          <span>We open on Friday at nine.<small>You</small></span>
-          <span>Rain or shine, the first coffee is free.<small>An agent</small></span>
-        </p>
+      <section class="tile night jay">
         <Scene name="jay" label={shows.jay} />
-        <div class="pair-of">
-          <div>
-            <Scene name="review" label={shows.review} />
-            <h3>Accept, or don't</h3>
-          </div>
-          <div>
-            <Scene name="agents" label={shows.agents} />
-            <h3>Bring Claude Code. Its words keep their own colour.</h3>
-          </div>
+        <h2>An editor, not an author. <span>Jay sees the notes you have open. It suggests, you decide.</span></h2>
+      </section>
+
+      <section class="three">
+        <div class="tile night shown">
+          <Scene name="review" label={shows.review} />
+          <h2>Accept, or don't. <span>Every change waits for you.</span></h2>
+        </div>
+        <div class="tile night shown">
+          <Scene name="agents" label={shows.agents} />
+          <h2>Bring Claude Code. <span>Its words keep their own colour.</span></h2>
+        </div>
+        <div class="tile night shown">
+          <Scene name="cli" label={shows.cli} />
+          <h2>Or no window at all. <span>Every command runs in a terminal.</span></h2>
         </div>
       </section>
 
-      <section class="split">
-        <header>
-          <h2>Or no window at all</h2>
-          <ul>
-            <li><code>bytes notes.move</code></li>
-            <li><code>bytes notes.rename</code></li>
-            <li><code>bytes help</code></li>
-          </ul>
-        </header>
-        <Scene name="cli" label={shows.cli} />
+      <section class="pair">
+        <div class="tile shown">
+          <Scene name="note" label={shows.note} />
+          <h2>It all fits in one note. <span>Tables, code, comments, frontmatter.</span></h2>
+        </div>
+        <div class="tile shown">
+          <Themes />
+          <h2>Make it yours. <span>Hundreds of themes. Try one on this page.</span></h2>
+        </div>
       </section>
 
-      <Folder />
-
-      <section class="tile wide looks">
-        <header class="row">
-          <h2>Make it yours</h2>
-          <p class="muted">Hundreds of themes. Try one on this page.</p>
-        </header>
-        <Themes />
-      </section>
-
-      <section class="wide phones">
+      <section class="phones">
         <Scene name="phone" label={shows.phone} />
-        <header>
-          <h2>The same notes on iPhone</h2>
-          <p>Swipe, pull, tap. Share a page, get a note.</p>
-        </header>
+        <h2>The same notes on iPhone. <span>Swipe, pull, tap. Share a page, get a note.</span></h2>
         <Scene name="share" label={shows.share} />
       </section>
 
-      <ul class="wide more">
+      <ul class="tile more">
         {
           more.map(([name, does, path]) => (
             <li>
-              <svg viewBox="0 0 20 20" width="26" height="26" aria-hidden="true"><path d={path} /></svg>
+              <svg viewBox="0 0 20 20" width="34" height="34" aria-hidden="true"><path d={path} /></svg>
               <h3>{name}</h3>
               <p class="muted">{does}</p>
             </li>
@@ -223,20 +184,22 @@ const questions = [
         }
       </ul>
 
-      <section id="questions" class="tile five words"><h2>Questions</h2></section>
-      <section class="tile seven faq">
-        {
-          questions.map(([question, answer]) => (
-            <details>
-              <summary>{question}</summary>
-              <p>{answer}</p>
-            </details>
-          ))
-        }
+      <section id="questions" class="tile questions">
+        <h2>Questions</h2>
+        <div>
+          {
+            questions.map(([question, answer]) => (
+              <details>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))
+          }
+        </div>
       </section>
 
-      <section id="waitlist" class="tile end">
-        <img src="/icon.svg" alt="" width="76" height="76" />
+      <section id="waitlist" class="end">
+        <img src="/icon.svg" alt="" width="68" height="68" />
         <h2>Open your folder. Start writing.</h2>
         <Waitlist />
       </section>
@@ -254,22 +217,29 @@ const questions = [
   const now = new Date();
   month.textContent = now.toLocaleDateString("en-US", { month: "long" });
   day.textContent = String(now.getDate());
+
+  // The bar comes once the first screen, which holds all it does, has gone.
+  const nav = document.querySelector("nav")!;
+  new IntersectionObserver(([hero]) => (nav.inert = hero.isIntersecting)).observe(document.querySelector(".hero")!);
 </script>
 
 <style>
-  .hero {
-    display: grid;
-    gap: 28px 48px;
-    align-items: end;
-    padding: var(--pad);
-  }
   nav {
+    position: fixed;
+    z-index: 9;
+    inset: 0 0 auto;
     display: flex;
     align-items: center;
-    gap: 8px clamp(16px, 2.5vw, 32px);
-    padding: 8px 8px 16px 12px;
-    font-size: 16px;
-    font-weight: 600;
+    gap: clamp(16px, 2.5vw, 32px);
+    padding: 9px clamp(20px, 4.5vw, 64px);
+    background: color-mix(in srgb, transparent, var(--page) 78%);
+    backdrop-filter: blur(20px);
+    font-size: 15px;
+    font-weight: 500;
+    transition: opacity 0.25s;
+  }
+  nav[inert] {
+    opacity: 0;
   }
   nav a {
     text-decoration: none;
@@ -280,199 +250,49 @@ const questions = [
     align-items: center;
     gap: 10px;
     margin-right: auto;
-    font-size: 20px;
+    font-size: 18px;
   }
   .join {
-    padding: 9px 18px;
+    padding: 7px 16px;
     border-radius: 99px;
     background: var(--text);
     color: var(--bg);
   }
-  footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 32px;
-    padding: 28px 20px 24px;
-    color: var(--muted);
-    font-size: 15px;
+
+  /* A row is a screen tall, and what it shows is held in the middle of it, its words at the foot. */
+  main {
+    --row: clamp(600px, 100svh - 12px, 900px);
   }
-  h1 {
-    font-size: clamp(42px, 5vw, 68px);
-    line-height: 1.05;
-    letter-spacing: -0.035em;
-    font-weight: 680;
-    text-wrap: balance;
-  }
-  .lead {
-    margin-bottom: 24px;
-    font-size: 19px;
-  }
-  .wide {
-    grid-column: 1 / -1;
+  .hero,
+  .pair,
+  .three {
+    display: grid;
+    gap: var(--gap);
     min-width: 0;
   }
-
-  h3 {
-    margin: 0;
-    font-size: 19px;
-    font-weight: 600;
-    line-height: 1.35;
-  }
-  header {
+  .words {
     display: grid;
-    gap: 10px;
-    align-content: start;
-  }
-  dl {
-    margin: 0;
-  }
-  kbd,
-  code {
-    font: inherit;
-  }
-
-  .statement {
-    max-width: 23em;
-    margin-inline: auto;
-    padding: clamp(72px, 11vw, 160px) 20px clamp(40px, 5vw, 72px);
-    font-size: clamp(28px, 3.6vw, 48px);
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.025em;
-    text-align: center;
-    text-wrap: balance;
-  }
-  .statement span {
-    color: var(--muted);
-  }
-
-  /* Words on the page's own ground, beside a scene. */
-  .split {
-    grid-column: 1 / -1;
-    display: grid;
+    align-content: end;
     gap: 28px;
-    min-width: 0;
-    padding: clamp(40px, 6vw, 88px) 0;
-  }
-  .split header {
-    padding-inline: 20px;
-  }
-  .split ul {
-    display: grid;
-    gap: 8px;
-    margin-top: 14px;
-    color: var(--muted);
-    font-size: 15px;
-  }
-  code {
-    font-family: var(--mono);
-  }
-
-  .row {
     padding: var(--pad);
   }
-  .tile > :global(.scene) {
-    border-radius: 0;
+  h1 {
+    max-width: 9em;
+    font-size: clamp(34px, 2.7vw, 42px);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
   }
-
-  .tasks {
+  .shown {
     display: grid;
-    gap: var(--gap);
-    padding-top: clamp(40px, 6vw, 88px);
-  }
-  .tasks > header {
-    gap: 24px;
-    padding: 0 20px 32px;
-  }
-  .tasks dl {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 32px;
-    color: var(--muted);
-  }
-  .tasks dl > div {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .tasks kbd {
-    padding: 5px 12px;
-    border-radius: 9px;
-    background: var(--bg);
-    color: var(--text);
-    font-weight: 600;
-  }
-  .tasks .tile {
-    display: grid;
-    grid-column: auto;
     grid-template-rows: 1fr auto;
+    align-items: center;
   }
-  .tasks .tile header {
-    gap: 4px;
-    padding: 24px 28px 28px;
+  .shown > h2 {
+    padding: 0 var(--pad) var(--pad);
   }
-
-  .day {
-    display: grid;
-    gap: var(--gap);
-  }
-  .leaf {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 40px;
-    padding: clamp(28px, 3vw, 44px);
-    border-radius: 20px;
-    background: var(--primary);
-    color: var(--on-primary);
-  }
-  .leaf time {
-    display: grid;
-    font-size: 24px;
-    font-weight: 600;
-  }
-  .leaf strong {
-    margin-left: -0.05em;
-    font-size: clamp(130px, 17vw, 240px);
-    font-weight: 700;
-    line-height: 0.95;
-    letter-spacing: -0.06em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .keyboard-block {
-    display: grid;
-    justify-items: center;
-    gap: 40px;
-    padding-top: calc(var(--pad) * 1.3);
-    text-align: center;
-  }
-  .keyboard-block > :global(.scene) {
-    width: 100%;
-    text-align: left;
-  }
-  .caps {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 24px clamp(16px, 3vw, 44px);
-    padding: 0 20px;
-    color: var(--muted);
-  }
-  .caps kbd {
-    display: grid;
-    place-items: center;
-    min-width: 88px;
-    height: 72px;
-    margin-bottom: 12px;
-    padding: 0 18px;
-    border-radius: 16px;
-    background: var(--ground);
-    box-shadow: inset 0 -4px 0 var(--border);
-    color: var(--text);
-    font-size: 26px;
-    font-weight: 600;
+  .shown > :global(.themes) {
+    padding: var(--pad);
   }
 
   /* The night theme, whatever the page wears. */
@@ -483,57 +303,101 @@ const questions = [
     --on-primary: #1a1d32;
     --warning: #ffbc27;
     --agent: #bcade0;
-    --muted: color-mix(in srgb, var(--text), var(--bg) 30%);
+    --muted: color-mix(in srgb, var(--text), var(--bg) 35%);
     --border: color-mix(in srgb, transparent, var(--text) 12%);
     color-scheme: dark;
-    display: grid;
-    gap: clamp(32px, 5vw, 64px);
-    padding: calc(var(--pad) * 1.5) clamp(12px, 3vw, 44px) clamp(20px, 3vw, 44px);
-    border-radius: 20px;
-    background: color-mix(in srgb, var(--bg), #000 35%);
+    background: color-mix(in srgb, var(--bg), #000 45%);
     color: var(--text);
   }
-  .night > header {
-    justify-items: center;
-    text-align: center;
-  }
-  .night > header h2 {
-    font-size: clamp(36px, 5vw, 68px);
-  }
-  /* A line each, in the colour the editor gives whoever wrote it. */
-  .words-of {
+  /* The window from up close, lying down and going off into the dark. */
+  .close {
     display: grid;
-    gap: 28px;
-    justify-content: center;
-    padding: 0 12px;
-    font-size: clamp(24px, 3.2vw, 44px);
-    font-weight: 500;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
+    grid-template-rows: auto 1fr;
+    min-height: 620px;
   }
-  .words-of small {
-    display: block;
-    margin-top: 6px;
-    color: var(--muted);
-    font-size: 15px;
-    letter-spacing: 0;
+  .close h2 {
+    z-index: 1;
+    padding: calc(var(--pad) * 1.3) var(--pad) 0;
   }
-  .words-of span + span {
-    color: color-mix(in srgb, var(--agent) 70%, var(--bg));
+  .close :global(.scene) {
+    margin-top: -40px;
+    perspective: 1500px;
+    mask: linear-gradient(transparent 4%, #000 46%);
   }
-  .pair-of {
-    display: grid;
-    gap: 32px clamp(12px, 2vw, 28px);
-    min-width: 0;
+  .close :global(.side) {
+    place-items: start;
   }
-  .pair-of > div {
-    display: grid;
-    grid-template-rows: 1fr auto;
-    gap: 18px;
-    min-width: 0;
+  .close :global(.fit) {
+    --fit: clamp(620px, 88vw, 1240px);
+    flex: none;
+    margin: 0 0 0 6%;
+    transform: rotateX(46deg) rotateZ(-17deg);
+    transform-origin: 20% 40%;
+    translate: none !important;
   }
 
-  .looks :global(.themes) {
+  .leaf {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    padding: var(--pad);
+    border-radius: var(--round);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .leaf h2 span {
+    color: inherit;
+    opacity: 0.75;
+  }
+  time {
+    display: grid;
+    font-size: 21px;
+    font-weight: 500;
+  }
+  time strong {
+    margin-left: -0.05em;
+    font-size: clamp(150px, 17vw, 250px);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shortcuts {
+    display: grid;
+    gap: 20px;
+    align-items: center;
+  }
+  .shortcuts > div:first-child {
+    padding: var(--pad) var(--pad) 0;
+  }
+  dl {
+    display: grid;
+    gap: 14px;
+    margin-top: 32px;
+    color: var(--muted);
+  }
+  dl > div {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  kbd {
+    display: grid;
+    place-items: center;
+    min-width: 58px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--bg);
+    box-shadow: inset 0 -3px 0 var(--border);
+    color: var(--text);
+    font: inherit;
+    font-weight: 500;
+  }
+
+  .jay h2 {
+    max-width: 26em;
     padding: 0 var(--pad) var(--pad);
   }
 
@@ -541,68 +405,77 @@ const questions = [
   .phones {
     display: grid;
     align-items: center;
-    border-radius: 20px;
+    border-radius: var(--round);
     overflow: clip;
-    background:
-      radial-gradient(60% 75% at 104% 108%, color-mix(in srgb, var(--warning), var(--bg) 45%), transparent),
-      radial-gradient(60% 80% at 15% 0%, color-mix(in srgb, var(--primary), var(--bg) 30%), transparent),
-      color-mix(in srgb, var(--primary), var(--bg) 62%);
+    background: var(--sky);
   }
-  .phones :global(.scene) {
-    --sky: none;
-  }
-  .phones header {
+  .phones h2 {
     padding: 40px 24px 0;
     text-align: center;
   }
+  .phones h2 span {
+    color: inherit;
+    opacity: 0.8;
+  }
 
+  h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 500;
+  }
   .more {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 40px clamp(20px, 3vw, 48px);
-    padding: clamp(64px, 9vw, 128px) clamp(20px, 4.5vw, 64px);
+    gap: clamp(36px, 6vw, 84px) 24px;
+    padding: clamp(48px, 7vw, 96px) var(--pad);
+    text-align: center;
   }
   .more svg {
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     fill: none;
-    stroke: var(--primary);
-    stroke-width: 1.6;
+    stroke: currentColor;
+    stroke-width: 1.1;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .more p {
-    font-size: 16px;
-  }
 
-  .words {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+  .questions {
+    display: grid;
+    gap: 24px;
     padding: var(--pad);
-  }
-
-  .faq {
-    padding: calc(var(--pad) - 20px) var(--pad);
   }
   details + details {
     border-top: 1px solid var(--border);
   }
   summary {
-    padding: 20px 0;
-    font-weight: 600;
+    padding: 18px 0;
+    font-weight: 500;
     cursor: pointer;
   }
   details p {
     max-width: 38em;
     padding: 0 0 24px 18px;
+    color: var(--muted);
   }
 
   .end {
     display: grid;
-    justify-items: center;
-    gap: 28px;
-    padding: calc(var(--pad) * 2) var(--pad);
-    text-align: center;
+    gap: 24px;
+    align-items: center;
+    padding: clamp(56px, 7vw, 100px) var(--pad);
+  }
+  .end h2 {
+    font-size: clamp(28px, 2.6vw, 38px);
+    letter-spacing: -0.03em;
+  }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 32px;
+    padding: 24px var(--pad);
+    color: var(--muted);
+    font-size: 14px;
   }
 
   @media (max-width: 480px) {
@@ -612,49 +485,51 @@ const questions = [
   }
   @media (min-width: 900px) {
     .hero {
+      grid-template-columns: 27.5fr 72.5fr;
+      height: var(--row);
+    }
+    .pair {
+      grid-template-columns: 1fr 1fr;
+      min-height: var(--row);
+    }
+    .wide-first {
       grid-template-columns: 7fr 5fr;
     }
-    .split {
-      grid-template-columns: 4fr 8fr;
-      align-items: center;
-      gap: 48px;
-    }
-    .split header {
-      padding: 0 0 0 clamp(20px, 3vw, 44px);
-    }
-    .flip {
-      grid-template-columns: 8fr 4fr;
-    }
-    .flip header {
-      order: 1;
-      padding: 0 clamp(20px, 3vw, 44px) 0 0;
-    }
-    .row {
-      grid-template-columns: 1fr auto;
-      align-items: end;
-    }
-    .tasks {
-      grid-template-columns: 7fr 5fr;
-    }
-    .tasks > header {
-      grid-column: 1 / -1;
-      grid-template-columns: 1fr auto;
-      align-items: end;
-    }
-    .day {
+    .wide-last {
       grid-template-columns: 4fr 8fr;
     }
-    .pair-of {
-      grid-template-columns: 5fr 7fr;
+    .three {
+      grid-template-columns: repeat(3, 1fr);
+      min-height: 480px;
+    }
+    .close,
+    .shortcuts,
+    .phones {
+      height: var(--row);
+    }
+    .close h2 {
+      max-width: 32em;
+    }
+    .shortcuts {
+      grid-template-columns: 4fr 8fr;
+    }
+    .shortcuts > div:first-child {
+      padding: var(--pad);
+    }
+    .phones {
+      grid-template-columns: 1fr minmax(260px, 0.7fr) 1fr;
+    }
+    .phones h2 {
+      padding: 0;
     }
     .more {
       grid-template-columns: repeat(4, 1fr);
     }
-    .phones {
-      grid-template-columns: 1fr minmax(220px, 0.7fr) 1fr;
+    .questions {
+      grid-template-columns: 4fr 8fr;
     }
-    .phones header {
-      padding: 0;
+    .end {
+      grid-template-columns: auto 1fr minmax(0, 430px);
     }
   }
 </style>

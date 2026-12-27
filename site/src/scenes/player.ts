@@ -3,7 +3,7 @@
  * else (`seek`), so videos/film.mjs films it frame by frame; under Reduce Motion it stands still at `still`.
  */
 import themes from "../themes.json";
-import { bar, chat, dated, layout, palette, popover, terminal, uiAt, type Rect, type Scene, type Ui } from "./draw";
+import { bar, chat, dated, layout, palette, popover, terminal, uiAt, type Scene, type Ui } from "./draw";
 
 /** After dark, the themes a scene tries are dark ones. */
 const NIGHT = { "Light Theme": "Dark Theme", "Rose Pine Dawn": "Nord", Everforest: "Tokyo Night", "Catppuccin Latte": "Kanagawa" };
@@ -181,16 +181,14 @@ const mount = (root: HTMLElement, scene: Scene) => {
   };
 
   const panes = [...root.querySelectorAll<HTMLElement>(".pane")];
-  const place = (state: Ui, before: Ui, p: number) => {
-    const [from, to] = [layout(before, size), layout(state, size)];
+  const place = (state: Ui) => {
+    const places = layout(state, size);
     panes.forEach((pane) => {
       const id = pane.dataset.note!;
-      const now = to.get(id);
-      pane.hidden = !now;
-      if (!now) return;
-      const was = from.get(id) ?? now;
-      const at = (key: keyof Rect) => mix(was[key], now[key], p);
-      pane.style.cssText = `left:${at("x")}px;top:${at("y")}px;width:${at("w")}px;height:${at("h")}px;opacity:${at("shown")};z-index:${Number(id === state.active)}`;
+      const at = places.get(id);
+      pane.hidden = !at;
+      if (!at) return;
+      pane.style.cssText = `left:${at.x}px;top:${at.y}px;width:${at.w}px;height:${at.h}px`;
       pane.classList.toggle("active", id === state.active);
       const status = pane.querySelector<HTMLElement>(".status")!;
       status.textContent = dated(state.status?.[id] ?? "");
@@ -226,7 +224,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
   let theme: string | undefined;
 
   const seek = (t: number) => {
-    const { state, laidOut, pressed, changed } = uiAt(scene, t);
+    const { state, pressed, changed } = uiAt(scene, t);
     lastHand = scene.hands.findLastIndex(([at]) => at <= t);
     if (mac) {
       // A lone note's window is as narrow as a phone needs it.
@@ -234,8 +232,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
       if (lone && width !== size[0]) side!.style.setProperty("--w", String((size[0] = width)));
       if (state.theme !== theme) paint(mac, (theme = state.theme));
       draw(find(".bar"), bar(scene, state));
-      const moving = t - laidOut < 1;
-      place(state, moving ? uiAt(scene, laidOut - 0.001).state : state, moving ? spring(t - laidOut) : 1);
+      place(state);
       mac.classList.toggle("cards", !state.single && state.tabs.length > 1);
       mac.classList.toggle("dimmed", Boolean(state.palette && state.palette.kind !== "calendar"));
       mac.classList.toggle("asking", Boolean(state.palette || state.popover || state.chat));
@@ -260,7 +257,9 @@ const mount = (root: HTMLElement, scene: Scene) => {
       const scale = mac.getBoundingClientRect().width / size[0];
       const view = side!.clientWidth / scale;
       const spare = Math.max(0, size[0] + 32 / scale - view);
-      const from = changed > 0 ? focus(uiAt(scene, changed - 0.001).state, view) : focus(state, view);
+      const before = changed > 0 ? uiAt(scene, changed - 0.001).state : state;
+      // One note or all of them is a cut, as in the app; from one to the next, the view moves over.
+      const from = focus(before.single === state.single ? before : state, view);
       const look = Math.max(0, Math.min(spare, mix(from, focus(state, view), spring(t - changed)) + 16 / scale));
       mac.parentElement!.style.translate = spare ? `${(spare / 2 - look) * scale}px` : "";
       mac.style.setProperty("--unseen", `${Math.max(0, spare - look - 16 / scale)}px`);

@@ -44,13 +44,14 @@ const open = async () => {
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   // The scene alone, filling 16:9, its window whole.
   await page.evaluate(([name, height, card]) => {
-    const [icon, title] = ["nav img", "h1"].map((each) => document.querySelector(each));
+    const [icon, title] = [".words img", "h1"].map((each) => document.querySelector(each));
     const scene = document.querySelector(`[data-scene="${name}"]`);
     document.body.replaceChildren(scene);
     document.body.style.cssText = "max-width:none;padding:0";
     scene.style.cssText = `height:${height}px;padding:${scene.matches(".both") ? 8 : 0}px;grid-template-columns:minmax(0,1fr) 344px`;
     scene.querySelectorAll(".side").forEach((side) => {
       const [w, h] = ["--w", "--h"].map((key) => Number(side.style.getPropertyValue(key)));
+      side.style.background = "var(--sky)";
       const fit = side.querySelector(".fit");
       const room = height - (w > h ? 150 : 72);
       fit.style.setProperty("--fit", `${Math.min(side.clientWidth - (w > h ? 72 : 48), (room * w) / h, w * 1.35)}px`);

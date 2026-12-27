@@ -113,7 +113,7 @@ Lunch with Marc. He swears by paper notebooks: nothing to migrate, nothing to sy
 export const SCENES = {
   /** Editing, tasks, one full note, AI, themes: a morning in Bytes, on a Mac and an iPhone. */
   main: {
-    size: [1060, 660],
+    size: [900, 700],
     length: 42.5,
     still: 9.4,
     notes: {

@@ -5,13 +5,15 @@ const apps = ["Bytes", "Obsidian", "Claude Code", "iCloud Drive", "Git"];
 ---
 
 <section>
-  <h2>One folder. Open it with anything.</h2>
   <div class="folder" aria-hidden="true">
     <i class="back"></i>
     {notes.map((name, i) => <span style={`--i:${i}`}>{name.slice(0, -3)}<small>{name}</small></span>)}
     <i class="front">Notes</i>
   </div>
-  <ul>{apps.map((app) => <li>{app}</li>)}</ul>
+  <div>
+    <h2>One folder, and it's yours. <span>Open it with anything.</span></h2>
+    <ul>{apps.map((app) => <li>{app}</li>)}</ul>
+  </div>
 </section>
 
 <style>
@@ -19,23 +21,27 @@ const apps = ["Bytes", "Obsidian", "Claude Code", "iCloud Drive", "Git"];
     --on: light-dark(var(--text), var(--bg));
     --paper: light-dark(var(--bg), var(--text));
     display: grid;
-    grid-column: 1 / -1;
-    justify-items: center;
-    gap: clamp(48px, 7vw, 96px);
-    padding: calc(var(--pad) * 1.4) var(--pad);
-    border-radius: 20px;
+    grid-template-rows: 1fr auto;
+    place-items: center;
+    gap: 48px;
+    min-width: 0;
+    padding: var(--pad);
+    border-radius: var(--round);
     background: var(--warning);
     color: var(--on);
-    text-align: center;
   }
-  h2 {
-    font-size: clamp(36px, 5vw, 68px);
+  section > div:last-child {
+    justify-self: start;
+  }
+  h2 span {
+    color: inherit;
+    opacity: 0.7;
   }
   .folder {
     position: relative;
-    width: min(100%, 460px);
+    width: min(100%, 420px);
     aspect-ratio: 460 / 330;
-    margin-top: clamp(30px, 6vw, 80px);
+    margin-top: 72px;
   }
   i {
     position: absolute;
@@ -69,7 +75,7 @@ const apps = ["Bytes", "Obsidian", "Claude Code", "iCloud Drive", "Git"];
     box-shadow: 0 -10px 30px rgb(0 0 0 / 0.16);
   }
   /* Three notes, fanned, looking out of it. */
-  span {
+  .folder span {
     position: absolute;
     left: calc(8% + var(--i) * 26%);
     top: calc(-17% - (1 - (var(--i) - 1) * (var(--i) - 1)) * 9%);
@@ -94,13 +100,14 @@ const apps = ["Bytes", "Obsidian", "Claude Code", "iCloud Drive", "Git"];
   ul {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
+    gap: 8px;
+    margin-top: 20px;
   }
   li {
-    padding: 10px 20px;
+    padding: 6px 14px;
     border-radius: 99px;
     background: var(--paper);
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 500;
   }
 </style>

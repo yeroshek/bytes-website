@@ -28,7 +28,7 @@ const bars = scene.phone && phone(scene.notes[scene.phone]);
               const at = places!.get(id);
               return (
                 <div class:list={["pane", { active: id === state.active }]} data-note={id} hidden={!at}
-                  style={at && `left:${at.x}px;top:${at.y}px;width:${at.w}px;height:${at.h}px;opacity:${at.shown}`}>
+                  style={at && `left:${at.x}px;top:${at.y}px;width:${at.w}px;height:${at.h}px`}>
                   <div class="note note-mac" data-sheet={`mac/${id}`} set:html={written(`mac/${id}`)} />
                   <span class="status" hidden={!state.status?.[id]}>{dated(state.status?.[id] ?? "")}</span>
                 </div>

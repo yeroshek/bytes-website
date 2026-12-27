@@ -1,13 +1,6 @@
 /* The app's window and phone round the notes, in the app's own points; a tile scales the whole. */
 .scene {
-  --sky:
-    radial-gradient(80% 75% at 104% 108%, color-mix(in srgb, var(--warning), var(--bg) 45%), transparent),
-    radial-gradient(80% 80% at 15% 0%, color-mix(in srgb, var(--primary), var(--bg) 30%), transparent),
-    color-mix(in srgb, var(--primary), var(--bg) 62%);
-}
-.scene {
-  border-radius: 20px;
-  overflow: clip;
+  min-width: 0;
 }
 .scene.both {
   display: grid;
@@ -20,11 +13,11 @@
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
   height: 100%;
-  overflow: clip;
-  background: var(--sky);
 }
 .both > .side {
-  border-radius: 20px;
+  overflow: clip;
+  border-radius: var(--round);
+  background: var(--sky);
 }
 /* As wide as the tile allows, never so small the text can't be read: a narrow tile looks at a part of it. */
 .fit {
@@ -1267,7 +1260,7 @@ ul.said {
 
 @media (min-width: 900px) {
   .scene.both {
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 27%);
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 34%);
   }
 }
 
