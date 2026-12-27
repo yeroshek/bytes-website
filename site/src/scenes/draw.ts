@@ -35,6 +35,8 @@ export interface Chat {
 export interface Ui {
   tabs: string[];
   active: string;
+  /** The note a phone shows when it isn't the active one: a phone sees only a part of the window. */
+  look?: string;
   single?: boolean;
   status?: Record<string, string>;
   palette?: Palette | null;

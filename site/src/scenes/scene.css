@@ -29,10 +29,16 @@
 /* As wide as the tile allows, never so small the text can't be read: a narrow tile looks at a part of it. */
 .fit {
   position: relative;
-  --fit: clamp(var(--w) * 0.74px, 100cqw - clamp(32px, 9cqw, 88px), var(--w) * 1.1px);
+  --fit: clamp(var(--w) * var(--least, 0.74) * 1px, 100cqw - clamp(32px, 9cqw, 88px), var(--w) * 1.1px);
   width: var(--fit);
   height: calc(var(--fit) * var(--h) / var(--w));
   margin: clamp(24px, 5cqw, 44px) 0 60px;
+}
+/* A tablet's tile is near enough a window's width to show all of it. */
+@container (min-width: 540px) {
+  .fit {
+    --least: 0.56;
+  }
 }
 .side:has(.phone) > .fit {
   --fit: min(100cqw - 72px, 320px);

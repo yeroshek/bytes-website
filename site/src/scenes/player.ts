@@ -197,11 +197,11 @@ const mount = (root: HTMLElement, scene: Scene) => {
       status.hidden = !status.textContent;
     });
   };
-  /** Where a tile showing `view` points of a wider window looks: at the popover, else the active note's text. */
+  /** Where a tile showing `view` points of a wider window looks: at the popover, else the text of the note to `look` at. */
   const focus = (state: Ui, view: number) => {
     const under = state.popover && landed[lastHand];
     if (under) return Math.min(under.x + Math.min(under.w / 2, 200), size[0] - 176) - view / 2;
-    const { x, w } = layout(state, size).get(state.active)!;
+    const { x, w } = layout(state, size).get(state.look ?? state.active)!;
     return w < view ? x + (w - view) / 2 : x + Math.max((w - 672) / 2, Math.min(64, w / 10)) - 28;
   };
 

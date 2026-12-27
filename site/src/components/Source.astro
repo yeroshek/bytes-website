@@ -1,0 +1,77 @@
+---
+/** One note twice: the text in its file, and the same text as Bytes draws it. */
+import "../scenes/note.css";
+import "../scenes/scene.css";
+import scene from "../scenes/panes.json";
+
+const drawn = scene.frames["mac/valencia"][0][1].slice(0, 14).map((i) => scene.lines[Number(i)]).join("");
+const text = `# Valencia
+
+Four days, one suitcase.
+
+| Day | Plan                   | Euros |
+| --- | ---------------------- | ----- |
+| Fri | Train, tapas in Ruzafa | 48    |
+| Sat | Turia gardens, paella  | 35    |
+| Sun | Beach until late       | 12    |
+
+## To pack
+
+- [x] Passport
+- [ ] Sunscreen
+- [ ] Swimsuit`;
+---
+
+<div class="source">
+  <figure>
+    <figcaption>Valencia.md</figcaption>
+    <pre>{text}</pre>
+  </figure>
+  <figure aria-label="The same note in Bytes">
+    <figcaption>Bytes</figcaption>
+    <div class="twin"><div class="note note-mac" set:html={drawn} /></div>
+  </figure>
+</div>
+
+<style>
+  .source {
+    display: grid;
+    max-width: 1080px;
+    margin-inline: auto;
+    border-radius: 20px;
+    overflow: clip;
+  }
+  figure {
+    min-width: 0;
+    margin: 0;
+    padding: clamp(24px, 4vw, 48px);
+    background: var(--bg);
+  }
+  figure:first-child {
+    background: color-mix(in srgb, var(--ground), var(--text) 6%);
+  }
+  figcaption {
+    margin-bottom: 28px;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  pre {
+    margin: 0;
+    font: 15px/1.9 var(--mono);
+  }
+  .twin {
+    width: auto;
+    height: auto;
+  }
+  @media (max-width: 480px) {
+    pre {
+      font-size: 12px;
+    }
+  }
+  @media (min-width: 900px) {
+    .source {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
