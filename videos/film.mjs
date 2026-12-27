@@ -4,6 +4,7 @@
  *   (cd site && npm run build) && node videos/film.mjs main out.mp4     1440p, 60 frames a second
  *   node videos/film.mjs main out.png --at 3                            one still
  *   … --dark --fps 30
+ *   node videos/film.mjs main site/public/card.jpg --at 8 --card        the picture a shared link shows
  *
  * Several pages film a stretch each, side by side; a frame like the one before it is not taken again.
  */
@@ -31,17 +32,19 @@ const server = createServer(async ({ url }, response) => {
 await once(server, "listening");
 
 const browser = await chromium.launch();
-const [width, height] = [1280, 720];
+const card = flags.includes("--card");
+const [width, height] = card ? [1200, 630] : [1280, 720];
 const open = async () => {
   const page = await browser.newPage({
     viewport: { width, height },
-    deviceScaleFactor: 2,
+    deviceScaleFactor: card ? 1 : 2,
     colorScheme: flags.includes("--dark") ? "dark" : "light",
     reducedMotion: "reduce", // the page leaves the clock to us
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   // The scene alone, filling 16:9, its window whole.
-  await page.evaluate(([name, height]) => {
+  await page.evaluate(([name, height, card]) => {
+    const [icon, title] = ["nav img", "h1"].map((each) => document.querySelector(each));
     const scene = document.querySelector(`[data-scene="${name}"]`);
     document.body.replaceChildren(scene);
     document.body.style.cssText = "max-width:none;padding:0";
@@ -53,7 +56,17 @@ const open = async () => {
       fit.style.setProperty("--fit", `${Math.min(side.clientWidth - (w > h ? 72 : 48), (room * w) / h, w * 1.35)}px`);
       fit.style.marginBlock = "0";
     });
-  }, [name, height]);
+    if (!card) return;
+    // The words on the left, and the Mac's window running off the right.
+    document.body.append(icon, title);
+    icon.style.cssText = "position:absolute;left:64px;top:64px;width:88px;height:88px";
+    title.style.cssText = "position:absolute;left:64px;bottom:64px;width:400px;font-size:62px";
+    scene.style.cssText = `height:${height}px;border-radius:0;grid-template-columns:100%`;
+    const [mac, phone] = scene.querySelectorAll(".side");
+    phone.remove();
+    mac.style.borderRadius = "0";
+    mac.querySelector(".fit").style.cssText = "--fit:960px;margin:0 0 0 1010px";
+  }, [name, height, card]);
   return page;
 };
 const seek = (page, t) => page.evaluate(([name, t]) => {
@@ -69,7 +82,7 @@ if (at !== null) {
   const page = await open();
   await reach(page, at);
   await seek(page, at);
-  await page.screenshot({ path: out });
+  await page.screenshot({ path: out, ...(out.endsWith(".jpg") && { quality: 90 }) });
 } else {
   const first = await open();
   const frames = Math.round((await first.evaluate((name) => scenes[name].length, name)) * FPS);

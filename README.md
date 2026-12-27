@@ -17,5 +17,6 @@ own editor, headless, and keeps the lines it drew and the styles they use in `si
 editor's code comes with them. In the same folder `draw.ts` draws the window, its tabs and palettes,
 `player.ts` plays them, and `<Scene name="…" />` puts one on the page.
 
-`node videos/film.mjs <scene> out.mp4` films a scene of the built page, `out.png --at 3` takes a still. All of
+`node videos/film.mjs <scene> out.mp4` films a scene of the built page, `out.png --at 3` takes a still, and with `--card` the picture a
+shared link shows (`site/public/card.jpg`; build with `SITE_URL` set, so the link to it is whole). All of
 it runs on Linux; there text is set in the machine's font, not SF Pro.

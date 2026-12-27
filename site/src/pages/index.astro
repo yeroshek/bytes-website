@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import Folder from "../components/Folder.astro";
 import Scene from "../components/Scene.astro";
 import Source from "../components/Source.astro";
 import Themes from "../components/Themes.astro";
@@ -71,6 +72,8 @@ const questions = [
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL("/card.jpg", Astro.site ?? Astro.url)} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   </head>
   <body>
@@ -160,6 +163,10 @@ const questions = [
           <h2>An editor, not an author</h2>
           <p class="muted">Jay sees the notes you have open. It suggests. You decide.</p>
         </header>
+        <p class="words-of">
+          <span>We open on Friday at nine.<small>You</small></span>
+          <span>Rain or shine, the first coffee is free.<small>An agent</small></span>
+        </p>
         <Scene name="jay" label={shows.jay} />
         <div class="pair-of">
           <div>
@@ -184,6 +191,8 @@ const questions = [
         </header>
         <Scene name="cli" label={shows.cli} />
       </section>
+
+      <Folder />
 
       <section class="tile wide looks">
         <header class="row">
@@ -490,6 +499,27 @@ const questions = [
   }
   .night > header h2 {
     font-size: clamp(36px, 5vw, 68px);
+  }
+  /* A line each, in the colour the editor gives whoever wrote it. */
+  .words-of {
+    display: grid;
+    gap: 28px;
+    justify-content: center;
+    padding: 0 12px;
+    font-size: clamp(24px, 3.2vw, 44px);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .words-of small {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+  .words-of span + span {
+    color: color-mix(in srgb, var(--agent) 70%, var(--bg));
   }
   .pair-of {
     display: grid;
