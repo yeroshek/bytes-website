@@ -81,7 +81,6 @@ const LAUNCH = `# 🚀 2.0 Launch
 **Goal:** a thousand teams in the first month, and nobody woken up at night.
 
 ## Must have
-
 - [ ] Single sign-on
 - [ ] Import from CSV
 - [ ] Sync on slow Wi-Fi [[🐝 Bugs]]
@@ -93,7 +92,6 @@ const LAUNCH = `# 🚀 2.0 Launch
 - [x] Faster search
 
 ## Nice to have
-
 - [ ] Weekly digest by email
 - [ ] Custom domains
 - [x] Keyboard shortcuts
@@ -106,7 +104,6 @@ Every app I loved has shut down at least once, and taken my notes with it.
 {~~It was at that point in time that I understood~>That's when I saw~~} that a format outlives a company. I can still open a text file from 1996.
 
 ## What I moved over
-
 - Nine years of journals
 - Every meeting since the first office
 - The list of names we didn't use
@@ -120,7 +117,6 @@ const YESTERDAY = `# ${day(-1)}
 - [ ] Book flights [[🏔️ Iceland]]
 
 ## Evening
-
 Long day, good one. The new onboarding tested well with everybody but my father.
 `;
 const TODAY = `# ${day(0)}
@@ -132,7 +128,6 @@ const TODAY = `# ${day(0)}
 - [x] Approve the icon
 
 ## Standup
-
 - Sync is down to 40 ms, it was 900
 - Ana takes the pricing page
 - Beta invites go out on Thursday
@@ -157,12 +152,10 @@ const BUGS = `# 🐝 Bugs
 const BOOKS = `# 📚 Books
 
 ## Reading
-
 - [ ] Gödel, Escher, Bach
 - [ ] The Mom Test
 
 ## Next
-
 - [ ] Thinking, Fast and Slow
 - [ ] The Soul of a New Machine
 - [ ] Meditations
@@ -180,20 +173,17 @@ const ROADMAP = `# Roadmap
 - [[Pricing]]
 
 ## Now
-
 - [ ] Single sign-on
 - [ ] Import from CSV
 - [x] Yearly plans
 - [x] New onboarding
 
 ## Next
-
 - [ ] An app for the iPad
 - [ ] Alerts by phone call
 - [ ] Reports for the whole company
 
 ## Not now
-
 Chat. Everybody asks, nobody would switch.
 `;
 
@@ -320,7 +310,6 @@ export const SCENES = {
 - [x] Status page in ten languages
 
 ## Nice to have
-
 - [ ] Weekly digest by email
 - [ ] Custom domains
 - [x] Keyboard shortcuts
@@ -354,7 +343,6 @@ Forty seats, from this month. **Next:** the contract.
 - [x] Agree on a price
 
 ## What they need
-
 - Single sign-on before anything else
 - One invoice a year
 - A person to call, not a form
@@ -365,7 +353,6 @@ Forty seats, from this month. **Next:** the contract.
 - [ ] Dentist, 16:00
 
 ## Notes
-
 ` },
     },
     ui: { tabs: ["acme", "then"], active: "acme", single: false },
@@ -527,10 +514,7 @@ Things I want to remember:
 
 ## What fourteen people said
 
-
-
 ## Next
-
 - [ ] Show one thing at a time
 - [ ] Invite the team first
 - [x] Drop the welcome tour
@@ -542,7 +526,7 @@ Things I want to remember:
       { at: 2.2, shell: "Sum up Interviews/ in Onboarding.md", prompt: "›" },
       { at: 5.4, out: "⏺ Read 14 files" },
       { at: 7, out: "⏺ Update(Orbit/Onboarding.md)" },
-      { at: 7.4, note: "onboarding", agent: "- Nine never found the import\n- Setup took six minutes\n- Everybody liked the sample page", after: "What fourteen people said\n\n" },
+      { at: 7.4, note: "onboarding", agent: "\n- Nine never found the import\n- Setup took six minutes\n- Everybody liked the sample page", after: "What fourteen people said" },
       { at: 8.4, out: "  Added 3 lines" },
       { at: 11, note: "onboarding", caret: "took six minutes", type: ", down from twenty" },
     ],
