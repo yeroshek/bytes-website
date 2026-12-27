@@ -1284,12 +1284,6 @@ ul.said {
   opacity: 0;
 }
 
-@media (min-width: 900px) {
-  .scene.both {
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 34%);
-  }
-}
-
 .phone:has(.palette) .tools {
   display: none;
 }
