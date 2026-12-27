@@ -1,6 +1,9 @@
 /* The app's window and phone round the notes, in the app's own points; a tile scales the whole. */
+/* A picture of the app: its text isn't the page's to select. */
 .scene {
   min-width: 0;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .scene.both {
   display: grid;
