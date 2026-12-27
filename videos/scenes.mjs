@@ -412,7 +412,7 @@ What we say instead of no: *not yet, and here is why*.
 
   /** Every note and every command, a few letters away. */
   keys: {
-    size: [660, 680],
+    size: [660, 600],
     length: 15.5,
     still: 3.4,
     notes: {
@@ -436,7 +436,7 @@ What we say instead of no: *not yet, and here is why*.
 
   /** A journal, the same day in other years with its photos, and a calendar of all of them. */
   days: {
-    size: [620, 740],
+    size: [620, 700],
     length: 24,
     still: 11,
     notes: {

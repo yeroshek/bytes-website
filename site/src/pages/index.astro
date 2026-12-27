@@ -261,10 +261,7 @@ const questions = [
     color: var(--bg);
   }
 
-  /* A row is a screen tall, and what it shows is held in the middle of it, its words at the foot. */
-  main {
-    --row: clamp(600px, 100svh - 12px, 900px);
-  }
+  /* What a row shows is held in the middle of it, its words at the foot. */
   .hero,
   .pair,
   .three {
@@ -499,8 +496,45 @@ const questions = [
       display: none;
     }
   }
+  /* Room for six themes, not eight. */
+  @media (min-width: 900px) and (max-height: 860px) {
+    .shown > :global(.themes > :nth-child(n + 7)) {
+      display: none;
+    }
+    .shown > :global(.themes) {
+      padding-bottom: 20px;
+    }
+    .shown :global(.themes button) {
+      min-height: 0;
+      padding: 14px 16px;
+      gap: 10px;
+      font-size: 15px;
+    }
+  }
   @media (min-width: 900px) {
+    /* A row and the bar over it fill the window, whatever its height; a scene has what its row's words leave. */
+    main {
+      --row: clamp(520px, 100svh - 68px, 900px);
+      --air: clamp(56px, 10svh, 104px);
+      --room: calc(var(--row) - var(--air));
+    }
+    .jay,
+    .shown:has(h2) {
+      --room: calc(var(--row) - var(--air) - 150px);
+    }
+    /* Its keys need less than a screen. */
+    .shortcuts {
+      --room: calc((var(--row) - var(--air)) * 0.86);
+    }
+    .hero :global(.fit) {
+      --least: 0.6;
+    }
+    h1 {
+      font-size: clamp(28px, 2.7vw, 42px);
+    }
     .hero {
+      --row: clamp(520px, 100svh - 12px, 900px);
+      --room: calc(var(--row) - var(--air));
       grid-template-columns: 27.5fr 72.5fr;
       height: var(--row);
     }
@@ -519,9 +553,9 @@ const questions = [
       min-height: 480px;
     }
     .close,
-    .shortcuts,
     .phones {
       height: var(--row);
+      min-height: 0;
     }
     .close h2 {
       max-width: 32em;

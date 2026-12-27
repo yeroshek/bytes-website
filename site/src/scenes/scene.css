@@ -19,13 +19,16 @@
   border-radius: var(--round);
   background: var(--sky);
 }
-/* As wide as the tile allows, never so small the text can't be read: a narrow tile looks at a part of it. */
+/* No taller than the page has `--room` for. As wide as the tile allows, never so small the text can't be read: a narrow tile looks at a part of it. */
 .fit {
   position: relative;
-  --fit: clamp(var(--w) * var(--least, 0.74) * 1px, 100cqw - clamp(32px, 9cqw, 88px), var(--w) * 1.1px);
+  --fit: min(
+    clamp(var(--w) * var(--least, 0.74) * 1px, 100cqw - clamp(32px, 9cqw, 88px), var(--w) * 1.1px),
+    var(--room, 999px) * var(--w) / var(--h)
+  );
   width: var(--fit);
   height: calc(var(--fit) * var(--h) / var(--w));
-  margin: clamp(24px, 5cqw, 44px) 0 60px;
+  margin: calc(var(--air, 104px) * 0.42) 0 calc(var(--air, 104px) * 0.58);
 }
 /* A tablet's tile is near enough a window's width to show all of it. */
 @container (min-width: 540px) {
@@ -34,8 +37,8 @@
   }
 }
 .side:has(.phone) > .fit {
-  --fit: min(100cqw - 72px, 320px);
-  margin-block: 44px;
+  --fit: min(100cqw - 72px, 320px, var(--room, 999px) * var(--w) / var(--h));
+  margin-block: calc(var(--air, 88px) / 2);
 }
 .twin {
   --bytes-bg: var(--bg);
