@@ -1,0 +1,1271 @@
+/* The app's window and phone round the notes, in the app's own points; a tile scales the whole. */
+.scene {
+  min-width: 0;
+}
+.scene.both {
+  display: grid;
+  gap: var(--gap);
+}
+.side {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  height: 100%;
+}
+.both > .side {
+  overflow: clip;
+  border-radius: var(--round);
+  background: var(--sky);
+}
+/* As wide as the tile allows, never so small the text can't be read: a narrow tile looks at a part of it. */
+.fit {
+  position: relative;
+  --fit: clamp(var(--w) * var(--least, 0.74) * 1px, 100cqw - clamp(32px, 9cqw, 88px), var(--w) * 1.1px);
+  width: var(--fit);
+  height: calc(var(--fit) * var(--h) / var(--w));
+  margin: clamp(24px, 5cqw, 44px) 0 60px;
+}
+/* A tablet's tile is near enough a window's width to show all of it. */
+@container (min-width: 540px) {
+  .fit {
+    --least: 0.56;
+  }
+}
+.side:has(.phone) > .fit {
+  --fit: min(100cqw - 72px, 320px);
+  margin-block: 44px;
+}
+.twin {
+  --bytes-bg: var(--bg);
+  --bytes-text-primary: var(--text);
+  --bytes-text-muted: color-mix(in srgb, var(--text), var(--bg) 35%);
+  --bytes-border: color-mix(in srgb, transparent, var(--text) 10%);
+  --bytes-border-strong: color-mix(in srgb, transparent, var(--text) 30%);
+  /* Solid, or the lines of a code block, each its own ground, would show their seams. */
+  --bytes-code-bg: color-mix(in srgb, var(--bg), var(--text) 6%);
+  --bytes-selection: color-mix(in srgb, transparent, var(--primary) 25%);
+  --bytes-selection-muted: color-mix(in srgb, transparent, var(--primary) 12%);
+  --bytes-primary: var(--primary);
+  --bytes-on-primary: var(--on-primary);
+  --bytes-warning: var(--warning);
+  --bytes-agent: var(--agent);
+  --glass: light-dark(var(--bg), color-mix(in srgb, var(--bg), var(--text) 9%));
+  --panel: light-dark(color-mix(in srgb, var(--bg), var(--text) 3%), color-mix(in srgb, var(--bg), var(--text) 7%));
+  /* Glass: a hairline, and the light on its edge. */
+  --rim:
+    0 0 0 0.5px color-mix(in srgb, transparent, var(--text) 26%),
+    inset 0 0 1px 0.5px light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.12));
+  position: relative;
+  width: calc(var(--w) * 1px);
+  height: calc(var(--h) * 1px);
+  transform-origin: 0 0;
+  scale: tan(atan2(var(--fit), var(--w) * 1px));
+  overflow: clip;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.65;
+}
+.twin :is(b, em, u, s, h6) {
+  margin: 0;
+  font: inherit;
+  text-decoration: none;
+}
+.twin em {
+  color: var(--bytes-text-muted);
+}
+.twin [hidden] {
+  display: none;
+}
+.twin > b,
+.bar > b,
+.nav > b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--glass);
+  box-shadow:
+    var(--rim),
+    0 3px 8px rgb(0 0 0 / 0.05);
+}
+.note {
+  position: relative;
+  opacity: var(--shown, 1);
+}
+.twin .caret {
+  position: relative;
+}
+.twin .caret::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -0.05em;
+  width: 2px;
+  height: 1.3em;
+  background: var(--primary);
+}
+.caret.unseen::after,
+:is(.pane:not(.active), .asking) .note .caret::after,
+.phone:not(.typing) .caret::after {
+  opacity: 0;
+}
+
+/* The Mac's window. */
+.mac {
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.25),
+    0 36px 80px -20px rgb(0 0 0 / 0.45);
+}
+/* Under an open palette the window dims, all but its glass. */
+.mac::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: rgb(0 0 0 / 0.1);
+  opacity: 0;
+}
+.mac.dimmed::after {
+  opacity: 1;
+}
+.bar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
+  border-radius: 16px 16px 0 0;
+  padding: 0 8px 0 19px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+/* Alone, a note runs under it, blurred. */
+.mac:not(.cards, .dimmed) .bar {
+  background: linear-gradient(var(--bg) 40%, color-mix(in srgb, transparent, var(--bg) 70%));
+  backdrop-filter: blur(6px);
+}
+.bar > i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #f76c63;
+  box-shadow: inset 0 0 0 0.5px rgb(120 0 0 / 0.35);
+}
+.dimmed .bar > i {
+  opacity: 0.85;
+}
+.bar > i:nth-child(2) {
+  background: #febf2f;
+}
+.bar > i:nth-child(3) {
+  margin-right: 13px;
+  background: #76ce50;
+}
+.bar > .pair {
+  display: flex;
+  justify-content: space-between;
+  width: 74px;
+  padding: 0 12px;
+  border-radius: 18px;
+}
+.lone,
+.strip {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  align-items: center;
+}
+.lone {
+  justify-content: center;
+}
+.lone > div {
+  padding: 0 16px;
+  border-radius: 18px;
+  background: var(--glass);
+  box-shadow:
+    var(--rim),
+    0 3px 8px rgb(0 0 0 / 0.05);
+  line-height: 36px;
+}
+.strip {
+  padding: 3px;
+  border-radius: 18px;
+  background: color-mix(in srgb, transparent, var(--text) 6.5%);
+}
+.tab {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 30px;
+  padding: 0 12px 0 26px;
+  border-radius: 15px;
+  color: var(--bytes-text-muted);
+}
+.tab:not(.active) em {
+  opacity: 0.6;
+}
+/* Two at rest side by side are divided. */
+.tab:not(.active) + .tab:not(.active)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 14px;
+  background: var(--bytes-border);
+}
+.tab > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Wider by the room its switch takes. */
+.tab.active {
+  flex-basis: 14px;
+  min-width: 200px;
+  padding-right: 26px;
+  background: color-mix(in srgb, var(--bytes-code-bg), var(--glass) 60%);
+  box-shadow:
+    var(--rim),
+    0 1px 3px rgb(0 0 0 / 0.05);
+  color: var(--text);
+}
+.switch {
+  position: absolute;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--bytes-text-muted);
+}
+/* Unlit it shows only under the pointer. */
+.mac:not(.on-tab) .switch:not(.lit) {
+  opacity: 0;
+}
+.on-tab .switch:not(.lit) {
+  background: color-mix(in srgb, transparent, var(--text) 10%);
+  color: var(--text);
+}
+.switch.lit {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.pane {
+  container-type: inline-size;
+  position: absolute;
+  overflow: clip;
+  background: var(--bg);
+}
+.cards .pane {
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, transparent, var(--text) 8%),
+    inset 0 0 0 0.5px color-mix(in srgb, transparent, var(--text) 8%),
+    0 1px 4px rgb(0 0 0 / 0.06);
+}
+.cards .pane.active {
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, transparent, var(--text) 13%),
+    inset 0 0 0 0.5px color-mix(in srgb, transparent, var(--text) 13%),
+    0 2px 12px rgb(0 0 0 / 0.16);
+}
+/* The editor page's own insets (packages/editor/index.html), which follow the pane's width. */
+.pane .note {
+  --inset: clamp(24px, 10cqw, 64px);
+  max-width: calc(672px + 2 * var(--inset));
+  margin: 0 auto;
+  padding: 52px var(--inset);
+}
+.mac:not(.cards) .pane .note {
+  padding-top: 104px;
+}
+@container (max-width: 500px) {
+  .pane .note {
+    padding-top: 36px;
+    font-size: 16px;
+  }
+  .mac:not(.cards) .pane .note {
+    padding-top: 88px;
+  }
+  .pane .status {
+    font-size: 13px;
+  }
+}
+@container (max-width: 400px) {
+  .pane .note {
+    padding-top: 28px;
+  }
+  .mac:not(.cards) .pane .note {
+    padding-top: 80px;
+  }
+}
+.pane .status {
+  position: absolute;
+  left: calc(max(50cqw - 336px, clamp(24px, 10cqw, 64px)) - 10px);
+  bottom: 20px;
+  padding: 1px 9px;
+  border-radius: 99px;
+  color: var(--bytes-text-muted);
+  font-size: 14px;
+  opacity: calc(var(--shown, 1) * (1 - var(--quiet, 0)));
+}
+.mac > .jay {
+  position: absolute;
+  z-index: 1;
+  right: 16px;
+  bottom: 16px;
+}
+/* The bars fade while the user writes. */
+.bar,
+.mac > .jay {
+  opacity: calc(1 - var(--quiet, 0));
+}
+.pointer {
+  position: absolute;
+  z-index: 4;
+  left: -2px;
+  top: -2px;
+  transform: translate(62cqw, 80cqw);
+  transform-origin: 0 0;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
+  opacity: calc(var(--shown, 1) * (1 - var(--quiet, 0)));
+}
+
+/* Palettes and popovers over it. */
+.float {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  inset: 0;
+}
+.palette,
+.popover {
+  position: absolute;
+  overflow: clip;
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow:
+    var(--rim),
+    0 3px 12px rgb(0 0 0 / 0.07);
+}
+.palette {
+  right: calc(16px + var(--unseen, 0px));
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  width: min(520px, calc(100% - 32px));
+  height: min(360px, calc(100% - 84px));
+  font-size: 15px;
+  line-height: 19px;
+}
+/* As wide as a phone's tile shows of it. */
+@container (max-width: 420px) {
+  .mac :is(.palette, .chat) {
+    max-width: calc((100cqw - 40px) / 0.74);
+  }
+}
+.palette p,
+.popover p {
+  margin: 0;
+}
+.palette .field {
+  flex: none;
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--bytes-border);
+  font-size: 17px;
+  line-height: 21px;
+}
+.palette ul {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 4px;
+  overflow: clip;
+}
+.palette h6 {
+  padding: 8px 16px 6px;
+  color: var(--bytes-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+}
+.typed ul {
+  padding-top: 1px;
+}
+.palette li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px;
+  border-radius: 10px;
+}
+.palette li.on {
+  background: color-mix(in srgb, transparent, var(--primary) 13%);
+}
+.palette li em {
+  margin-left: auto;
+}
+.palette mark {
+  background: color-mix(in srgb, transparent, var(--primary) 20%);
+  color: inherit;
+}
+.check {
+  fill: none;
+  stroke: var(--bytes-text-muted);
+  stroke-width: 1;
+}
+.check path {
+  display: none;
+}
+.check[data-on="true"] {
+  fill: var(--primary);
+  stroke: var(--primary);
+}
+.check[data-on="true"] path {
+  display: inline;
+  fill: none;
+  stroke: var(--on-primary);
+  stroke-width: 1.3;
+}
+.float button {
+  height: 24px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: color-mix(in srgb, transparent, var(--text) 9%);
+  font: 13px/24px inherit;
+  font-family: inherit;
+  color: inherit;
+}
+.float :is(.action, .accept) {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.palette footer {
+  flex: none;
+  padding: 12px;
+  border-top: 1px solid var(--bytes-border);
+}
+.palette .action {
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 14px;
+}
+/* A popover of the system's, its arrow at what it is about. */
+.popover {
+  width: 320px;
+  overflow: visible;
+  border-radius: 14px;
+  box-shadow:
+    var(--rim),
+    0 12px 36px -4px rgb(0 0 0 / 0.28);
+  font-size: 13px;
+  line-height: 16px;
+}
+.popover::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--arrow, 50%) - 11px);
+  top: -11px;
+  width: 22px;
+  height: 11px;
+  background: var(--panel);
+  clip-path: path("M0 11.500C5 11.500 7 1 11 1s6 10.500 11 10.500z");
+}
+.popover.above::before {
+  top: auto;
+  bottom: -11px;
+  rotate: 180deg;
+}
+.popover:not(.calendar) > div {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+.popover strong {
+  font-weight: 500;
+}
+.popover b {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--bytes-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+}
+.popover footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--bytes-border);
+}
+/* The day picker. */
+.when {
+  width: 272px;
+  padding: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.palette.when {
+  right: auto;
+  bottom: auto;
+  display: block;
+  width: 272px;
+  height: auto;
+}
+.when .field {
+  padding: 0 0 16px;
+  border: 0;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: center;
+}
+.when .day {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin-bottom: 2px;
+  padding: 0 9px;
+  border-radius: 7px;
+}
+.when .at {
+  background: color-mix(in srgb, transparent, var(--text) 7%);
+}
+.when .day.on {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.when .day em {
+  margin-left: auto;
+  color: inherit;
+  opacity: 0.75;
+}
+.twin .when h6 {
+  padding: 10px 9px 4px;
+  color: var(--bytes-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+}
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.month span {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  border: 1.5px solid transparent;
+  border-radius: 8.5px;
+  background-clip: padding-box;
+  color: color-mix(in srgb, transparent, var(--bytes-text-muted) 40%);
+  font-weight: 500;
+}
+.month .on {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+.month.names {
+  padding: 8px 0 6px;
+  border-bottom: 1px solid var(--bytes-border);
+}
+.month.names span {
+  height: 13px;
+  border: 0;
+  color: color-mix(in srgb, transparent, var(--bytes-text-muted) 70%);
+  font-size: 11px;
+  font-weight: 600;
+}
+.months {
+  height: 248px;
+  overflow: clip;
+}
+.month .noted {
+  color: var(--text);
+  font-weight: 600;
+}
+.month .today {
+  position: relative;
+  color: var(--primary);
+  font-weight: 600;
+}
+.month .today::after {
+  content: "";
+  position: absolute;
+  bottom: 2.5px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+/* The calendar hangs from its button. */
+.calendar {
+  --arrow: calc(100% - 38px);
+  top: 57px;
+  right: 24px;
+}
+.calendar .folder {
+  color: var(--bytes-text-muted);
+  font-size: 12px;
+  line-height: 15px;
+  text-align: center;
+}
+.calendar .names {
+  padding-top: 12px;
+}
+.calendar .months {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* A task under the pointer. */
+.note .lifted {
+  z-index: 1;
+  border-radius: 8px;
+  background: var(--bg) !important;
+  box-shadow:
+    var(--rim),
+    0 8px 22px -6px rgb(0 0 0 / 0.3);
+}
+
+/* Jay's chat, growing out of the corner its button sits in. */
+.chat {
+  position: absolute;
+  right: calc(16px + var(--unseen, 0px));
+  bottom: 16px;
+  display: grid;
+  gap: 8px;
+  width: min(520px, calc(100% - 32px));
+  transform-origin: 100% 100%;
+  font-size: 15px;
+}
+.chat > * {
+  margin: 0;
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow:
+    var(--rim),
+    0 4px 18px rgb(0 0 0 / 0.13);
+}
+.said {
+  padding: 12px 20px 14px;
+}
+ul.said {
+  padding: 8px 4px;
+  line-height: 19px;
+}
+.said li {
+  padding: 6px 16px;
+  border-radius: 10px;
+}
+.said li.on {
+  background: color-mix(in srgb, transparent, var(--primary) 13%);
+}
+.said p {
+  margin: 0;
+}
+.asked {
+  text-align: right;
+}
+.asked span {
+  display: inline-block;
+  max-width: 85%;
+  padding: 0.3em 0.8em;
+  border-radius: 18px;
+  background: var(--primary);
+  color: var(--on-primary);
+  line-height: 1.4;
+  text-align: left;
+}
+.asked + p {
+  margin-top: 1.65em;
+}
+.said .doing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--bytes-text-muted);
+  font-size: 13px;
+  line-height: 16px;
+}
+.asked + .doing {
+  margin-top: 14px;
+}
+.ask {
+  position: relative;
+  padding: 16px 20px;
+  font-size: 17px;
+  line-height: 21px;
+}
+/* Stop, while it works. */
+.ask u {
+  position: absolute;
+  right: 6.5px;
+  top: 6.5px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.ask u::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--bg);
+}
+
+/* A terminal in front of the window's corner. */
+.terminal {
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--fit) * -0.02);
+  bottom: calc(var(--fit) * -0.03);
+  width: calc(min(var(--term, 460), var(--w) - 24) * 1px);
+  height: calc(var(--term-h, 240) * 1px);
+  transform-origin: 100% 100%;
+  scale: tan(atan2(var(--fit), var(--w) * 1px));
+  padding: 0 16px 14px;
+  overflow: clip;
+  border-radius: 14px;
+  background: #17181f;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.14),
+    0 24px 60px -12px rgb(0 0 0 / 0.55);
+  color: #e6e6ea;
+  font: 13px/1.6 var(--mono);
+}
+.terminal header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 34px;
+}
+.terminal header i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #4a4c57;
+}
+.terminal p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.terminal b {
+  color: #7fb8ee;
+  font-weight: 600;
+}
+.terminal .block {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  vertical-align: -3px;
+  background: #e6e6ea;
+}
+
+/* The iPhone. */
+.phone {
+  border-radius: 62px;
+  box-shadow:
+    0 0 0 11px #0b0b0c,
+    0 0 0 14px #6e6c6a,
+    0 0 0 15px #2a2928,
+    0 44px 80px -10px rgb(0 0 0 / 0.5);
+}
+.status-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 62px;
+  padding: 6px 30px 0 52px;
+  color: color-mix(in srgb, var(--text), #1d1d1f calc(var(--web, 0) * 100%));
+  font-weight: 600;
+}
+.status-bar s {
+  position: absolute;
+  left: 139px;
+  top: 14px;
+  width: 124px;
+  height: 36px;
+  border-radius: 20px;
+  background: #000;
+}
+.nav {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+.nav > b {
+  width: 44px;
+  height: 44px;
+}
+.nav span {
+  display: grid;
+  justify-items: center;
+  font-weight: 600;
+  line-height: 19px;
+}
+.nav em {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 15px;
+}
+.phone .note {
+  padding: 48px 20px;
+}
+/* A note comes in over the list from the right, and goes back under a finger. */
+.page {
+  position: absolute;
+  inset: 0;
+  padding-top: 62px;
+  background: var(--bg);
+  translate: calc(var(--home, 0) * 105%);
+  box-shadow: 0 0 30px rgb(0 0 0 / 0.12);
+}
+.status-bar {
+  z-index: 2;
+}
+.edge {
+  position: absolute;
+  left: 0;
+  top: 45%;
+  width: 20px;
+  height: 20px;
+}
+.home {
+  position: absolute;
+  inset: 0;
+  padding: 76px 16px 0;
+  background: color-mix(in srgb, var(--bg), var(--text) 5%);
+  translate: calc((1 - var(--home, 0)) * -30%);
+}
+.pulled {
+  translate: 0 calc(var(--pulled, 0) * 64px);
+}
+.home p,
+.home h5 {
+  margin: 0;
+}
+.home .search {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  border-radius: 18px;
+  background: color-mix(in srgb, color-mix(in srgb, transparent, var(--text) 6%), var(--primary) calc(var(--pulled, 0) * 100%));
+  color: color-mix(in srgb, var(--bytes-text-muted), var(--on-primary) calc(var(--pulled, 0) * 100%));
+  font-size: 15px;
+  font-weight: 500;
+}
+.today-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+.card,
+.home .rows {
+  border-radius: 24px;
+  background: var(--panel);
+}
+.card {
+  padding: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.card > div {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 20px;
+}
+.card .round {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.card em {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+.home h5 {
+  padding: 22px 16px 8px;
+  color: var(--bytes-text-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+.home .rows {
+  overflow: clip;
+}
+.home .rows > div {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding: 11px 16px;
+}
+.home .rows > div + div {
+  border-top: 1px solid var(--bytes-border);
+}
+.home .pin span {
+  translate: calc(var(--swiped, 0) * -200px);
+}
+.acts {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  translate: calc((1 - var(--swiped, 0)) * 100%);
+  color: #fff;
+  font-size: 14px;
+}
+.acts u {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  background: color-mix(in srgb, var(--text), var(--bg) 35%);
+}
+.acts u:nth-child(2) {
+  background: var(--primary);
+}
+.acts u:nth-child(3) {
+  background: light-dark(#cf2522, #bd0025);
+}
+/* Search, over the keyboard. */
+.phone .float:has(.palette) {
+  background: rgb(0 0 0 / 0.2);
+}
+.phone .palette {
+  inset: 78px 16px auto;
+  width: auto;
+  height: 396px;
+  border-radius: 32px;
+  background: color-mix(in srgb, var(--bg), var(--text) 8%);
+  box-shadow: 0 0 0 0.5px var(--bytes-border);
+  font-size: 17px;
+  line-height: 22px;
+}
+.phone .palette .field {
+  margin: 16px 68px 4px 16px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--glass);
+  box-shadow: var(--rim);
+  line-height: 44px;
+}
+.phone .field svg {
+  margin-right: 8px;
+  vertical-align: -3px;
+}
+.phone .palette > b {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--glass);
+  box-shadow: var(--rim);
+}
+.mac .palette > b,
+.mac .field svg {
+  display: none;
+}
+.phone .palette ul {
+  padding: 8px 16px;
+}
+.phone .palette :is(li, h6) {
+  padding-inline: 12px;
+}
+.phone .palette li {
+  padding-block: 12px;
+}
+.phone .palette h6 {
+  font-size: 15px;
+  line-height: 20px;
+}
+.phone .palette .caret::after {
+  opacity: 1;
+}
+
+/* Another app, its share sheet, and Bytes' own. */
+.web {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  padding-top: 62px;
+  overflow: clip;
+  background: #fff;
+  color: #1d1d1f;
+  translate: 0 calc((1 - var(--web, 0)) * 104%);
+}
+.site {
+  padding: 12px 24px;
+}
+.site h4 {
+  margin: 12px 0;
+  font: 700 30px/1.15 Georgia, serif;
+}
+.site p {
+  margin: 0 0 16px;
+  font: 18px/1.5 Georgia, serif;
+}
+.site img {
+  display: block;
+  width: 100%;
+  margin-bottom: 16px;
+  border-radius: 10px;
+}
+.browser {
+  position: absolute;
+  inset: auto 20px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  border-radius: 26px;
+  background: #f2f2f4;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.14);
+}
+.browser .share {
+  position: absolute;
+  right: 20px;
+  height: 22px;
+}
+.sheet,
+.compose {
+  position: absolute;
+  inset: auto 8px 8px;
+  height: 300px;
+  padding: 24px;
+  border-radius: 54px;
+  background: #f4f4f6;
+  box-shadow: 0 -10px 50px rgb(0 0 0 / 0.25);
+  translate: 0 calc((1 - var(--sheet, 0)) * 110%);
+}
+.sheet p {
+  margin: 0 0 22px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.sheet em {
+  display: block;
+  color: #86868b;
+  font-size: 14px;
+  font-weight: 400;
+}
+.sheet > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
+  font-size: 12px;
+}
+.twin .sheet :is(img, span u) {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 4px;
+  border-radius: 15px;
+  color: #fff;
+}
+.compose {
+  inset: 70px 0 0;
+  height: auto;
+  border-radius: 38px 38px 0 0;
+  background: var(--bg);
+  color: var(--text);
+  translate: 0 calc((1 - var(--compose, 0)) * 110%);
+}
+.compose header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  color: var(--primary);
+}
+.compose header strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.compose p {
+  margin: 0;
+}
+.compose .caret::after {
+  opacity: 1;
+}
+
+.phone > b {
+  position: absolute;
+  right: 95px;
+  bottom: 34px;
+  width: 52px;
+  height: 52px;
+}
+.phone > b svg {
+  width: 24px;
+  height: auto;
+}
+.phone > .add {
+  right: 25px;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.phone > .add svg {
+  width: 18px;
+}
+.keyboard {
+  position: absolute;
+  z-index: 4;
+  inset: auto 0 0;
+  height: 336px;
+  padding: 51px 6px 0;
+  border-radius: 27px 27px 0 0;
+  background: light-dark(
+    color-mix(in srgb, var(--bg), var(--text) 11%),
+    color-mix(in srgb, #26262a, var(--bg) 40%)
+  );
+  translate: 0 calc((1 - var(--keyboard, 0)) * 130%);
+}
+.tools {
+  position: absolute;
+  inset: -46px 12px auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+  padding: 0 24px;
+  border-radius: 19px;
+  background: var(--glass);
+  box-shadow:
+    var(--rim),
+    0 4px 14px rgb(0 0 0 / 0.08);
+}
+.tools svg {
+  display: block;
+}
+.guesses {
+  position: absolute;
+  inset: 12px 0 auto;
+  display: flex;
+  font-size: 17px;
+  line-height: 28px;
+  text-align: center;
+}
+.guesses span {
+  flex: 1;
+}
+.guesses span + span {
+  border-left: 1px solid var(--bytes-border);
+}
+.row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 11px;
+}
+.row span {
+  display: grid;
+  place-items: center;
+  width: 33.5px;
+  height: 43px;
+  border-radius: 9px;
+  background: light-dark(color-mix(in srgb, var(--bg), #fff 70%), color-mix(in srgb, var(--bg), #fff 26%));
+  font-size: 23px;
+}
+.row .wide {
+  width: 45px;
+  font-size: 17px;
+}
+.row .shift {
+  margin-right: 8px;
+}
+.row .delete {
+  margin-left: 8px;
+}
+.row .space {
+  flex: 1;
+}
+.row #return {
+  width: 93px;
+}
+.row svg {
+  display: block;
+}
+.under {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 24px;
+}
+/* Return runs the row in search. */
+.phone:has(.palette) #return {
+  background: light-dark(#007aff, #0a84ff);
+  color: #fff;
+}
+.tap {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  width: 46px;
+  height: 46px;
+  margin: -23px;
+  border-radius: 50%;
+  background: color-mix(in srgb, transparent, var(--text) 28%);
+  opacity: 0;
+}
+
+.keys {
+  position: absolute;
+  bottom: 14px;
+  padding: 3px 12px;
+  border-radius: 9px;
+  background: var(--text);
+  color: var(--bg);
+  font: 600 15px/1.5 inherit;
+  font-family: inherit;
+  letter-spacing: 0.06em;
+  opacity: 0;
+}
+
+@media (min-width: 900px) {
+  .scene.both {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 34%);
+  }
+}
+
+.phone:has(.palette) .tools {
+  display: none;
+}

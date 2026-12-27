@@ -1,0 +1,84 @@
+---
+/** Themes from the app; choosing one recolours the page. */
+import themes from "../themes.json";
+---
+
+<div class="themes" role="group" aria-label="Theme">
+  <button aria-pressed="true" class="own"><i></i><span>Bytes</span></button>
+  {
+    themes.map(({ name, scheme, color }) => (
+      <button aria-pressed="false" data-scheme={scheme} data-color={JSON.stringify(color)}
+        style={`--bg:${color.bg};--text:${color.textPrimary};--primary:${color.primary}`}>
+        <i /><span>{name}</span>
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  const root = document.documentElement;
+  const names = {
+    bg: "--bg",
+    textPrimary: "--text",
+    primary: "--primary",
+    onPrimary: "--on-primary",
+    warning: "--warning",
+    agent: "--agent",
+  };
+  const buttons = document.querySelectorAll<HTMLButtonElement>(".themes button");
+  buttons.forEach((button) =>
+    button.addEventListener("click", () => {
+      buttons.forEach((each) => each.setAttribute("aria-pressed", String(each === button)));
+      const { scheme, color } = button.dataset;
+      const colors = color ? JSON.parse(color) : null;
+      Object.entries(names).forEach(([key, name]) =>
+        colors ? root.style.setProperty(name, colors[key]) : root.style.removeProperty(name),
+      );
+      root.toggleAttribute("data-theme", Boolean(colors));
+      if (scheme) root.dataset.scheme = scheme;
+      else delete root.dataset.scheme;
+    }),
+  );
+</script>
+
+<style>
+  .themes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  /* A page in each theme: its name for a title, a ticked task, two lines. */
+  button {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    min-height: 120px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 650;
+    text-align: left;
+    cursor: pointer;
+  }
+  .own {
+    --bg: light-dark(#fffaee, #1a1d32);
+    --text: light-dark(#403731, #e2eeff);
+    --primary: light-dark(#0082d5, #4eafe4);
+  }
+  button[aria-pressed="true"] {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+  }
+  i {
+    order: 1;
+    height: 34px;
+    background:
+      linear-gradient(var(--primary) 0 0) 0 0 / 12px 12px,
+      linear-gradient(color-mix(in srgb, var(--text), var(--bg) 70%) 0 0) 20px 3px / 62% 6px,
+      linear-gradient(color-mix(in srgb, var(--text), var(--bg) 70%) 0 0) 0 25px / 80% 6px;
+    background-repeat: no-repeat;
+  }
+</style>

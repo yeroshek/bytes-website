@@ -1,4 +1,6 @@
 .DS_Store
-*.mov
-*.png
+node_modules/
+site/dist/
+site/.astro/
 .build/
+raw/
