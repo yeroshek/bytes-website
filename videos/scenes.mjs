@@ -6,7 +6,8 @@
  *   note, on      the note it edits and the device it is typed on ("mac" unless said)
  *   caret, line   the caret after that text, or in the line that has it, first
  *   key, type, run, text   keys, letters, an editor command, or a new text
- *   tick          a click on that task's box
+ *   tick          a click on that task's box; a second later it sinks to the finished ones, as set in Bytes
+ *   link          [[ and a few letters typed, the notes listed at them, and the first chosen
  *   sync          when the other device shows it
  *   ui            what changes in the window: tabs, active, single, palette, popover, theme, keys, status
  *   ask           letters typed in the open palette, the rows left at each, and the note it previews
@@ -16,6 +17,9 @@
  *   point, tap    where the pointer clicks on the Mac, or a finger on the iPhone
  *   scroll        a note scrolled to that many points
  *
+ * A scene's `size` is its window's; `alone`, how wide that is while it shows one note.
+ * A note marked `past` is a day gone by, whose finished tasks stay in sight.
+ *
  * The editor's clock is stopped on DAY, so `day(3)` is always three days on; the page shows the visitor's
  * own dates in their place.
  */
@@ -24,21 +28,41 @@ export const DAY = "2031-07-02";
 export const day = (n) => new Date(Date.parse(DAY) + n * 864e5).toISOString().slice(0, 10);
 
 const today = { folder: "Daily", title: "Today" };
-const yesterday = { folder: "Daily", title: "Yesterday" };
-const walking = { folder: "Writing", title: "On keeping notes" };
-const valencia = { folder: "Trips", title: "Valencia" };
+const yesterday = { folder: "Daily", title: "Yesterday", past: true };
+const files = { folder: "Writing", title: "Why plain files" };
+const launch = { folder: "Orbit", title: "🚀 2.0 Launch" };
+const bugs = { folder: "Orbit", title: "🐝 Bugs" };
+const roadmap = { folder: "Orbit", title: "Roadmap" };
+const books = { folder: "Lists", title: "📚 Books" };
 
 const list = (prompt, rows, more = {}) => ({ kind: "list", prompt, query: "", rows, selected: 0, ...more });
 const row = (title, right, more = {}) => ({ title, right, ...more });
 
+/** The vault: one person's work on a small product, days, lists and life. */
 const notes = [
   row("Today", "Daily"),
-  row("On keeping notes", "Writing"),
-  row("Reading list", ""),
+  row("🚀 2.0 Launch", "Orbit"),
+  row("🐝 Bugs", "Orbit"),
+  row("Why plain files", "Writing"),
   row("Yesterday", "Daily"),
-  row("Valencia", "Trips"),
-  row("Sunday paella", "Recipes"),
-  row("Spanish words", "Learning"),
+  row("Acme pilot", "Orbit › Customers"),
+  row("📚 Books", "Lists"),
+  row("Roadmap", "Orbit"),
+  row("Board update", "Meetings"),
+  row("🏔️ Iceland", "Life"),
+  row("Launch post", "Writing"),
+  row("1:1 with Ana", "Meetings"),
+  row("Onboarding", "Orbit"),
+  row("Pricing", "Orbit"),
+  row("Launch week, hour by hour", "Orbit"),
+  row("🥥 Goals", "Life"),
+  row("Metrics", "Orbit"),
+  row("Launch video script", "Writing"),
+  row("🍿 Movies", "Lists"),
+  row("On saying no", "Writing"),
+  row("Lessons from the 1.0 launch", "Archive"),
+  row("Half marathon", "Life"),
+  row("Apps to watch", "Lists"),
 ];
 const commands = [
   row("Add Notes", ""),
@@ -50,453 +74,500 @@ const commands = [
   row("Open Note…", "⌘O"),
   row("Schedule…", "⌘R"),
 ];
-const formats = [
-  row("Bold", "⌘B"),
-  row("Bullet List", "⌘⇧8"),
-  row("Code Block", ""),
-  row("Heading 1", "⌘⌥1"),
-  row("Heading 2", "⌘⌥2"),
-  row("Horizontal Rule", ""),
-  row("Quote", ""),
-  row("Table", ""),
-];
 const themes = ["Bytes", "Rose Pine Dawn", "Everforest", "Catppuccin Latte"].map((name) => row(name, ""));
 
-const TRIP = `# Valencia
+const LAUNCH = `# 🚀 2.0 Launch
 
-Four days, one suitcase.
+**Goal:** a thousand teams in the first month, and nobody woken up at night.
 
-| Day | Plan | Euros |
-| --- | --- | --- |
-| Fri | Train, tapas in Ruzafa | 48 |
-| Sat | Turia gardens, paella | 35 |
-| Sun | Beach until late | 12 |
+## Must have
 
-## To pack
+- [ ] Single sign-on
+- [ ] Import from CSV
+- [ ] Sync on slow Wi-Fi [[🐝 Bugs]]
+- [x] New onboarding
+- [x] Yearly plans
+- [x] Status page in ten languages
+- [x] Audit log
+- [x] Dark mode
+- [x] Faster search
 
-- [x] Passport
-- [ ] Sunscreen
-- [ ] Swimsuit
+## Nice to have
 
-## Words to learn
-
-- la playa: the beach
-- la cuenta: the bill
+- [ ] Weekly digest by email
+- [ ] Custom domains
+- [x] Keyboard shortcuts
+- [x] Slack alerts
 `;
-const PAPER = `# On keeping notes
+const FILES = `# Why plain files
 
-A notebook is the only app I never had to migrate.
+Every app I loved has shut down at least once, and taken my notes with it.
 
-{~~It was at that point in time that I understood~>That's when I saw~~} why Marc keeps his in a drawer, all thirty of them.
+{~~It was at that point in time that I understood~>That's when I saw~~} that a format outlives a company. I can still open a text file from 1996.
 
-> Paper has one feature: it is still there.
+## What I moved over
 
-Then I tried to find the page about Lisbon.
+- Nine years of journals
+- Every meeting since the first office
+- The list of names we didn't use
 `;
 const YESTERDAY = `# ${day(-1)}
 
-- [x] Water the plants
-- [ ] Book train to Valencia
-- [ ] Renew passport
-- [ ] Call grandma
+- [x] Ship build 214
+- [x] Interview with a designer
+- [ ] Send the investor update
+- [ ] Reproduce the sync bug [[🐝 Bugs]]
+- [ ] Book flights [[🏔️ Iceland]]
 
-Slow morning. Rain until noon, then the whole city went outside at once.
+## Evening
+
+Long day, good one. The new onboarding tested well with everybody but my father.
 `;
 const TODAY = `# ${day(0)}
 
-- [x] Morning run
-- [ ] Send Ana the draft
+- [ ] Reply to Acme about the pilot
+- [ ] Review the pricing page [[Pricing]]
+- [x] Run, 8 km
+- [x] Inbox to zero
+- [x] Approve the icon
 
-Lunch with Marc. He swears by paper notebooks: nothing to migrate, nothing to sync.
+## Standup
+
+- Sync is down to 40 ms, it was 900
+- Ana takes the pricing page
+- Beta invites go out on Thursday
+`;
+const BUGS = `# 🐝 Bugs
+
+- [ ] Sync stalls on slow Wi-Fi
+- [ ] Two alerts for one outage
+- [ ] Calendar opens on the wrong month
+- [ ] Emoji cut off in the sidebar
+- [ ] Undo forgets the last word
+- [ ] Dark mode flashes white at launch
+- [ ] Long names push the date away
+- [x] Crash on an empty folder
+- [x] Login loops in Safari
+- [x] Wrong time zone in reports
+- [x] Search misses accents
+- [x] Slow start with 10,000 notes
+- [x] Graph flickers while scrolling
+- [x] Copied links lose their title
+`;
+const BOOKS = `# 📚 Books
+
+## Reading
+
+- [ ] Gödel, Escher, Bach
+- [ ] The Mom Test
+
+## Next
+
+- [ ] Thinking, Fast and Slow
+- [ ] The Soul of a New Machine
+- [ ] Meditations
+- [ ] Children of Time
+- [ ] Masters of Doom
+- [x] Dune
+- [x] Snow Crash
+- [x] Deep Work
+- [x] Zen and the Art of Motorcycle Maintenance
+`;
+const ROADMAP = `# Roadmap
+
+- [[🚀 2.0 Launch]]
+- [[Onboarding]]
+- [[Pricing]]
+
+## Now
+
+- [ ] Single sign-on
+- [ ] Import from CSV
+- [x] Yearly plans
+- [x] New onboarding
+
+## Next
+
+- [ ] An app for the iPad
+- [ ] Alerts by phone call
+- [ ] Reports for the whole company
+
+## Not now
+
+Chat. Everybody asks, nobody would switch.
 `;
 
 export const SCENES = {
   /** Editing, tasks, one full note, AI, themes: a morning in Bytes, on a Mac and an iPhone. */
   main: {
-    size: [900, 700],
-    length: 42.5,
-    still: 9.4,
+    size: [860, 800],
+    alone: 640,
+    length: 43.5,
+    still: 11.4,
     notes: {
       yesterday: { ...yesterday, text: YESTERDAY },
       today: { ...today, text: TODAY },
-      walking: { ...walking, text: PAPER },
-      valencia: { ...valencia, text: TRIP },
+      files: { ...files, text: FILES },
+      launch: { ...launch, text: LAUNCH },
     },
     phone: "today",
-    ui: { tabs: ["yesterday", "today", "walking"], active: "today", single: true, status: { today: "→ 3" } },
+    ui: { tabs: ["yesterday", "today", "files"], active: "today", single: true, status: { today: "→ 3" } },
     steps: [
-      { at: 1.2, note: "today", caret: "Send Ana the draft", key: "Enter" },
-      { at: 1.6, note: "today", type: "Buy coffee beans", sync: 3.4 },
+      { at: 1, note: "today", caret: "Reply to Acme about the pilot", key: "Enter" },
+      { at: 1.4, note: "today", type: "Draft the post for " },
+      { at: 3.2, note: "today", link: "la", rows: notes, sync: 5.4 },
+      { at: 5.9, note: "today", caret: "on Thursday" },
 
-      { at: 4.6, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
-      { at: 6.6, point: ".pane.active .status", ui: { palette: list("Roll Over Tasks", [
-        row("Book train to Valencia", "", { checked: true }),
-        row("Renew passport", "", { checked: true }),
-        row("Call grandma", "", { checked: true }),
+      { at: 6.6, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
+      { at: 8.6, point: ".pane.active .status", ui: { palette: list("Roll Over Tasks", [
+        row("Send the investor update", "", { checked: true }),
+        row("Reproduce the sync bug", "", { checked: true }),
+        row("Book flights", "", { checked: true }),
       ], { action: "Roll Over Tasks (3) ⌘↩" }) } },
-      { at: 8.1, point: ".palette li:nth-child(2)", ui: { palette: list("Roll Over Tasks", [
-        row("Book train to Valencia", "", { checked: true }),
-        row("Renew passport", "", { checked: false }),
-        row("Call grandma", "", { checked: true }),
+      { at: 10.1, point: ".palette li:nth-child(2)", ui: { palette: list("Roll Over Tasks", [
+        row("Send the investor update", "", { checked: true }),
+        row("Reproduce the sync bug", "", { checked: false }),
+        row("Book flights", "", { checked: true }),
       ], { action: "Roll Over Tasks (2) ⌘↩", selected: 1 }) } },
-      { at: 9.5, point: ".palette .action", ui: { palette: null, status: {} } },
-      { at: 9.52, note: "yesterday", text: YESTERDAY.replace("[ ] Book", "[>] Book").replace("[ ] Call", "[>] Call") },
-      { at: 9.52, note: "today", text: (was) => was.replace("coffee beans", "coffee beans\n- [ ] Book train to Valencia\n- [ ] Call grandma"), sync: 10.2 },
+      { at: 11.5, point: ".palette .action", ui: { palette: null, status: {} } },
+      { at: 11.52, note: "yesterday", text: YESTERDAY.replace("[ ] Send", "[>] Send").replace("[ ] Book", "[>] Book") },
+      { at: 11.52, note: "today", text: (was) => was.replace("[[Pricing]]", "[[Pricing]]\n- [ ] Send the investor update\n- [ ] Book flights [[🏔️ Iceland]]"), sync: 12.2 },
 
-      { at: 11.6, note: "today", on: "phone", tick: "Send Ana the draft", sync: 12.1 },
+      { at: 13.4, note: "today", on: "phone", tick: "Reply to Acme", sync: 13.9 },
 
-      { at: 13.8, point: '.pane[data-note="walking"] .bytes-deletion', ui: { active: "walking", popover: { by: "Jay", text: "Half the words, and it sounds like you.", change: "Replace “It was at that point in time that I understood” with “That's when I saw”" } } },
-      { at: 16, point: ".popover .accept", ui: { popover: null } },
-      { at: 16.05, note: "walking", caret: "Marc keeps", back: 40, run: "review.accept" },
+      { at: 16.2, point: '.pane[data-note="files"] .bytes-deletion', ui: { active: "files", popover: { by: "Jay", text: "Half the words, and it sounds like you.", change: "Replace “It was at that point in time that I understood” with “That's when I saw”" } } },
+      { at: 18.4, point: ".popover .accept", ui: { popover: null } },
+      { at: 18.45, note: "files", caret: "that a format", back: 20, run: "review.accept" },
 
-      { at: 17.8, point: ".switch", ui: { single: true, keys: "⌘⇧↩" } },
-      { at: 19.2, ui: { palette: list("Search notes", notes, { section: "Recent" }), keys: "⌘O" } },
-      { at: 20, ask: "val", rows: notes, preview: "valencia" },
-      { at: 21.6, ui: { palette: null, keys: "↩" } },
-      { at: 22.2, scroll: ["valencia", 190] },
-      { at: 22.8, note: "valencia", caret: "la cuenta: the bill", key: "Enter" },
-      { at: 23.1, note: "valencia", type: "el tren: the train" },
-      { at: 25.2, scroll: ["valencia", 0] },
-      { at: 25.7, note: "valencia", line: "To pack", run: "note.fold", ui: { keys: "⌥⌘←" } },
-      { at: 27.1, note: "valencia", run: "note.unfold", ui: { keys: "⌥⌘→" } },
+      { at: 20, point: ".switch", ui: { single: true, keys: "⌘⇧↩" } },
+      { at: 21.4, ui: { palette: list("Search notes", notes, { section: "Recent" }), keys: "⌘O" } },
+      { at: 22.4, ask: "lau", rows: notes, preview: "launch" },
+      { at: 24.2, ui: { palette: null, keys: "↩" } },
+      { at: 25.2, note: "launch", tick: "Import from CSV" },
+      { at: 27.4, note: "launch", line: "Must have", run: "note.fold", ui: { keys: "⌥⌘←" } },
+      { at: 28.8, note: "launch", run: "note.unfold", ui: { keys: "⌥⌘→" } },
 
-      { at: 28.4, ui: { palette: list("Command", commands), keys: "⌘P" } },
-      { at: 29.2, ask: "theme", rows: commands },
-      { at: 30.6, ui: { palette: list("Light Theme", themes, { checked: 0 }), keys: "↩" } },
-      { at: 31.4, ui: { select: 1, theme: "Rose Pine Dawn", keys: "↓" } },
-      { at: 32.4, ui: { select: 2, theme: "Everforest" } },
-      { at: 33.4, ui: { select: 3, theme: "Catppuccin Latte" } },
-      { at: 34.4, ui: { select: 2, theme: "Everforest", keys: "↑" } },
-      { at: 35.4, ui: { palette: null, keys: "↩" } },
-      { at: 37, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
-      { at: 39.4, note: "today", on: "phone", tick: "Buy coffee beans", sync: 39.9 },
+      { at: 30, ui: { palette: list("Command", commands), keys: "⌘P" } },
+      { at: 30.8, ask: "theme", rows: commands },
+      { at: 32.2, ui: { palette: list("Light Theme", themes, { checked: 0 }), keys: "↩" } },
+      { at: 33, ui: { select: 1, theme: "Rose Pine Dawn", keys: "↓" } },
+      { at: 34, ui: { select: 2, theme: "Everforest" } },
+      { at: 35, ui: { select: 3, theme: "Catppuccin Latte" } },
+      { at: 36, ui: { select: 2, theme: "Everforest", keys: "↑" } },
+      { at: 37, ui: { palette: null, keys: "↩" } },
+      { at: 38.4, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
+      { at: 40.2, note: "today", on: "phone", tick: "Draft the post", sync: 40.7 },
     ],
   },
 
-  /** Markdown drawn as it is typed, and ⌘/ for what the fingers forgot. */
+  /** Markdown drawn as it is typed, and a note linked by three letters of its name. */
   edit: {
-    size: [600, 440],
-    length: 17,
-    still: 15,
-    notes: { paella: { folder: "Recipes", title: "Sunday paella", text: "# Sunday paella\n\n" } },
-    ui: { tabs: ["paella"], active: "paella", single: true },
+    size: [600, 480],
+    length: 20,
+    still: 18.5,
+    notes: { post: { folder: "Writing", title: "Launch post", text: "# Launch post\n\n" } },
+    ui: { tabs: ["post"], active: "post", single: true },
     steps: [
-      { at: 0.8, note: "paella", caret: "paella\n\n", type: "Rice, **saffron** and *patience*." },
-      { at: 5, note: "paella", key: "Enter" },
-      { at: 5.3, note: "paella", key: "Enter" },
-      { at: 5.6, note: "paella", type: "[] Ask Marc for his pan" },
-      { at: 8.2, note: "paella", key: "Enter" },
-      { at: 8.5, note: "paella", key: "Backspace" },
-      { at: 8.8, note: "paella", key: "Enter" },
-      { at: 9.1, note: "paella", type: "Never stir it, says his mother." },
-      { at: 12.4, note: "paella", run: "format.quote", ui: {} },
+      { at: 0.8, note: "post", caret: "post\n\n", type: "A status page is for **bad days**." },
+      { at: 5, note: "post", key: "Enter" },
+      { at: 5.3, note: "post", key: "Enter" },
+      { at: 5.6, note: "post", type: "[] Open with a number from " },
+      { at: 8.4, note: "post", link: "met", rows: notes },
+      { at: 11.4, note: "post", key: "Enter" },
+      { at: 11.8, note: "post", type: "Ask the Tokyo team for a quote" },
+      { at: 15, note: "post", key: "Enter" },
+      { at: 15.4, note: "post", type: "Under 200 words" },
     ],
   },
 
   /** One note, or all of them side by side. */
   panes: {
-    size: [960, 560],
+    size: [1080, 640],
+    alone: 620,
     length: 15,
     still: 3.4,
-    notes: {
-      valencia: { ...valencia, text: TRIP },
-      words: { folder: "Learning", title: "Spanish words", text: `# Spanish words
-
-- la mesa: the table
-- la ventana: the window
-- el puente: the bridge, and a long weekend
-- la sobremesa: staying at the table after the food is gone
-
-English needs nine words for that last one.
-` },
-      reading: { folder: "", title: "Reading list", text: `# Reading list
-
-- [ ] The Shadow of the Wind
-- [ ] How to Do Nothing
-- [x] Exhalation
-- [x] The Left Hand of Darkness
-
-> We read to know we are not alone.
-` },
-    },
-    ui: { tabs: ["valencia", "words", "reading"], active: "words", single: true },
+    notes: { roadmap: { ...roadmap, text: ROADMAP }, bugs: { ...bugs, text: BUGS }, books: { ...books, text: BOOKS } },
+    ui: { tabs: ["roadmap", "bugs", "books"], active: "bugs", single: true },
     steps: [
       { at: 2, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
-      { at: 4.6, point: '.pane[data-note="valencia"] .cm-line:nth-child(3)', ui: { active: "valencia" } },
+      { at: 4.6, point: '.pane[data-note="roadmap"] .cm-line:nth-child(4)', ui: { active: "roadmap" } },
       { at: 6.6, point: ".switch", ui: { single: true, keys: "⌘⇧↩" } },
-      { at: 8.6, point: '.tab[data-note="reading"]', ui: { active: "reading" } },
-      { at: 10.6, point: '.tab[data-note="words"]', ui: { active: "words" } },
+      { at: 8.6, point: '.tab[data-note="books"]', ui: { active: "books" } },
+      { at: 10.6, point: '.tab[data-note="bugs"]', ui: { active: "bugs" } },
       { at: 12.6, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
     ],
   },
 
-  /** Tasks that hold notes and a checklist, moved with the keyboard. */
+  /** Tasks that hold notes and a checklist, moved with the keyboard; the finished ones fold away. */
   tasks: {
-    size: [600, 440],
-    length: 16,
-    still: 6,
-    notes: { hall: { folder: "Home", title: "Hallway", text: `# Hallway
+    size: [520, 600],
+    length: 17,
+    still: 6.6,
+    notes: { launch: { ...launch, text: `# 🚀 2.0 Launch
 
-- [ ] Paint the hallway
-    Two coats, windows open.
-    - [x] Pick the colour
-    - [ ] Tape the edges
-    - [ ] Move the shelf
-- [ ] Hang the mirror
-- [ ] Fix the lamp
-- [ ] Return the ladder
+- [ ] Rewrite the sync engine
+    Two Macs, one note, edits a second apart.
+    - [ ] Merge by paragraph
+    - [ ] Show a conflict, never hide it
+    - [x] Write the failing test
+- [ ] New pricing page
+- [ ] Import from CSV
+- [ ] Record the demo
+- [x] New onboarding
+- [x] Yearly plans
+- [x] Audit log
+- [x] Dark mode
+- [x] Faster search
+- [x] Status page in ten languages
+
+## Nice to have
+
+- [ ] Weekly digest by email
+- [ ] Custom domains
+- [x] Keyboard shortcuts
+- [x] Slack alerts
 ` } },
-    ui: { tabs: ["hall"], active: "hall", single: true },
+    ui: { tabs: ["launch"], active: "launch", single: true },
     steps: [
-      { at: 1, note: "hall", pick: "Paint the hallway" },
-      { at: 1.8, note: "hall", run: "note.unfold", ui: { keys: "⌥⌘→" } },
-      { at: 3.4, note: "hall", tick: "Tape the edges" },
-      { at: 5, note: "hall", tick: "Move the shelf" },
-      { at: 6.8, note: "hall", run: "note.fold", ui: { keys: "⌥⌘←" } },
-      { at: 9, note: "hall", drag: "Return the ladder", above: "Hang the mirror", takes: 1.5 },
-      { at: 12.3, note: "hall", key: "ControlOrMeta+.", ui: { keys: "⌘." } },
+      { at: 1, note: "launch", pick: "Rewrite the sync engine" },
+      { at: 1.8, note: "launch", run: "note.unfold", ui: { keys: "⌥⌘→" } },
+      { at: 3.4, note: "launch", tick: "Merge by paragraph" },
+      { at: 7, note: "launch", run: "note.fold", line: "Rewrite the sync", ui: { keys: "⌥⌘←" } },
+      { at: 9, note: "launch", drag: "Record the demo", above: "New pricing page", takes: 1.5 },
+      { at: 12.3, note: "launch", key: "ControlOrMeta+.", sinks: true, ui: { keys: "⌘." } },
     ],
   },
 
   /** A day in a few letters; the task shows in that day's note, and is one task in both. */
   schedule: {
-    size: [900, 620],
-    length: 15,
+    size: [900, 640],
+    length: 16,
     still: 6.4,
     notes: {
-      trip: { ...valencia, text: `# Valencia
+      acme: { folder: "Customers", title: "Acme pilot", text: `# Acme pilot
 
-Four days, one suitcase.
+Forty seats, from this month. **Next:** the contract.
 
-- [x] Find a room near the market
-- [ ] Buy train tickets
-- [ ] Table for paella on Sunday
+- [ ] Answer the security questions
+- [ ] Send the contract
+- [ ] Kick-off call with Ana
+- [x] Demo for the whole team
+- [x] Agree on a price
 
-Ask Marc about the pan.
+## What they need
+
+- Single sign-on before anything else
+- One invoice a year
+- A person to call, not a form
 ` },
       then: { folder: "Daily", title: "{day:3}", text: `# ${day(3)}
 
-- [ ] Return library books
+- [ ] Prepare the board update [[Board update]]
+- [ ] Dentist, 16:00
+
+## Notes
+
 ` },
     },
-    ui: { tabs: ["trip", "then"], active: "trip", single: false },
+    ui: { tabs: ["acme", "then"], active: "acme", single: false },
     steps: [
-      { at: 1.4, note: "trip", pick: "Buy train tickets" },
+      { at: 1.4, note: "acme", pick: "Send the contract" },
       { at: 2.4, ui: { palette: { kind: "when", query: "", rows: [], selected: 0 }, keys: "⌘R" } },
       { at: 4.2, ask: "+3" },
       { at: 6.6, ui: { palette: null, keys: "↩" } },
-      { at: 6.65, note: "trip", text: (was) => was.replace("train tickets", `train tickets [[${day(3)}]]`) },
-      { at: 7, note: "then", text: (was) => was.replace("library books", "library books\n- [ ] Buy train tickets [[Valencia]]") },
-      { at: 10, note: "then", tick: "Buy train tickets", ui: { active: "then" } },
-      { at: 10.35, note: "trip", text: (was) => was.replace("[ ] Buy", "[x] Buy") },
-    ],
-  },
-
-  /** Frontmatter, a table, code and a comment, all in one note. */
-  note: {
-    size: [600, 440],
-    length: 17,
-    still: 3,
-    notes: { cafe: { folder: "Work", title: "Café numbers", text: `---
-status: draft
-tags: [work, café]
----
-# Café numbers
-
-| Month | Cups | Euros |
-| --- | --- | --- |
-| October | 1,840 | 4,968 |
-| November | 2,105 | 5,683 |
-
-{==December will beat both.==}{>>@ana Because of the market?<<}{>>@marc And the cold.<<}
-
-\`\`\`js
-const price = 2.7;
-const cups = (euros) => euros / price;
-\`\`\`
-
-- [ ] Ask for the December numbers
-- [ ] Order more oat milk
-` } },
-    ui: { tabs: ["cafe"], active: "cafe", single: true },
-    steps: [
-      { at: 2, note: "cafe", caret: "5,683", ui: {} },
-      { at: 2.4, note: "cafe", key: "Tab" },
-      { at: 2.8, note: "cafe", type: "December\t2,390\t6,453" },
-      { at: 6.4, scroll: ["cafe", 170] },
-      { at: 8.4, point: ".bytes-highlight", ui: { popover: { comments: [["Ana", "Because of the market?"], ["Marc", "And the cold."]] } } },
-      { at: 11, point: ".popover .accept", ui: { popover: null } },
-      { at: 11.05, note: "cafe", caret: "December will", run: "review.resolve" },
-      { at: 12.6, scroll: ["cafe", 330] },
+      { at: 6.65, note: "acme", text: (was) => was.replace("the contract\n- [ ] Kick", `the contract [[${day(3)}]]\n- [ ] Kick`) },
+      { at: 7, note: "then", text: (was) => was.replace("16:00", "16:00\n- [ ] Send the contract [[Acme pilot]]") },
+      { at: 10, note: "then", tick: "Send the contract", ui: { active: "then" } },
+      { at: 10.35, note: "acme", text: (was) => was.replace("[ ] Send", "[x] Send") },
+      { at: 11.35, note: "acme", move: true, text: (was) => {
+        const [sent] = was.match(/- \[x\] Send.*\n/);
+        return was.replace(sent, "").replace("- [x] Demo", `${sent}- [x] Demo`);
+      } },
     ],
   },
 
   /** An editor, not an author: suggestions to accept or reject, and an agent's words in its own colour. */
   review: {
-    size: [600, 440],
+    size: [520, 560],
     length: 17,
     still: 3,
-    notes: { walk: { folder: "Writing", title: "On walking", agent: ["that's when", "The city does the editing."], text: `# On walking
+    notes: { no: { folder: "Writing", title: "On saying no", agent: ["that's when", "Nobody noticed."], text: `# On saying no
 
-I think best on foot. Past the second kilometre the noise drops, and {~~it is at that point in time that~>that's when~~} the sentence I couldn't find at the desk turns up.
+Every feature is a promise to look after it. In the third year the list gets long, and {~~it is at that point in time that~>that's when~~} you find out which ones nobody opens.
 
-I never carry a notebook. {++The city does the editing. ++}If it is still with me at the front door, it was worth writing down.
+We removed eleven last spring. {++Nobody noticed. ++}Support had its quietest month since we started.
+
+What we say instead of no: *not yet, and here is why*.
 ` } },
-    ui: { tabs: ["walk"], active: "walk", single: true },
+    ui: { tabs: ["no"], active: "no", single: true },
     steps: [
       { at: 2, point: ".bytes-deletion", ui: { popover: { by: "Jay", text: "Six words fewer, same thought.", change: "Replace “it is at that point in time that” with “that's when”" } } },
       { at: 5, point: ".popover .accept", ui: { popover: null } },
-      { at: 5.05, note: "walk", caret: "noise drops, and ", run: "review.accept" },
-      { at: 8, point: ".bytes-addition", ui: { popover: { by: "Jay", text: "A bridge to the last line?", change: "Add “The city does the editing. ”" } } },
+      { at: 5.05, note: "no", caret: "gets long, and ", run: "review.accept" },
+      { at: 8, point: ".bytes-addition", ui: { popover: { by: "Jay", text: "A beat before the last line?", change: "Add “Nobody noticed. ”" } } },
       { at: 11.4, point: ".popover .reject", ui: { popover: null } },
-      { at: 11.45, note: "walk", caret: "carry a notebook. ", run: "review.reject" },
+      { at: 11.45, note: "no", caret: "eleven last spring. ", run: "review.reject" },
     ],
   },
 
   /** Every note and every command, a few letters away. */
   keys: {
-    size: [960, 600],
-    length: 20.5,
+    size: [660, 680],
+    length: 15.5,
     still: 3.4,
     notes: {
       today: { ...today, text: TODAY },
       yesterday: { ...yesterday, text: YESTERDAY },
-      valencia: { ...valencia, text: TRIP },
+      launch: { ...launch, text: LAUNCH },
     },
     ui: { tabs: ["today"], active: "today", single: true },
     steps: [
       { at: 1.2, ui: { palette: list("Search notes", notes, { section: "Recent" }), keys: "⌘O" } },
-      { at: 2.2, ask: "val", rows: notes, preview: "valencia" },
-      { at: 4.2, ui: { palette: null, keys: "↩" } },
-      { at: 6.2, ui: { palette: list("Command", commands), keys: "⌘P" } },
-      { at: 7.1, ask: "fold", rows: commands },
-      { at: 8.6, note: "valencia", run: "note.foldAll", ui: { palette: null, keys: "↩" } },
+      { at: 2.6, ask: "lau", rows: notes, preview: "launch" },
+      { at: 4.6, ui: { palette: null, keys: "↩" } },
+      { at: 6.4, ui: { palette: list("Command", commands), keys: "⌘P" } },
+      { at: 7.3, ask: "fold", rows: commands },
+      { at: 8.8, note: "launch", run: "note.foldAll", ui: { palette: null, keys: "↩" } },
       { at: 10.8, ui: { palette: list("Search notes", notes, { section: "Recent" }), keys: "⌘O" } },
       { at: 11.6, ask: "yes", rows: notes, preview: "yesterday" },
       { at: 13.4, ui: { palette: null, keys: "↩" } },
-      { at: 14.4, note: "yesterday", caret: "Slow morning.", ui: {} },
-      { at: 15, ui: { palette: list("Format", formats), keys: "⌘/" } },
-      { at: 15.9, ask: "quo", rows: formats },
-      { at: 17.4, note: "yesterday", run: "format.quote", ui: { palette: null, keys: "↩" } },
     ],
   },
 
-  /** A day's note, the same day in other years, and a calendar of all of them. */
+  /** A journal, the same day in other years with its photos, and a calendar of all of them. */
   days: {
-    size: [900, 600],
-    length: 22,
+    size: [620, 740],
+    length: 24,
     still: 11,
     notes: {
-      today: { ...today, text: `# ${day(0)}
+      today: { folder: "Journal", title: "Today", text: `# {weekday:0} at 07:40, at home
 
 Coffee on the balcony, sun already on the wall.
 ` },
-      past: { folder: "Daily", title: "{day:-365}", text: `# ${day(-365)}
+      past: { folder: "Journal", title: "{day:-365}", past: true, text: `# {weekday:-365} at 21:44, in Vík
 
-First swim of the year. Cold for a minute, then perfect.
+Fifth day on the road, and I have stopped checking the time. We drove until the cloud came down to the grass, and had a waterfall to ourselves.
 
-![](/photos/beach.svg)
-![](/photos/street.svg)
-![](/photos/oranges.svg)
+![](/photos/valley.jpg)
+![](/photos/house.jpg)
+![](/photos/horse.jpg)
+![](/photos/falls.jpg)
+![](/photos/church.jpg)
 
-Oranges from the market, four for a euro.
+Idea for [[Onboarding]], written on a petrol receipt: show one thing, then get out of the way.
 ` },
-      yesterday: { ...yesterday, text: YESTERDAY },
+      yesterday: { folder: "Journal", title: "Yesterday", past: true, text: `# {weekday:-1} at 23:10, at home
+
+Long day, good one. The new onboarding tested well with everybody but my father, who found two bugs and a typo.
+
+Things I want to remember:
+
+- Ana laughing at her own demo
+- The first message from a team in Japan
+- Rain on the skylight during the call
+` },
     },
     ui: { tabs: ["today"], active: "today", single: true, status: { today: "↺ {year:-365}" } },
     steps: [
-      { at: 1, note: "today", caret: "on the wall.", type: " Nobody up yet but the swifts, and me with one good idea about the ending.", ui: { status: {} } },
+      { at: 1, note: "today", caret: "on the wall.", type: " Nobody up yet but the swifts, and me with one good idea about the launch.", ui: { status: {} } },
       { at: 2.4, ui: { quiet: true } },
       { at: 8.4, ui: { quiet: false, status: { today: "↺ {year:-365}" } } },
       { at: 9.4, point: ".pane.active .status", ui: { preview: "past" } },
-      { at: 13.4, ui: { palette: { kind: "calendar", query: "", rows: [], selected: 0 }, preview: "today", keys: "⌘⇧C" } },
-      { at: 15, ui: { select: -1, preview: "yesterday", keys: "←" } },
-      { at: 16.4, ui: { select: 0, preview: "today", keys: "→" } },
-      { at: 17.8, ui: { select: -1, preview: "yesterday", keys: "←" } },
-      { at: 19, ui: { palette: null, keys: "↩" } },
+      { at: 12, scroll: ["past", 150] },
+      { at: 15.4, ui: { palette: { kind: "calendar", query: "", rows: [], selected: 0 }, preview: "today", keys: "⌘⇧C" } },
+      { at: 17, ui: { select: -1, preview: "yesterday", keys: "←" } },
+      { at: 18.4, ui: { select: 0, preview: "today", keys: "→" } },
+      { at: 19.8, ui: { select: -1, preview: "yesterday", keys: "←" } },
+      { at: 21, ui: { palette: null, keys: "↩" } },
     ],
   },
 
   /** Jay knows what is open, and files an inbox into it. */
   jay: {
-    size: [1000, 620],
+    size: [1080, 640],
     length: 20,
     still: 12.5,
     notes: {
       inbox: { folder: "", title: "Inbox", text: `# Inbox
 
-- Casa Montaña, for the anchovies
-- The Shadow of the Wind, says Ana
-- la madrugada: the hours before dawn
+- Pasting a table crashes, says Marc
+- Influence, by Cialdini
 - 14:30 something?
+- The domain renews in March
 ` },
-      trip: { ...valencia, text: "# Valencia\n\nFour days, one suitcase.\n\n- Tapas in Ruzafa\n- Turia gardens\n" },
-      words: { folder: "Learning", title: "Spanish words", text: "# Spanish words\n\n- la mesa: the table\n- el puente: the bridge\n" },
+      bugs: { ...bugs, text: BUGS },
+      books: { ...books, text: BOOKS },
     },
-    ui: { tabs: ["inbox", "trip", "words"], active: "inbox", single: false },
+    ui: { tabs: ["inbox", "bugs", "books"], active: "inbox", single: false },
     steps: [
       { at: 1.2, ui: { chat: { lines: [], field: "" }, keys: "⌘J" } },
       { at: 2.2, asks: "File my inbox into the notes I have open" },
       { at: 5.6, doing: "Reading the open notes" },
       { at: 7.4, doing: "Filing two lines" },
-      { at: 7.5, ui: { look: "trip" } },
-      { at: 8, note: "trip", agent: "\n- Casa Montaña, for the anchovies", after: "Turia gardens" },
-      { at: 8.05, note: "inbox", text: (was) => was.replace("- Casa Montaña, for the anchovies\n", "") },
-      { at: 8.7, ui: { look: "words" } },
-      { at: 9, note: "words", agent: "\n- la madrugada: the hours before dawn", after: "the bridge" },
-      { at: 9.05, note: "inbox", text: (was) => was.replace("- la madrugada: the hours before dawn\n", "") },
+      { at: 7.5, ui: { look: "bugs" } },
+      { at: 8, note: "bugs", agent: "\n- [ ] Pasting a table crashes, says Marc", after: "Two alerts for one outage" },
+      { at: 8.05, note: "inbox", text: (was) => was.replace("- Pasting a table crashes, says Marc\n", "") },
+      { at: 8.7, ui: { look: "books" } },
+      { at: 9, note: "books", agent: "\n- [ ] Influence, by Cialdini", after: "Thinking, Fast and Slow" },
+      { at: 9.05, note: "inbox", text: (was) => was.replace("- Influence, by Cialdini\n", "") },
       { at: 10, doing: "" },
-      { at: 10.2, answer: "The restaurant is in Valencia and the word in Spanish words. I left the book and “14:30 something?”, as neither fits an open note." },
+      { at: 10.2, answer: "The crash is in Bugs and the book in Books. I left “14:30 something?” and the domain, as neither fits an open note." },
       { at: 16, ui: { chat: null, keys: "esc" } },
     ],
   },
 
   /** Another agent on the same folder: its words are marked, whoever it is. */
   agents: {
-    size: [860, 540],
+    size: [560, 640],
     terminal: [460, 240],
     length: 18,
     still: 11.5,
-    notes: { cafe: { folder: "Work", title: "Launch", text: `# Launch
+    notes: { onboarding: { folder: "Orbit", title: "Onboarding", text: `# Onboarding
 
-We open on Friday at nine.
+**Goal:** a page online in two minutes.
 
-- [ ] Print the menu
-- [ ] Fix the sign
+## What fourteen people said
 
-## What people asked for
 
+
+## Next
+
+- [ ] Show one thing at a time
+- [ ] Invite the team first
+- [x] Drop the welcome tour
+- [x] Fill in a sample page
 ` } },
-    ui: { tabs: ["cafe"], active: "cafe", single: true, terminal: [] },
+    ui: { tabs: ["onboarding"], active: "onboarding", single: true, terminal: [] },
     steps: [
       { at: 0.8, shell: "claude" },
-      { at: 2.2, shell: "Sum up Feedback/ in Launch.md", prompt: "›" },
+      { at: 2.2, shell: "Sum up Interviews/ in Onboarding.md", prompt: "›" },
       { at: 5.4, out: "⏺ Read 14 files" },
-      { at: 7, out: "⏺ Update(Work/Launch.md)" },
-      { at: 7.4, note: "cafe", agent: "- Oat milk, nine times\n- A table outside\n- Earlier on Sundays", after: "What people asked for\n\n" },
+      { at: 7, out: "⏺ Update(Orbit/Onboarding.md)" },
+      { at: 7.4, note: "onboarding", agent: "- Nine never found the import\n- Setup took six minutes\n- Everybody liked the sample page", after: "What fourteen people said\n\n" },
       { at: 8.4, out: "  Added 3 lines" },
-      { at: 11, note: "cafe", caret: "A table outside", type: ", in the shade" },
+      { at: 11, note: "onboarding", caret: "took six minutes", type: ", down from twenty" },
     ],
   },
 
   /** The app's commands on the same folder, with no window. */
   cli: {
-    size: [600, 440],
-    terminal: [530, 184],
+    size: [560, 580],
+    terminal: [520, 184],
     length: 13,
     still: 5.4,
-    notes: { tapas: { folder: "Inbox", title: "Tapas", text: `# Tapas
+    notes: { board: { folder: "Inbox", title: "Board", text: `# Board
 
-Old barrels, a marble bar, and the best anchovies in the city.
+Thursday at ten. Half an hour, five slides, no demo.
 
-- [ ] Book for four
+- [ ] Numbers for November [[Metrics]]
+- [ ] Ask for help with hiring
 ` } },
-    ui: { tabs: ["tapas"], active: "tapas", single: true, terminal: [] },
+    ui: { tabs: ["board"], active: "board", single: true, terminal: [] },
     steps: [
-      { at: 1, shell: 'bytes notes.move --notes Inbox/Tapas.md --destination Trips' },
-      { at: 4.6, ui: { moved: { tapas: { folder: "Trips", title: "Tapas" } } } },
-      { at: 6.4, shell: 'echo "- [ ] Bring Ana" >> Trips/Tapas.md' },
-      { at: 9.2, note: "tapas", text: (was) => `${was}- [ ] Bring Ana\n` },
+      { at: 1, shell: "bytes notes.move --notes Inbox/Board.md --destination Meetings" },
+      { at: 4.6, ui: { moved: { board: { folder: "Meetings", title: "Board" } } } },
+      { at: 6.4, shell: 'echo "- [ ] Book lunch for six" >> Meetings/Board.md' },
+      { at: 9.2, note: "board", text: (was) => `${was}- [ ] Book lunch for six\n` },
     ],
   },
 
@@ -506,7 +577,7 @@ Old barrels, a marble bar, and the best anchovies in the city.
     still: 14,
     notes: { today: { ...today, text: TODAY } },
     phone: "today",
-    ui: { tabs: [], active: "today", home: true, count: "1 of 2" },
+    ui: { tabs: [], active: "today", home: true, count: "3 of 5" },
     steps: [
       { at: 1.4, tap: ".home .pin", moves: [-170, 0, 0.6], ui: { swiped: true } },
       { at: 3.6, tap: ".home .pin", moves: [170, 0, 0.5], ui: { swiped: false } },
@@ -514,13 +585,14 @@ Old barrels, a marble bar, and the best anchovies in the city.
       { at: 5.9, ui: { pulled: false, keyboard: true, palette: list("Search notes", notes.slice(1), { section: "Recent" }) } },
       { at: 6.9, ask: "tod", rows: notes },
       { at: 8.4, tap: ".palette li", ui: { palette: null, home: false, keyboard: false } },
-      { at: 10, note: "today", on: "phone", tap: "Send Ana the draft", caret: "Send Ana the draft", ui: { keyboard: true } },
+      { at: 10, note: "today", on: "phone", tap: "Reply to Acme", caret: "Reply to Acme about the pilot", ui: { keyboard: true } },
       { at: 11, note: "today", on: "phone", key: "Enter", tap: "#return" },
-      { at: 11.6, note: "today", on: "phone", type: "Buy sunscreen", slow: 1.7 },
+      { at: 11.6, note: "today", on: "phone", type: "Send Marc the deck", slow: 1.5 },
       { at: 15.2, tap: "#hide", ui: { keyboard: false } },
-      { at: 16.6, note: "today", on: "phone", tick: "Send Ana the draft" },
-      { at: 17.8, note: "today", on: "phone", tick: "Buy sunscreen" },
-      { at: 19.4, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true, count: "✓ 3" } },
+      { at: 15.3, note: "today", on: "phone", caret: "on Thursday" },
+      { at: 16.4, note: "today", on: "phone", tick: "Reply to Acme" },
+      { at: 18, note: "today", on: "phone", tick: "Send Marc the deck" },
+      { at: 20, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true, count: "5 of 6" } },
     ],
   },
 
@@ -528,9 +600,9 @@ Old barrels, a marble bar, and the best anchovies in the city.
   share: {
     length: 13,
     still: 5.6,
-    notes: { found: { folder: "Inbox", title: "Where to eat paella", text: `# Where to eat paella
+    notes: { found: { folder: "Inbox", title: "Five days on the south coast", text: `# Five days on the south coast
 
-https://comer.example/paella
+https://slowroads.example/iceland
 ` } },
     phone: "found",
     ui: { tabs: [], active: "found", web: true },

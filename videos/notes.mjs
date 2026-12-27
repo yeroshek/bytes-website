@@ -18,12 +18,12 @@ const checkout = process.env.BYTES_CHECKOUT ?? resolve(root, "../Bytes");
 const { build } = createRequire(`${checkout}/package.json`)("esbuild");
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-// As packages/editor/src/main.js orders them, but those that need the app: drags, find, autocomplete.
+// As packages/editor/src/main.js orders them, but those that need the app: drags, find.
 const FEATURES = {
   editing: "editing", headings: "headings", emphasis: "emphasis", code: "code", quotes: "quotes",
   horizontalRules: "horizontal-rules", lists: "lists", links: "links", tables: "tables", folds: "folds",
   tasks: "tasks", taskNotes: "task-notes", scopes: "scopes", images: "images", rows: "rows", selection: "selection",
-  review: "review", authorship: "authorship",
+  sinkFinished: "sink-finished", review: "review", authorship: "authorship", autocomplete: "autocomplete",
 };
 const editor = await build({
   stdin: {
@@ -31,8 +31,11 @@ const editor = await build({
       import { createEditor } from "./src/editor.js";
       import { attribute, writeAuthors } from "@bytes/note";
       ${Object.entries(FEATURES).map(([name, file]) => `import { ${name} } from "./src/features/${file}.js";`).join("\n")}
-      window.start = (platform, text, agent) => {
+      window.start = (platform, text, agent, past) => {
         window.ed = createEditor({ parent: document.body, platform, features: [${Object.keys(FEATURES)}] });
+        // Finished tasks go last and fold, but in a day gone by.
+        ed.configure("sink-finished", { enabled: true });
+        ed.configure("folds", { closed: !past });
         const marks = agent.map((words) => ({ author: "jay", from: text.indexOf(words), to: text.indexOf(words) + words.length }));
         ed.load(writeAuthors(text, marks), { key: "scene", files: (link) => link });
       };
@@ -47,7 +50,7 @@ const DEVICE = {
   mac: ["desktop", { viewport: { width: 760, height: 1200 } }],
   phone: ["mobile", { viewport: { width: 402, height: 1200 }, isMobile: true, hasTouch: true }],
 };
-const open = async (on, { text, agent = [] }) => {
+const open = async (on, { text, agent = [], past = false }) => {
   const [platform, options] = DEVICE[on];
   const page = await browser.newPage(options);
   await page.clock.setFixedTime(`${DAY}T12:00:00`);
@@ -59,7 +62,7 @@ const open = async (on, { text, agent = [] }) => {
   });
   await page.goto("http://site.test/");
   await page.addScriptTag({ content: editor.outputFiles[0].text });
-  await page.evaluate(([platform, text, agent]) => start(platform, text, agent), [platform, text, agent]);
+  await page.evaluate((args) => start(...args), [platform, text, agent, past]);
   await page.waitForFunction(() => !document.querySelector(".bytes-image-unshaped"));
   return page;
 };
@@ -119,6 +122,9 @@ const ON_TITLE = { x: 60, y: 12 };
 /** Uneven, as hands are. */
 const pause = (letter, i) => (letter === " " ? 0.12 : 0.055 + ((i * 7) % 5) * 0.012);
 
+/** The rows with a word that starts so. */
+const matching = (rows = [], query) => rows.filter(({ title }) => title.toLowerCase().split(" ").some((word) => word.startsWith(query)));
+
 const play = async (name, scene) => {
   const lines = [];
   const frames = {};
@@ -168,8 +174,7 @@ const play = async (name, scene) => {
     if (step.ask) {
       [...step.ask].forEach((letter, i) => {
         const query = step.ask.slice(0, i + 1);
-        const rows = (step.rows ?? []).filter((row) => row.title.toLowerCase().split(" ").some((word) => word.startsWith(query)));
-        show(t, { palette: { ...palette, query, section: undefined, rows: rows.slice(0, 6) }, ...(i ? {} : { preview: step.preview }) });
+        show(t, { palette: { ...palette, query, section: undefined, rows: matching(step.rows, query) }, ...(i ? {} : { preview: step.preview }) });
         t += 0.16;
       });
     }
@@ -209,6 +214,20 @@ const play = async (name, scene) => {
       await page.locator(".cm-line", { hasText: step.pick }).click({ position: ON_TITLE });
     }
     if (step.key) await page.keyboard.press(step.key);
+    if (step.link) {
+      const typed = `[[${step.link}`;
+      const others = step.rows.filter(({ title }) => title !== scene.notes[note].title);
+      for (const [i, letter] of [...typed].entries()) {
+        await page.keyboard.type(letter);
+        await keep(sheet, t);
+        const query = typed.slice(2, i + 1);
+        if (i) show(t, { links: { query, rows: matching(others, query).slice(0, 5) } });
+        t += pause(letter, i) + 0.12;
+      }
+      t += 0.8;
+      show(t, { links: null });
+      await page.evaluate((text) => ed.run("autocomplete.complete", { text }), `[[${matching(others, step.link)[0].title}]]`);
+    }
     if (step.tick) {
       const box = page.locator(".cm-line", { hasText: step.tick }).locator(".bytes-task-box");
       await (on === "phone" ? box.tap() : box.click());
@@ -247,21 +266,27 @@ const play = async (name, scene) => {
         await keep(sheet, t);
       }
     } else await keep(sheet, t, step.move);
-    if (step.sync) {
+    const sync = async (at, move) => {
       const other = `${on === "mac" ? "phone" : "mac"}/${note}`;
       const text = await page.evaluate(() => ed.text());
       await pages[other].evaluate((text) => ed.update(text), text);
-      await keep(other, step.sync);
+      await keep(other, at, move);
+    };
+    if (step.sync) await sync(step.sync);
+    if (step.tick || step.sinks) {
+      await new Promise((sunk) => setTimeout(sunk, 1150));
+      await keep(sheet, t + 1, true);
+      if (step.sync) await sync(step.sync + 1, true);
     }
   }
   Object.values(frames).forEach((each) => each.sort(([a], [b]) => a - b));
   ui.sort(([a], [b]) => a - b);
 
   await Promise.all(Object.values(pages).map((page) => page.close()));
-  const { size, length, still, phone, terminal: window } = scene;
+  const { size, alone, length, still, phone, terminal: window } = scene;
   const notes = Object.fromEntries(Object.entries(scene.notes).map(([id, { folder, title }]) => [id, { folder, title: dated(title) }]));
   mkdirSync(out, { recursive: true });
-  writeFileSync(`${out}/${name}.json`, dated(JSON.stringify({ size, length, still, phone, terminal: window, notes, lines, frames, ui, hands, scrolls, drags })));
+  writeFileSync(`${out}/${name}.json`, dated(JSON.stringify({ size, alone, length, still, phone, terminal: window, notes, lines, frames, ui, hands, scrolls, drags })));
   console.log(`${name}: ${lines.length} lines, ${Object.values(frames).flat().length} frames`);
 };
 

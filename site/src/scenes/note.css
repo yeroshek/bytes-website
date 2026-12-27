@@ -1,10 +1,9 @@
 /* Written by videos/notes.mjs from Bytes' editor; not edited by hand. */
 .note-mac .cm-line { display: block; padding: 0px 2px 0px 6px; }
 .note-mac .bytes-first-word { word-break: break-all; }
-.note-mac .bytes-highlight { padding-block: 0.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; background-color: color-mix(in srgb, var(--bytes-warning, #ffcc00) 20%, transparent); box-shadow: inset 0 -1px 0 var(--bytes-warning, #ffcc00); }
 .note-mac .bytes-addition { padding-block: 0.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; box-shadow: inset 0 -1px 0 var(--bytes-agent, #af52de); }
 .note-mac .bytes-deletion, .note-mac .bytes-deletion .cm-agent { color: var(--bytes-text-muted, #6b6b70); text-decoration: line-through 1px var(--bytes-text-muted, #6b6b70); }
-.note-mac .bytes-commented, .note-mac .bytes-addition, .note-mac .bytes-deletion { cursor: pointer; }
+.note-mac .bytes-addition, .note-mac .bytes-deletion { cursor: pointer; }
 .note-mac .cm-line.bytes-row-selected { background: var(--bytes-selection-muted, rgb(227, 240, 255)); border-radius: 6px; }
 .mac:not(.asking) .active .note-mac .cm-line.bytes-row-selected { background: var(--bytes-selection, rgb(179, 215, 255)); }
 .note-mac .cm-line.bytes-row-selected:has(+ .cm-line.bytes-row-selected) { border-bottom-left-radius: 0px; border-bottom-right-radius: 0px; }
@@ -31,39 +30,23 @@
 .note-mac .bytes-task-box-done::after { content: ""; position: absolute; inset: 0px; background: var(--bytes-on-primary, #ffffff); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.3l2.6 2.6 5.4-5.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center center / 100% auto no-repeat; }
 .note-mac .bytes-task-box-moved::after { content: "→"; position: absolute; inset: 0px; display: flex; align-items: center; justify-content: center; font: 600 12px / 1 system-ui, sans-serif; color: var(--bytes-border-strong, rgba(0, 0, 0, 0.25)); }
 .note-mac .cm-line.bytes-task-done, .note-mac .cm-line.bytes-task-moved, .note-mac .bytes-task-done .cm-agent, .note-mac .bytes-task-moved .cm-agent { color: var(--bytes-text-muted, #6b6b70); }
+.note-mac .bytes-fold-group { padding-block: 3px; padding-left: calc(var(--bytes-task-depth) * var(--bytes-task-hang)); }
+.note-mac .bytes-fold-group .bytes-fold { font-size: 1.3em; }
+.note-mac .bytes-fold-group .bytes-fold::after { visibility: visible; margin-left: 0px; }
+.note-mac .bytes-fold-group .bytes-pill-selected { --bytes-pill: var(--bytes-selection-muted, rgb(227, 240, 255)); }
 .note-mac .bytes-fold { white-space: nowrap; }
 .note-mac .bytes-fold .bytes-link { white-space: break-spaces; }
 .note-mac .bytes-fold::after { content: ""; display: inline-block; box-sizing: content-box; width: calc(round(0.19em, 1px) + (2 * round(0.32em, 1px))); height: 1.1em; padding: 0px 0.4em; margin-left: 0.5em; vertical-align: middle; position: relative; top: -0.1em; border-radius: 999px; text-indent: 0px; background: radial-gradient(circle closest-side, var(--bytes-text-muted, #6b6b70) 70%, transparent 100%) left center / round(0.19em, 1px) round(0.19em, 1px) no-repeat content-box, radial-gradient(circle closest-side, var(--bytes-text-muted, #6b6b70) 70%, transparent 100%) center / round(0.19em, 1px) round(0.19em, 1px) no-repeat content-box, radial-gradient(circle closest-side, var(--bytes-text-muted, #6b6b70) 70%, transparent 100%) right center / round(0.19em, 1px) round(0.19em, 1px) no-repeat content-box, linear-gradient(var(--bytes-pill, transparent), var(--bytes-pill, transparent)) padding-box; visibility: hidden; cursor: default; }
 .note-mac .bytes-folded { --bytes-pill: color-mix(in srgb, var(--bytes-text-muted, #6b6b70) 9%, transparent); }
 .note-mac .bytes-fold-caret .bytes-fold::after, .note-mac .bytes-folded::after { visibility: visible; }
 .note-mac .bytes-fold-count::after { content: attr(data-tasks); font-size: 0.55em; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--bytes-text-muted, #6b6b70); text-align: center; width: auto; min-width: 1.509em; height: 2em; line-height: 2em; padding: 0px 0.727em; margin-left: 0.909em; top: -0.182em; background: var(--bytes-pill, transparent); }
-.note-mac .bytes-fold-done::after { min-width: 0px; padding-left: 2.227em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.6 8.4l2.3 2.3 4.6-4.9' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0.577em center / 1.2em 1.2em no-repeat, radial-gradient(circle closest-side, var(--bytes-text-muted, #6b6b70) calc(100% - 0.6px), transparent) 0.577em center / 1.2em 1.2em no-repeat, var(--bytes-pill, transparent); }
-.note-mac .cm-line.bytes-table-line { display: grid; cursor: default; }
-.note-mac .bytes-table-line > :not(.bytes-cell) { display: none; }
-.note-mac .bytes-table-line > .bytes-cell { min-width: 0px; padding: 4px 8px; border-right: 1px solid var(--bytes-border, rgba(0, 0, 0, 0.05)); border-bottom: 1px solid var(--bytes-border, rgba(0, 0, 0, 0.05)); overflow-wrap: anywhere; }
-.note-mac .bytes-table-line > .bytes-cell-first { border-left: 1px solid var(--bytes-border, rgba(0, 0, 0, 0.05)); }
-.note-mac .bytes-table-header > .bytes-cell-first { border-top-left-radius: var(--bytes-radius-sm, 4px); }
-.note-mac .bytes-table-header > .bytes-cell-last { border-top-right-radius: var(--bytes-radius-sm, 4px); }
-.note-mac .bytes-table-last > .bytes-cell-first { border-bottom-left-radius: var(--bytes-radius-sm, 4px); }
-.note-mac .bytes-table-last > .bytes-cell-last { border-bottom-right-radius: var(--bytes-radius-sm, 4px); }
-.note-mac .bytes-table-header > .bytes-cell { border-top: 1px solid var(--bytes-border, rgba(0, 0, 0, 0.05)); font-weight: 500; background: var(--bytes-code-bg, rgba(0, 0, 0, 0.05)); }
-.note-mac .bytes-table-line > .bytes-cell.bytes-cell-selected, .note-mac .bytes-table-line > .bytes-cell.bytes-cell-edited { outline: 2px solid var(--bytes-primary, #3697ff); outline-offset: -1px; }
-.note-mac .bytes-table-line > .bytes-cell.bytes-cell-edited { cursor: text; }
 .note-mac .bytes-link { text-decoration: underline 1.5px color-mix(in srgb, currentcolor 25%, transparent 75%); text-underline-offset: 0.25em; }
+.note-mac .bytes-link-syntax, .note-mac .bytes-link-syntax * { color: var(--bytes-text-muted, #6b6b70); }
 .note-mac .cm-line.bytes-li { padding-left: calc(var(--bytes-list-depth) * 1em); text-indent: calc(var(--bytes-list-depth) * -1em); }
 .note-mac .bytes-list-mark { display: inline-block; text-indent: 0px; white-space: pre; }
 .note-mac .bytes-list-mark { min-width: 1em; color: var(--bytes-text-muted, #6b6b70); font-variant-numeric: tabular-nums; }
-.note-mac .cm-line.bytes-quote { padding-left: calc(var(--bytes-quote-depth) * 1em); text-indent: calc(var(--bytes-quote-depth) * -1em); background-image: repeating-linear-gradient(to right, var(--bytes-border-strong, rgba(0, 0, 0, 0.25)) 0 3px, transparent 3px 1em); background-size: calc(var(--bytes-quote-depth) * 1em) 100%; background-repeat: no-repeat; }
-.note-mac .bytes-quote-mark { display: inline-block; width: calc(var(--bytes-quote-depth) * 1em); text-indent: 0px; white-space: pre; color: transparent; }
-.note-mac .bytes-quote-mark .bytes-mark { color: transparent; }
-.note-mac .cm-line.bytes-code-block { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: var(--bytes-code-bg, rgba(0, 0, 0, 0.05)); box-shadow: -0.75em 0 0 var(--bytes-code-bg, rgba(0, 0, 0, 0.05)), 0.75em 0 0 var(--bytes-code-bg, rgba(0, 0, 0, 0.05)); }
-.note-mac .cm-line.bytes-code-first { padding-top: 0.5em; border-top-left-radius: var(--bytes-radius-sm, 4px); border-top-right-radius: var(--bytes-radius-sm, 4px); }
-.note-mac .cm-line.bytes-code-last { padding-bottom: 0.5em; border-bottom-left-radius: var(--bytes-radius-sm, 4px); border-bottom-right-radius: var(--bytes-radius-sm, 4px); }
-.note-mac .bytes-code-block .bytes-code { background: none; font-size: inherit; }
-.note-mac .cm-line.bytes-quote.bytes-code-block { box-shadow: none; border-radius: 0px; background-attachment: scroll; background-origin: padding-box; background-clip: border-box; background-color: transparent; background-image: repeating-linear-gradient(to right, var(--bytes-border-strong, rgba(0, 0, 0, 0.25)) 0 3px, transparent 3px 1em), linear-gradient(var(--bytes-code-bg, rgba(0, 0, 0, 0.05)), var(--bytes-code-bg, rgba(0, 0, 0, 0.05))); background-size: calc(var(--bytes-quote-depth) * 1em) 100%, 100% 100%; background-position: 0 0, calc(var(--bytes-quote-depth) * 1em) 0; background-repeat: no-repeat; }
 .note-mac .bytes-strong { font-weight: 600; }
 .note-mac .bytes-emphasis { font-style: italic; }
-.note-mac .bytes-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; border-radius: var(--bytes-radius-sm, 4px); background: var(--bytes-code-bg, rgba(0, 0, 0, 0.05)); }
 .note-mac .bytes-mark { color: var(--bytes-text-muted, #6b6b70); }
 .note-mac .cm-line.bytes-h { font-weight: 500; line-height: 1.3; min-height: 2em; padding-top: 0.5em; padding-bottom: 0.2em; }
 .note-mac .cm-line.bytes-h:first-child { padding-top: 0px; min-height: 1.5em; }
@@ -74,7 +57,7 @@
 .note-mac .bytes-h-mark::before { content: attr(data-level); position: absolute; right: 0.5em; font-size: 0.8em; line-height: 2.7083; font-weight: 500; letter-spacing: 0.04em; color: var(--bytes-text-muted, #6b6b70); opacity: 0.7; }
 .note-mac { font-size: var(--bytes-editor-font-size, var(--bytes-font-size, 17px)); color: var(--bytes-text-primary, #1f1f23); background-color: var(--bytes-bg, transparent); flex: 1 0 auto; }
 .note-mac .cm-line { padding: 0px; }
-.note-mac .cm-agent, .note-mac .cm-agent .bytes-mark, .note-mac .bytes-mark .cm-agent { color: color-mix(in srgb, var(--bytes-agent, #af52de) var(--bytes-agent-text, 70%), transparent); }
+.note-mac .cm-agent, .note-mac .cm-agent .bytes-mark, .note-mac .cm-agent .bytes-link-syntax, .note-mac .cm-agent .bytes-link-syntax *, .note-mac .bytes-mark .cm-agent, .note-mac .bytes-link-syntax .cm-agent { color: color-mix(in srgb, var(--bytes-agent, #af52de) var(--bytes-agent-text, 70%), transparent); }
 .note-mac .bytes-h-mark .bytes-mark, .note-mac .bytes-h-mark .cm-agent, .note-mac .bytes-h-mark .cm-agent * { color: transparent; }
 .note-mac .cm-line { caret-color: transparent !important; }
 .note-phone .cm-line { display: block; padding: 0px 2px 0px 6px; }
@@ -89,11 +72,24 @@
 .note-phone .cm-line.bytes-task-done { color: var(--bytes-text-muted, #6b6b70); }
 .note-phone .cm-line.bytes-task { padding-top: 7px; padding-bottom: 7px; }
 .note-phone .bytes-task-box::before { inset: -14px -8px -14px -14px; }
+.note-phone .bytes-fold-group { padding-block: 3px; padding-left: calc(var(--bytes-task-depth) * var(--bytes-task-hang)); }
+.note-phone .bytes-fold-group .bytes-fold { font-size: 1.3em; }
+.note-phone .bytes-fold-group .bytes-fold::after { visibility: visible; margin-left: 0px; }
+.note-phone .bytes-fold { white-space: nowrap; }
+.note-phone .bytes-fold .bytes-link { white-space: break-spaces; }
+.note-phone .bytes-fold::after { content: ""; display: inline-block; box-sizing: content-box; width: calc(round(0.19em, 1px) + (2 * round(0.32em, 1px))); height: 1.1em; padding: 0px 0.4em; margin-left: 0.5em; vertical-align: middle; position: relative; top: -0.1em; border-radius: 999px; text-indent: 0px; background: radial-gradient(circle closest-side, var(--bytes-text-muted, #6b6b70) 70%, transparent 100%) left center / round(0.19em, 1px) round(0.19em, 1px) no-repeat content-box, radial-gradient(circle closest-side, var(--bytes-text-muted, #6b6b70) 70%, transparent 100%) center / round(0.19em, 1px) round(0.19em, 1px) no-repeat content-box, radial-gradient(circle closest-side, var(--bytes-text-muted, #6b6b70) 70%, transparent 100%) right center / round(0.19em, 1px) round(0.19em, 1px) no-repeat content-box, linear-gradient(var(--bytes-pill, transparent), var(--bytes-pill, transparent)) padding-box; visibility: hidden; cursor: default; }
+.note-phone .bytes-folded { --bytes-pill: color-mix(in srgb, var(--bytes-text-muted, #6b6b70) 9%, transparent); }
+.note-phone .bytes-folded::after { visibility: visible; }
+.note-phone .bytes-fold-count::after { content: attr(data-tasks); font-size: 0.55em; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--bytes-text-muted, #6b6b70); text-align: center; width: auto; min-width: 1.509em; height: 2em; line-height: 2em; padding: 0px 0.727em; margin-left: 0.909em; top: -0.182em; background: var(--bytes-pill, transparent); }
 .note-phone .bytes-link { text-decoration: underline 1.5px color-mix(in srgb, currentcolor 25%, transparent 75%); text-underline-offset: 0.25em; }
+.note-phone .cm-line.bytes-li { padding-left: calc(var(--bytes-list-depth) * 1em); text-indent: calc(var(--bytes-list-depth) * -1em); }
+.note-phone .bytes-list-mark { display: inline-block; text-indent: 0px; white-space: pre; }
+.note-phone .bytes-list-mark { min-width: 1em; color: var(--bytes-text-muted, #6b6b70); font-variant-numeric: tabular-nums; }
 .note-phone .bytes-mark { color: var(--bytes-text-muted, #6b6b70); }
 .note-phone .cm-line.bytes-h { font-weight: 500; line-height: 1.3; min-height: 2em; padding-top: 0.5em; padding-bottom: 0.2em; }
 .note-phone .cm-line.bytes-h:first-child { padding-top: 0px; min-height: 1.5em; }
 .note-phone .cm-line.bytes-h1 { font-size: 1.6em; font-weight: 600; }
+.note-phone .cm-line.bytes-h2 { font-size: 1.3em; }
 .note-phone .bytes-h-squeezed { display: inline-flex; justify-content: flex-end; width: 0px; overflow: hidden; vertical-align: top; }
 .note-phone .bytes-h-squeezed-text { white-space: pre; color: transparent; }
 .note-phone { font-size: var(--bytes-editor-font-size, var(--bytes-font-size, 17px)); color: var(--bytes-text-primary, #1f1f23); background-color: var(--bytes-bg, transparent); flex: 1 0 auto; }

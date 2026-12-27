@@ -3,7 +3,7 @@
  * else (`seek`), so videos/film.mjs films it frame by frame; under Reduce Motion it stands still at `still`.
  */
 import themes from "../themes.json";
-import { bar, chat, dated, layout, palette, popover, terminal, uiAt, type Scene, type Ui } from "./draw";
+import { bar, chat, dated, layout, links, palette, popover, terminal, uiAt, wide, type Scene, type Ui } from "./draw";
 
 /** After dark, the themes a scene tries are dark ones. */
 const NIGHT = { "Light Theme": "Dark Theme", "Rose Pine Dawn": "Nord", Everforest: "Tokyo Night", "Catppuccin Latte": "Kanagawa" };
@@ -44,7 +44,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
   const side = mac?.closest<HTMLElement>(".side");
   const phone = find(".phone");
   const size: [number, number] = [...(scene.size ?? [0, 0])];
-  const lone = scene.ui.every(([, { tabs = [] }]) => tabs.length < 2);
+  const lone = !scene.alone && scene.ui.every(([, { tabs = [] }]) => tabs.length < 2);
 
   /** Redraws an element when what it shows changed. */
   const drawn = new Map<Element, string>();
@@ -132,15 +132,20 @@ const mount = (root: HTMLElement, scene: Scene) => {
     const [x, y] = [(inner.left - outer.left) / scale, (inner.top - outer.top) / scale];
     return { x, y, w: inner.width / scale, h: inner.height / scale };
   };
-  /** Where each click landed, kept: what it was on may be gone after it. */
-  const landed: ReturnType<typeof placed>[] = [];
+  /** Where each click landed, kept, as what it was on may be gone after it: from the window's middle, which stays as it narrows. */
+  const kept: ReturnType<typeof placed>[] = [];
+  const half = (k: number) => (scene.hands[k][1] === "mac" ? size[0] / 2 : 0);
+  const landed = (k: number) => kept[k] && { ...kept[k], x: kept[k].x + half(k) };
   const aim = (k: number) => {
     const [, on, selector, text, inside] = scene.hands[k];
     const device = on === "mac" ? mac! : phone!;
     const found = [...device.querySelectorAll(selector)].find((el) => !text || el.textContent!.includes(text));
     const el = inside ? found?.querySelector(inside) : found;
-    if (el) landed[k] = placed(device, el);
-    return landed[k];
+    if (el) {
+      const at = placed(device, el);
+      kept[k] = { ...at, x: at.x - half(k) };
+    }
+    return landed(k);
   };
   const middle = ({ x, y, w, h }: ReturnType<typeof placed>) => [x + Math.min(w / 2, 130), y + h / 2];
 
@@ -151,7 +156,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
     const next = mine.findIndex((k) => scene.hands[k][0] >= t);
     const k = next < 0 ? mine.at(-1)! : mine[next];
     const at = scene.hands[k][0];
-    const to = t <= at ? aim(k) : landed[k];
+    const to = t <= at ? aim(k) : landed(k);
     if (!to) return;
     const [x, y] = middle(to);
     const near = Math.min(...mine.map((each) => Math.abs(scene.hands[each][0] - t)));
@@ -162,20 +167,20 @@ const mount = (root: HTMLElement, scene: Scene) => {
       const held = mine.findLast((each) => scene.hands[each][0] <= t);
       const [down, , , , , moves] = held === undefined ? [] : scene.hands[held];
       if (moves && down !== undefined && t < down + moves[2] + 0.3) {
-        const [hx, hy] = middle(landed[held!]);
+        const [hx, hy] = middle(landed(held!));
         const p = ease((t - down) / moves[2]);
         el.style.transform = `translate(${hx + moves[0] * p}px, ${hy + moves[1] * p}px)`;
         el.style.opacity = String(Math.max(0, Math.min(1, (down + moves[2] + 0.3 - t) / 0.2)));
         return;
       }
       // A finger only comes down, just before its tap, and lifts just after.
-      const last = next > 0 && t - scene.hands[mine[next - 1]][0] < at - t ? landed[mine[next - 1]] : to;
+      const last = next > 0 && t - scene.hands[mine[next - 1]][0] < at - t ? landed(mine[next - 1]) : to;
       const [fx, fy] = middle(last ?? to);
       el.style.transform = `translate(${fx}px, ${fy}px) scale(${1.3 - 0.3 * press})`;
       el.style.opacity = String(Math.max(0, Math.min(1, (0.36 - near) / 0.2)));
       return;
     }
-    const before = next < 0 ? null : landed[mine[next - 1]];
+    const before = next < 0 ? null : landed(mine[next - 1]);
     const [fx, fy] = before ? middle(before) : [size[0] * 0.62, size[1] * 0.82];
     const p = next < 0 ? 1 : spring((t - (at - 0.95)) / 1.25);
     el.style.transform = `translate(${mix(fx, x, p)}px, ${mix(fy, y, p)}px) scale(${1 - 0.14 * press})`;
@@ -198,7 +203,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
   };
   /** Where a tile showing `view` points of a wider window looks: at the popover, else the text of the note to `look` at. */
   const focus = (state: Ui, view: number) => {
-    const under = state.popover && landed[lastHand];
+    const under = state.popover && landed(lastHand);
     if (under) return Math.min(under.x + Math.min(under.w / 2, 200), size[0] - 176) - view / 2;
     const { x, w } = layout(state, size).get(state.look ?? state.active)!;
     return w < view ? x + (w - view) / 2 : x + Math.max((w - 672) / 2, Math.min(64, w / 10)) - 28;
@@ -210,8 +215,19 @@ const mount = (root: HTMLElement, scene: Scene) => {
     const el = float?.firstElementChild as HTMLElement | null;
     if (!el || !mac) return;
     if (el.matches(".calendar")) return;
+    if (el.matches(".links")) {
+      // Its rows' text lines up with the brackets.
+      const line = mac.querySelector(".pane.active .caret")!.closest(".cm-line")!;
+      const opens = [...line.querySelectorAll<HTMLElement>(".bytes-link-syntax, .bytes-mark")].findLast((each) => each.textContent!.startsWith("[") && !each.matches(".bytes-link-syntax *"))!;
+      // By offsets, which a leaning window's angle leaves alone.
+      let [x, y] = [-14, opens.offsetHeight + 6];
+      for (let each: HTMLElement | null = opens; each && each !== mac; each = each.offsetParent as HTMLElement | null) [x, y] = [x + each.offsetLeft, y + each.offsetTop];
+      el.style.left = `${Math.max(8, Math.min(x, size[0] - el.offsetWidth - 8))}px`;
+      el.style.top = `${y}px`;
+      return;
+    }
     const caret = el.matches(".when") && mac.querySelector(".pane.active .caret");
-    const under = caret ? placed(mac, caret) : el.matches(".popover") ? landed[lastHand] : null;
+    const under = caret ? placed(mac, caret) : el.matches(".popover") ? landed(lastHand) : null;
     if (!under) return;
     const x = Math.min(Math.max(under.x + (caret ? 0 : Math.min(under.w / 2, 200) - 160), 16), size[0] - el.offsetWidth - 16);
     const below = under.y + under.h + (caret ? 8 : 14);
@@ -231,6 +247,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
       // A lone note's window is as narrow as a phone needs it.
       const width = Math.round(Math.min(scene.size![0], Math.max(400, (side!.clientWidth - 32) / 0.74)));
       if (lone && width !== size[0]) side!.style.setProperty("--w", String((size[0] = width)));
+      if (scene.alone) mac.style.setProperty("--of", String((size[0] = wide(scene, state)) / scene.size![0]));
       if (state.theme !== theme) paint(mac, (theme = state.theme));
       draw(find(".bar"), bar(scene, state));
       place(state);
@@ -245,7 +262,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
         const from = scene.scrolls.slice(0, k).findLast((each) => each[1] === note)?.[2] ?? 0;
         find(`[data-sheet="mac/${note}"]`)!.style.translate = `0 ${-mix(from, y, spring((t - at) / 1.8))}px`;
       });
-      draw(float, palette(state.palette) || popover(state.popover) || chat(state.chat));
+      draw(float, palette(state.palette) || popover(state.popover) || links(state.links) || chat(state.chat));
       if (state.chat) {
         const open = turned("chat", t);
         (float!.firstElementChild as HTMLElement).style.scale = String(open);

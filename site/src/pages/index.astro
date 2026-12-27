@@ -1,6 +1,5 @@
 ---
 import "../styles/global.css";
-import Folder from "../components/Folder.astro";
 import Scene from "../components/Scene.astro";
 import Themes from "../components/Themes.astro";
 import Waitlist from "../components/Waitlist.astro";
@@ -11,22 +10,21 @@ const description =
 
 /** What each scene shows, for who can't see it. */
 const shows = {
-  main: "A morning in Bytes on a Mac, with an iPhone in step: a task is typed, yesterday's are rolled over, a suggestion is accepted, a note with a table is opened, and the theme is changed.",
-  edit: "Markdown is typed in a note and drawn at once.",
+  main: "A morning in Bytes on a Mac, with an iPhone in step: a task is typed, yesterday's are rolled over, a suggestion is accepted, a project note is opened, and the theme is changed.",
+  edit: "A note is typed: a sentence, then tasks, one with a link to another note picked by its first letters.",
   panes: "Three tabs switch between one note over the window and three side by side.",
   schedule: "A task is scheduled three days on, appears in that day's note, and is ticked in both.",
   tasks: "A task opens to its notes and checklist, two steps are ticked, and another task is dragged up the list.",
   days: "The bars fade while a journal entry is typed; the note of the same day last year is opened, with its photos, and then the calendar.",
-  note: "A row is typed into a table, and a comment is read and resolved.",
-  keys: "A note is opened by typing three letters, a command is run and a line made a quote the same way.",
+  keys: "A note is opened by typing three letters, a command is run the same way.",
   jay: "Jay is asked to file an inbox, and moves two of its lines into the notes open beside it.",
   review: "Jay's first suggestion is accepted, its second is rejected.",
-  agents: "Claude Code, in a terminal, adds three lines to a note open in Bytes; they show in another colour.",
+  agents: "Claude Code, in a terminal, adds three lines to a note open in Bytes; they show in another color.",
   cli: "From a terminal a note is moved to another folder and a task added to it, and the open window follows.",
   phone: "On an iPhone a note's row is swiped, search is pulled down, and a task is typed and ticked.",
   share: "A web page is shared to Bytes on an iPhone and becomes a note.",
 };
-const shortcuts = [["⌘O", "Open any note"], ["⌘P", "Run any command"], ["⌘/", "Set any format"], ["⌘R", "Schedule a task"], ["⌘J", "Ask Jay"]];
+const shortcuts = [["⌘O", "Open any note"], ["⌘P", "Run any command"], ["⌘R", "Schedule a task"], ["⌘⇧C", "Go to any day"], ["⌘J", "Ask Jay"]];
 
 /** What no scene names, each with its mark on a 20 pt square. */
 const more = [
@@ -38,6 +36,15 @@ const more = [
   ["Photos", "Paste them, set them side by side.", "M3 4h14v12H3zM3 13l4-4 4 4 2-2 4 4"],
   ["Authorship", "See which words an agent wrote.", "M4 16l1-4 8-8 3 3-8 8zM11 6l3 3"],
   ["Any agent", "Codex and others edit the same files.", "M3 4h14v12H3zM6 8l2.500 2L6 12M10.500 12H14"],
+];
+
+/** Whose photos the journal and the shared page show. */
+const photos = [
+  ["Basheer Tome", "basheertome/19150583171"],
+  ["Mike Slone", "mikeslone/15562911881"],
+  ["Christopher Michel", "cmichel67/13573264883"],
+  ["Justin McLachlan", "fifteenminutes/7976558113"],
+  ["Alessio Maffeis", "imaffo/15036887544"],
 ];
 
 const questions = [
@@ -84,7 +91,7 @@ const questions = [
       <section class="hero">
         <div class="tile words">
           <img src="/icon.svg" alt="" width="68" height="68" />
-          <h1>Meet Bytes. <span>Notes and tasks in plain Markdown.</span></h1>
+          <h1>Bytes is a notes and tasks app for Mac and iPhone. <span>It works on a folder of Markdown files.</span></h1>
           <Waitlist />
         </div>
         <Scene name="main" label={shows.main} />
@@ -92,42 +99,45 @@ const questions = [
 
       <section class="tile night close">
         <h2>
-          Your notes are plain files in your own folder.{" "}
-          <span>Bytes is a better place to write them. Markdown is drawn as you type, and its marks step aside until you need them.</span>
+          Each note is a Markdown file, in a folder you choose.{" "}
+          <span>Other apps can open the same files. To link one note to another, type [[ and the first letters of its name.</span>
         </h2>
         <Scene name="edit" label={shows.edit} />
       </section>
 
-      <section class="pair">
+      <section class="pair wide-last">
+        <div class="tile shown">
+          <Themes />
+          <h2>There are hundreds of color themes. <span>Click one to try it on this page.</span></h2>
+        </div>
         <div class="tile shown">
           <Scene name="panes" label={shows.panes} />
-          <h2>One note, or all of them. <span>⌘⇧↩ puts your tabs side by side, and back.</span></h2>
+          <h2>Your tabs can be shown one at a time or side by side. <span>⌘⇧↩ switches between the two.</span></h2>
         </div>
-        <Folder />
       </section>
 
       <section class="pair wide-first">
         <div class="tile shown">
           <Scene name="schedule" label={shows.schedule} />
-          <h2>Say when, move on. <span>+1, mon, +2w. The task turns up in that day's note.</span></h2>
+          <h2>To give a task a date, press ⌘R and type +3, mon or +2w. <span>It then appears in that day's note. Ticking it in one place ticks it in both.</span></h2>
         </div>
         <div class="tile shown">
           <Scene name="tasks" label={shows.tasks} />
-          <h2>Tasks that hold things. <span>Notes, a checklist, an order you can drag.</span></h2>
+          <h2>A task can have notes and subtasks, which stay folded until you open them. <span>Finished tasks can move to the end of the list and fold too.</span></h2>
         </div>
       </section>
 
       <section class="pair wide-last">
         <div class="leaf">
           <time><span></span><strong></strong></time>
-          <h2>A note a day. <span>Last year's comes back on its day.</span></h2>
+          <h2>Every day has its own note, for tasks or a journal. <span>The year at the bottom opens the same day a year ago.</span></h2>
         </div>
         <div class="tile shown"><Scene name="days" label={shows.days} /></div>
       </section>
 
       <section class="tile shortcuts">
         <div>
-          <h2>Hands on the keyboard</h2>
+          <h2>Everything in Bytes is a command, and ⌘P lists them all. <span>These five get you through most of a day.</span></h2>
           <dl>
             {shortcuts.map(([keys, does]) => <div><dt><kbd>{keys}</kbd></dt><dd>{does}</dd></div>)}
           </dl>
@@ -137,38 +147,27 @@ const questions = [
 
       <section class="tile night jay">
         <Scene name="jay" label={shows.jay} />
-        <h2>An editor, not an author. <span>Jay sees the notes you have open. It suggests, you decide.</span></h2>
+        <h2>Jay is an AI assistant that can read and edit the notes you have open. <span>Here it sorts an inbox into the other two. It runs on your own OpenRouter key.</span></h2>
       </section>
 
       <section class="three">
         <div class="tile night shown">
           <Scene name="review" label={shows.review} />
-          <h2>Accept, or don't. <span>Every change waits for you.</span></h2>
+          <h2>Jay edits by suggesting. <span>You accept or reject each change.</span></h2>
         </div>
         <div class="tile night shown">
           <Scene name="agents" label={shows.agents} />
-          <h2>Bring Claude Code. <span>Its words keep their own colour.</span></h2>
+          <h2>Claude Code can work in the same folder. <span>What an agent wrote is shown in another color.</span></h2>
         </div>
         <div class="tile night shown">
           <Scene name="cli" label={shows.cli} />
-          <h2>Or no window at all. <span>Every command runs in a terminal.</span></h2>
-        </div>
-      </section>
-
-      <section class="pair">
-        <div class="tile shown">
-          <Scene name="note" label={shows.note} />
-          <h2>It all fits in one note. <span>Tables, code, comments, frontmatter.</span></h2>
-        </div>
-        <div class="tile shown">
-          <Themes />
-          <h2>Make it yours. <span>Hundreds of themes. Try one on this page.</span></h2>
+          <h2>The app's commands also run in a terminal. <span>An open note follows its file.</span></h2>
         </div>
       </section>
 
       <section class="phones">
         <Scene name="phone" label={shows.phone} />
-        <h2>The same notes on iPhone. <span>Swipe, pull, tap. Share a page, get a note.</span></h2>
+        <h2>The iPhone app opens the same folder, through iCloud Drive. <span>You can share a web page to Bytes to save it as a note.</span></h2>
         <Scene name="share" label={shows.share} />
       </section>
 
@@ -200,12 +199,15 @@ const questions = [
 
       <section id="waitlist" class="end">
         <img src="/icon.svg" alt="" width="68" height="68" />
-        <h2>Open your folder. Start writing.</h2>
+        <h2>Leave your email to try the beta</h2>
         <Waitlist />
       </section>
     </main>
     <footer>
       <span>Bytes © {new Date().getFullYear()}</span>
+      <span>
+        Photos: {photos.map(([who, page], i) => <>{i ? ", " : ""}<a href={`https://www.flickr.com/photos/${page}`}>{who}</a></>)} (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>)
+      </span>
       <span>Made for macOS 26 and iOS 26</span>
     </footer>
   </body>
@@ -277,7 +279,7 @@ const questions = [
     padding: var(--pad);
   }
   h1 {
-    max-width: 9em;
+    max-width: 12em;
     font-size: clamp(34px, 2.7vw, 42px);
     font-weight: 500;
     line-height: 1.08;

@@ -41,6 +41,8 @@ export interface Ui {
   status?: Record<string, string>;
   palette?: Palette | null;
   popover?: Popover | null;
+  /** The notes a `[[` being typed could name, listed at it. */
+  links?: { query: string; rows: Row[] } | null;
   theme?: string;
   /** The bars, faded while the user writes. */
   quiet?: boolean;
@@ -66,6 +68,8 @@ export interface Ui {
 type Frame = [at: number, lines: number[], moved?: 1];
 export interface Scene {
   size?: [number, number];
+  /** The window's width while it shows one note. */
+  alone?: number;
   length: number;
   still: number;
   /** The terminal's size, where there is one. */
@@ -107,6 +111,8 @@ export interface Rect {
   w: number;
   h: number;
 }
+/** How wide the window is: narrower for one note, where the scene says so. */
+export const wide = ({ size, alone }: Scene, { single }: Ui) => (single && alone) || size![0];
 /** Where each note is: one over the whole window, or a card for every tab. */
 export const layout = ({ tabs, active, single }: Ui, [width, height]: [number, number]) => {
   if (single) return new Map<string, Rect>([[active, { x: 0, y: 0, w: width, h: height }]]);
@@ -144,8 +150,8 @@ const days = `<svg viewBox="0 0 17 16" width="17" fill="currentColor"><path fill
   .flatMap((row, y) => row.map((x) => `<circle cx="${x}" cy="${7 + y * 2.3}" r=".75"/>`))
   .join("")}</svg>`;
 
-const label = ({ folder, title }: { folder: string; title: string }) =>
-  `<span>${folder ? `<em>${folder} › </em>` : ""}${dated(title)}</span>`;
+const label = ({ folder, title }: { folder: string; title: string }, whole = true) =>
+  `<span>${folder && whole ? `<em>${folder} › </em>` : ""}${dated(title)}</span>`;
 
 /** The toolbar: the tabs in a bar of their own between the buttons, or a lone note's path on the window. */
 export const bar = (scene: Scene, { tabs, active, single, moved }: Ui) => {
@@ -154,7 +160,7 @@ export const bar = (scene: Scene, { tabs, active, single, moved }: Ui) => {
   const strip = tabs.map((id) => {
     const at = id === active;
     const end = at ? `<u class="switch${single ? " lit" : ""}">${icon("0 0 12 12", 10, arrows, 1.7)}</u>` : "";
-    return `<div class="tab${at ? " active" : ""}" data-note="${id}">${label(notes[id])}${end}</div>`;
+    return `<div class="tab${at ? " active" : ""}" data-note="${id}">${label(notes[id], at || !(single && scene.alone))}${end}</div>`;
   });
   return `<i></i><i></i><i></i><b>${icon("0 0 20 16", 20, '<rect x=".75" y=".75" width="18.5" height="14.5" rx="3"/><path d="M7.5 1v14M3 4.5h2M3 7h2M3 9.5h2"/>', 1.5)}</b>${
     tabs.length > 1 ? `<div class="strip">${strip.join("")}</div>` : `<div class="lone">${tabs.map((id) => `<div>${label(notes[id])}</div>`).join("")}</div>`
@@ -194,20 +200,23 @@ const when = ({ query }: Palette) => {
 
 const glass = icon("0 0 18 18", 17, '<circle cx="7.500" cy="7.500" r="5.500"/><path d="m12 12 4.500 4.500"/>', 1.8);
 const cross = icon("0 0 14 14", 15, '<path d="m1.500 1.500 11 11M12.500 1.500l-11 11"/>', 1.8);
+/** A title with what was typed of it marked. */
+const mark = (title: string, query: string) => {
+  const at = query ? title.toLowerCase().search(new RegExp(`\\b${query}`)) : -1;
+  return at < 0 ? title : `${title.slice(0, at)}<mark>${title.slice(at, at + query.length)}</mark>${title.slice(at + query.length)}`;
+};
+export const links = (shown: Ui["links"]) =>
+  shown ? `<ul class="palette links">${shown.rows.map(({ title, right }, i) => `<li${i ? "" : ' class="on"'}><span>${mark(title, shown.query)}</span><em>${right}</em></li>`).join("")}</ul>` : "";
 export const palette = (shown: Palette | null | undefined) => {
   if (!shown) return "";
   if (shown.kind === "when") return `<div class="palette when">${when(shown)}</div>`;
   if (shown.kind === "calendar")
     return `<div class="popover when calendar"><p class="folder">Daily</p>${names}<div class="months">${month(-1, shown.selected, true)}${month(0, shown.selected, true)}</div></div>`;
   const { prompt, query, section, rows, selected, checked, action } = shown;
-  const mark = (title: string) => {
-    const at = query ? title.toLowerCase().search(new RegExp(`\\b${query}`)) : -1;
-    return at < 0 ? title : `${title.slice(0, at)}<mark>${title.slice(at, at + query.length)}</mark>${title.slice(at + query.length)}`;
-  };
   return `<div class="palette${query ? " typed" : ""}"><p class="field">${glass}${query}<i class="caret"></i>${query ? "" : `<em>${prompt}</em>`}</p><ul>${section ? `<h6>${section}</h6>` : ""}${rows
     .map(
       (row, i) =>
-        `<li${i === selected ? ' class="on"' : ""}>${row.checked === undefined ? "" : box(row.checked)}<span>${mark(row.title)}</span><em>${i === checked ? "✓" : row.right}</em></li>`,
+        `<li${i === selected ? ' class="on"' : ""}>${row.checked === undefined ? "" : box(row.checked)}<span>${mark(row.title, query)}</span><em>${i === checked ? "✓" : row.right}</em></li>`,
     )
     .join("")}</ul><b>${cross}</b>${action ? `<footer><button class="action" tabindex="-1">${action}</button></footer>` : ""}</div>`;
 };
@@ -243,14 +252,14 @@ const card = (icon: string, name: string, day: string, count: string) =>
   `<div class="card"><div>${icon}<strong class="count">${count}</strong></div>${name}<em>${day}</em></div>`;
 const calendar = `<b class="round">${icon("0 0 18 18", 18, '<rect x="2" y="3" width="14" height="13" rx="2.500"/><path d="M2 7h14M6 1.500v3M12 1.500v3"/>', 1.6)}</b>`;
 /** The iPhone's first screen: search, today in each daily folder, pinned and recent notes. */
-export const home = `<div class="pulled"><p class="search">${glass}Search…</p><div class="today-cards">${card(calendar, "Daily", "Today", "")}${card(calendar, "Training", "Today", "✓ 2")}</div><h5>Pinned</h5><div class="rows"><div class="pin"><span>Valencia</span><u class="acts"><u>Rename</u><u>Move</u><u>Delete</u></u></div><div><span>Reading list</span></div></div><h5>Recent</h5><div class="rows"><div><span>On keeping notes</span><em>Writing</em></div><div><span>Spanish words</span><em>Learning</em></div><div><span>Sunday paella</span><em>Recipes</em></div><div><span>Café numbers</span><em>Work</em></div></div></div>`;
+export const home = `<div class="pulled"><p class="search">${glass}Search…</p><div class="today-cards">${card(calendar, "Daily", "Today", "")}${card(calendar, "Journal", "Yesterday", "")}</div><h5>Pinned</h5><div class="rows"><div class="pin"><span>🚀 2.0 Launch</span><u class="acts"><u>Rename</u><u>Move</u><u>Delete</u></u></div><div><span>📚 Books</span></div></div><h5>Recent</h5><div class="rows"><div><span>🐝 Bugs</span><em>Orbit</em></div><div><span>Acme pilot</span><em>Customers</em></div><div><span>Why plain files</span><em>Writing</em></div><div><span>Board update</span><em>Meetings</em></div></div></div>`;
 const apps = [
   ["Messages", "#34c759", '<path d="M9 2.500c4 0 7 2.500 7 5.800s-3 5.800-7 5.800c-.7 0-1.300 0-2-.2L4 15.500l.4-2.800C3 11.600 2 10 2 8.300c0-3.300 3-5.800 7-5.800z" fill="currentColor"/>'],
   ["Mail", "#1e8fff", '<rect x="1.500" y="3.500" width="15" height="11" rx="2"/><path d="m2 5 7 5 7-5"/>'],
   ["Files", "#7b8794", '<path d="M1.500 14V4.500h5l1.500 2h8.500V14z"/>'],
 ].map(([name, ground, path]) => `<span><u style="background:${ground}">${icon("0 0 18 18", 34, path, 1.4)}</u>${name}</span>`);
 /** Another app's page, the share sheet over it, and what Bytes makes of it. */
-export const web = `<div class="site"><h4>Where to eat paella</h4><p>By the lagoon, at two in the afternoon, and never for dinner.</p><img src="/photos/beach.svg" alt=""><p>Start in El Palmar. Order it when you book, as good rice waits for no one.</p></div><div class="browser"><span>comer.example</span><u class="share">${icon("0 0 18 22", 18, '<path d="M9 14V2M5 5.500 9 1.500l4 4M5 9H2.500v11h13V9H13"/>', 1.7)}</u></div><div class="sheet"><p>Where to eat paella<em>comer.example</em></p><div><span class="bytes"><img src="/icon.svg" alt="">Bytes</span>${apps.join("")}</div></div><div class="compose"><header><u>Cancel</u><strong>Bytes</strong><u class="save">Save</u></header><p>Where to eat paella</p><p>https://comer.example/paella<i class="caret"></i></p></div>`;
+export const web = `<div class="site"><h4>Five days on the south coast</h4><p>One road, two jackets, and no plan after four in the afternoon.</p><img src="/photos/valley.jpg" alt=""><p>Start in Vík and drive east. The glacier can wait, the weather won't.</p></div><div class="browser"><span>slowroads.example</span><u class="share">${icon("0 0 18 22", 18, '<path d="M9 14V2M5 5.500 9 1.500l4 4M5 9H2.500v11h13V9H13"/>', 1.7)}</u></div><div class="sheet"><p>Five days on the south coast<em>slowroads.example</em></p><div><span class="bytes"><img src="/icon.svg" alt="">Bytes</span>${apps.join("")}</div></div><div class="compose"><header><u>Cancel</u><strong>Bytes</strong><u class="save">Save</u></header><p>Five days on the south coast</p><p>https://slowroads.example/iceland<i class="caret"></i></p></div>`;
 
 /** The phone's bars and buttons; the keyboard waits under its edge. */
 export const phone = ({ folder, title }: { folder: string; title: string }) => ({

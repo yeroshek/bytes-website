@@ -51,17 +51,18 @@ const open = async () => {
     scene.style.cssText = `height:${height}px;padding:${scene.matches(".both") ? 8 : 0}px;grid-template-columns:minmax(0,1fr) 344px`;
     scene.querySelectorAll(".side").forEach((side) => {
       const [w, h] = ["--w", "--h"].map((key) => Number(side.style.getPropertyValue(key)));
+      const mac = side.querySelector(".mac");
       side.style.background = "var(--sky)";
       const fit = side.querySelector(".fit");
-      const room = height - (w > h ? 150 : 72);
-      fit.style.setProperty("--fit", `${Math.min(side.clientWidth - (w > h ? 72 : 48), (room * w) / h, w * 1.35)}px`);
+      const room = height - (mac ? 150 : 72);
+      fit.style.setProperty("--fit", `${Math.min(side.clientWidth - (mac ? 72 : 48), (room * w) / h, w * 1.35)}px`);
       fit.style.marginBlock = "0";
     });
     if (!card) return;
     // The words on the left, and the Mac's window running off the right.
     document.body.append(icon, title);
     icon.style.cssText = "position:absolute;left:64px;top:64px;width:88px;height:88px";
-    title.style.cssText = "position:absolute;left:64px;bottom:64px;width:400px;font-size:62px";
+    title.style.cssText = "position:absolute;left:64px;bottom:64px;width:480px;font-size:48px";
     scene.style.cssText = `height:${height}px;border-radius:0;grid-template-columns:100%`;
     const [mac, phone] = scene.querySelectorAll(".side");
     phone.remove();
