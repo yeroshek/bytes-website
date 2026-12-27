@@ -104,6 +104,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
     const far = (all[to].offsetTop - lifted.offsetTop) * ease((t - at - 0.15) / (takes - 0.35));
     lifted.classList.add("lifted");
     lifted.style.translate = `0 ${far}px`;
+    lifted.style.scale = `${1 + 0.02 * ease((t - at) / 0.15)}`;
     all.slice(to, from).forEach((el) => {
       const passed = lifted.offsetTop + far < el.offsetTop + el.offsetHeight / 2;
       el.classList.add("passed");
