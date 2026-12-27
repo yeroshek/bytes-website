@@ -91,10 +91,49 @@ const questions = [
       <section class="hero">
         <div class="tile words">
           <img src="/icon.svg" alt="" width="68" height="68" />
-          <h1>Bytes is a notes and tasks app for Mac and iPhone. <span>It works on a folder of Markdown files.</span></h1>
+          <h1>Meet Bytes. <span>A fast, native app for your Markdown notes and tasks.</span></h1>
           <Waitlist />
         </div>
         <Scene name="main" label={shows.main} />
+      </section>
+
+      <section class="pair wide-first">
+        <div class="tile shown">
+          <Scene name="schedule" label={shows.schedule} />
+          <h2>To give a task a date, press ⌘R and type +3, mon or +2w. <span>It then appears in that day's note. Ticking it in one place ticks it in both.</span></h2>
+        </div>
+        <div class="tile shown">
+          <Scene name="tasks" label={shows.tasks} />
+          <h2>A task can have notes and subtasks, which stay folded until you open them. <span>Finished tasks can move to the end of the list and fold too.</span></h2>
+        </div>
+      </section>
+
+      <section class="tile night jay">
+        <Scene name="jay" label={shows.jay} />
+        <h2>Jay is an AI assistant that can read and edit the notes you have open. <span>Here it sorts an inbox into the other two. It runs on your own OpenRouter key.</span></h2>
+      </section>
+
+      <section class="three">
+        <div class="tile night shown">
+          <Scene name="review" label={shows.review} />
+          <h2>Jay edits by suggesting. <span>You accept or reject each change.</span></h2>
+        </div>
+        <div class="tile night shown">
+          <Scene name="agents" label={shows.agents} />
+          <h2>Your notes are files, so Claude Code can edit them too. <span>What an agent wrote is shown in another color.</span></h2>
+        </div>
+        <div class="tile night shown">
+          <Scene name="cli" label={shows.cli} />
+          <h2>The app's commands also run in a terminal. <span>An open note follows its file.</span></h2>
+        </div>
+      </section>
+
+      <section class="pair wide-last">
+        <div class="leaf">
+          <time><span></span><strong></strong></time>
+          <h2>Every day has its own note, for tasks or a journal. <span>The year at the bottom opens the same day a year ago.</span></h2>
+        </div>
+        <div class="tile shown"><Scene name="days" label={shows.days} /></div>
       </section>
 
       <section class="tile night close">
@@ -116,25 +155,6 @@ const questions = [
         </div>
       </section>
 
-      <section class="pair wide-first">
-        <div class="tile shown">
-          <Scene name="schedule" label={shows.schedule} />
-          <h2>To give a task a date, press ⌘R and type +3, mon or +2w. <span>It then appears in that day's note. Ticking it in one place ticks it in both.</span></h2>
-        </div>
-        <div class="tile shown">
-          <Scene name="tasks" label={shows.tasks} />
-          <h2>A task can have notes and subtasks, which stay folded until you open them. <span>Finished tasks can move to the end of the list and fold too.</span></h2>
-        </div>
-      </section>
-
-      <section class="pair wide-last">
-        <div class="leaf">
-          <time><span></span><strong></strong></time>
-          <h2>Every day has its own note, for tasks or a journal. <span>The year at the bottom opens the same day a year ago.</span></h2>
-        </div>
-        <div class="tile shown"><Scene name="days" label={shows.days} /></div>
-      </section>
-
       <section class="tile shortcuts">
         <div>
           <h2>Everything in Bytes is a command, and ⌘P lists them all. <span>These five get you through most of a day.</span></h2>
@@ -143,26 +163,6 @@ const questions = [
           </dl>
         </div>
         <Scene name="keys" label={shows.keys} />
-      </section>
-
-      <section class="tile night jay">
-        <Scene name="jay" label={shows.jay} />
-        <h2>Jay is an AI assistant that can read and edit the notes you have open. <span>Here it sorts an inbox into the other two. It runs on your own OpenRouter key.</span></h2>
-      </section>
-
-      <section class="three">
-        <div class="tile night shown">
-          <Scene name="review" label={shows.review} />
-          <h2>Jay edits by suggesting. <span>You accept or reject each change.</span></h2>
-        </div>
-        <div class="tile night shown">
-          <Scene name="agents" label={shows.agents} />
-          <h2>Claude Code can work in the same folder. <span>What an agent wrote is shown in another color.</span></h2>
-        </div>
-        <div class="tile night shown">
-          <Scene name="cli" label={shows.cli} />
-          <h2>The app's commands also run in a terminal. <span>An open note follows its file.</span></h2>
-        </div>
       </section>
 
       <section class="phones">
