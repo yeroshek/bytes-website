@@ -5,6 +5,10 @@
 .note-mac .bytes-addition { padding-block: 0.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; box-shadow: inset 0 -1px 0 var(--bytes-agent, #af52de); }
 .note-mac .bytes-deletion, .note-mac .bytes-deletion .cm-agent { color: var(--bytes-text-muted, #6b6b70); text-decoration: line-through 1px var(--bytes-text-muted, #6b6b70); }
 .note-mac .bytes-commented, .note-mac .bytes-addition, .note-mac .bytes-deletion { cursor: pointer; }
+.note-mac .cm-line.bytes-row-selected { background: var(--bytes-selection-muted, rgb(227, 240, 255)); border-radius: 6px; }
+.mac:not(.asking) .active .note-mac .cm-line.bytes-row-selected { background: var(--bytes-selection, rgb(179, 215, 255)); }
+.note-mac .cm-line.bytes-row-selected:has(+ .cm-line.bytes-row-selected) { border-bottom-left-radius: 0px; border-bottom-right-radius: 0px; }
+.note-mac .cm-line.bytes-row-selected + .cm-line.bytes-row-selected { border-top-left-radius: 0px; border-top-right-radius: 0px; }
 .note-mac .cm-line.bytes-task { cursor: default; }
 .note-mac .cm-line.bytes-task.bytes-row-editing { cursor: text; }
 .note-mac .bytes-image-row { padding: 6px; margin: 0px -6px; border-radius: 6px; width: fit-content; max-width: calc(100% + 12px); box-sizing: border-box; cursor: default; user-select: none; }

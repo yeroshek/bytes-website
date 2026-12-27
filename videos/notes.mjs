@@ -64,19 +64,19 @@ const open = async (on, { text, agent = [] }) => {
   return page;
 };
 
-/** The lines as drawn, the caret marked where the selection is. */
+/** The lines as drawn, the caret marked at the selection's head: on selected rows unseen, but where a popover hangs. */
 const drawn = (page) => page.evaluate(() => {
   const content = document.querySelector(".cm-content");
   const copy = content.cloneNode(true);
-  const { anchorNode, anchorOffset } = getSelection();
-  if (document.activeElement === content && content.contains(anchorNode)) {
+  const { focusNode, focusOffset } = getSelection();
+  if (document.activeElement === content && content.contains(focusNode)) {
     const path = [];
-    for (let node = anchorNode; node !== content; node = node.parentNode) path.unshift([...node.parentNode.childNodes].indexOf(node));
+    for (let node = focusNode; node !== content; node = node.parentNode) path.unshift([...node.parentNode.childNodes].indexOf(node));
     const at = path.reduce((node, i) => node.childNodes[i], copy);
     const caret = document.createElement("i");
-    caret.className = "caret";
-    if (at.nodeType === Node.TEXT_NODE) at.splitText(anchorOffset).before(caret);
-    else at.insertBefore(caret, at.childNodes[anchorOffset] ?? null);
+    caret.className = document.querySelector(".bytes-rows") ? "caret unseen" : "caret";
+    if (at.nodeType === Node.TEXT_NODE) at.splitText(focusOffset).before(caret);
+    else at.insertBefore(caret, at.childNodes[focusOffset] ?? null);
   }
   copy.querySelectorAll("img.cm-widgetBuffer, span:empty:not([class])").forEach((el) => el.remove());
   copy.querySelectorAll("*").forEach((el) => ["contenteditable", "role", "aria-checked", "aria-label", "tabindex", "title"].forEach((name) => el.removeAttribute(name)));
@@ -102,14 +102,19 @@ const styles = (page, html, scope) => page.evaluate(([html, scope]) => {
     if (!(rule instanceof CSSStyleRule)) return [];
     const kept = rule.selectorText.split(/,\s*(?![^(]*\))/).filter((selector) => {
       const names = [...selector.matchAll(/\.([\w-]+)/g)].map(([, name]) => name).filter((name) => /^(bytes|cm)-/.test(name));
+      if (names.includes("bytes-row-selected")) return names.every((name) => used.has(name) || name === "cm-focused");
       if (/:hover|:focus|cm-focused|::selection|cm-(tooltip|panel|gutter)/.test(selector)) return false;
       return names.length ? names.every((name) => used.has(name)) : /^\.\u037c\w+$/.test(selector) && rule.cssText.includes("--bytes");
     });
     if (!kept.length) return [];
-    const own = kept.map((s) => { const rest = s.replace(/\.\u037c\w+/g, "").trim(); return `${scope}${rest ? ` ${rest}` : ""}`; });
+    // The note with the keyboard is the active pane's, while nothing over the window has it.
+    const own = kept.map((s) => { const rest = s.replace(/\.\u037c\w+/g, "").replace(".cm-focused", "").trim(); return `${s.includes("cm-focused") ? ".mac:not(.asking) .active " : ""}${scope}${rest ? ` ${rest}` : ""}`; });
     return [`${[...new Set(own)].join(", ")} { ${rule.style.cssText} }`];
   });
 }, [html, scope]);
+
+/** A press on a row's title. */
+const ON_TITLE = { x: 60, y: 12 };
 
 /** Uneven, as hands are. */
 const pause = (letter, i) => (letter === " " ? 0.12 : 0.055 + ((i * 7) % 5) * 0.012);
@@ -199,6 +204,10 @@ const play = async (name, scene) => {
       if (step.back) await page.evaluate((back) => ed.reveal(ed.view.state.selection.main.head - back, 0), step.back);
       if (step.key || step.type) await keep(sheet, t - 0.35);
     }
+    if (step.pick) {
+      hands.push([t, "mac", `[data-note="${note}"] .cm-line`, step.pick]);
+      await page.locator(".cm-line", { hasText: step.pick }).click({ position: ON_TITLE });
+    }
     if (step.key) await page.keyboard.press(step.key);
     if (step.tick) {
       const box = page.locator(".cm-line", { hasText: step.tick }).locator(".bytes-task-box");
@@ -215,6 +224,10 @@ const play = async (name, scene) => {
       await page.evaluate(([was, now]) => ed.edit(written(was, now)), [was, was.replace(step.after, step.after + step.agent)]);
     }
     if (step.drag) {
+      // The press that lifts a row selects it.
+      const press = () => page.locator(".cm-line", { hasText: step.drag }).click({ position: ON_TITLE });
+      await press();
+      await keep(sheet, t);
       const rows = (await page.evaluate(() => ed.text())).split("\n");
       const at = rows.findIndex((row) => row.includes(step.drag));
       const [row] = rows.splice(at, 1);
@@ -224,6 +237,7 @@ const play = async (name, scene) => {
       t += step.takes;
       hands.push([t, "mac", `[data-note="${note}"] .cm-line`, step.drag]);
       await page.evaluate((text) => ed.edit(text), rows.join("\n"));
+      await press();
     }
     if (step.type) {
       for (const [i, letter] of [...step.type].entries()) {
