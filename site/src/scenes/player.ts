@@ -251,6 +251,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
       if (state.theme !== theme) paint(mac, (theme = state.theme));
       draw(find(".bar"), bar(scene, state));
       place(state);
+      mac.classList.remove("scrolled");
       mac.classList.toggle("cards", !state.single && state.tabs.length > 1);
       mac.classList.toggle("dimmed", Boolean(state.palette && state.palette.kind !== "calendar"));
       mac.classList.toggle("asking", Boolean(state.palette || state.popover || state.chat));
@@ -260,7 +261,9 @@ const mount = (root: HTMLElement, scene: Scene) => {
       scene.scrolls.forEach(([at, note, y], k) => {
         if (t < at && k) return;
         const from = scene.scrolls.slice(0, k).findLast((each) => each[1] === note)?.[2] ?? 0;
-        find(`[data-sheet="mac/${note}"]`)!.style.translate = `0 ${-mix(from, y, spring((t - at) / 1.8))}px`;
+        const by = mix(from, y, spring((t - at) / 1.8));
+        find(`[data-sheet="mac/${note}"]`)!.style.translate = `0 ${-by}px`;
+        if (note === state.active) mac.classList.toggle("scrolled", by > 1);
       });
       draw(float, palette(state.palette) || popover(state.popover) || links(state.links) || chat(state.chat));
       if (state.chat) {

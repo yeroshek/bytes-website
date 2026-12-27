@@ -158,6 +158,10 @@
   background: linear-gradient(var(--bg) 40%, color-mix(in srgb, transparent, var(--bg) 70%));
   backdrop-filter: blur(6px);
 }
+/* In a light theme a line parts it from a note scrolled under it. */
+.scrolled:not(.cards) .bar {
+  box-shadow: 0 0.5px light-dark(color-mix(in srgb, transparent, #000 10%), transparent);
+}
 .bar > i {
   flex: none;
   width: 14px;
