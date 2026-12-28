@@ -1,8 +1,8 @@
 ---
 import "../styles/global.css";
+import Download from "../components/Download.astro";
 import Scene from "../components/Scene.astro";
 import Themes from "../components/Themes.astro";
-import Waitlist from "../components/Waitlist.astro";
 
 const title = "Bytes. Notes and tasks in plain Markdown.";
 const description =
@@ -86,14 +86,14 @@ const questions = [
     <nav aria-label="Bytes" inert>
       <a href="#questions">Questions</a>
       <a href="#top" class="brand"><img src="/icon.svg" alt="" width="28" height="28" />Bytes</a>
-      <a href="#waitlist" class="join">Join the waitlist</a>
+      <a href="#download" class="join">Download</a>
     </nav>
     <main id="top">
       <section class="hero">
         <div class="block words">
           <h1>Meet <span class="script">bytes<i>.</i></span></h1>
           <p>A fast, native app for your Markdown notes and tasks.</p>
-          <Waitlist />
+          <Download />
         </div>
         <Scene name="main" label={shows.main} />
       </section>
@@ -196,10 +196,10 @@ const questions = [
         </div>
       </section>
 
-      <section id="waitlist" class="block night end">
+      <section id="download" class="block night end">
         <div>
-          <h2>Leave your email to try the beta</h2>
-          <Waitlist />
+          <h2>Download Bytes</h2>
+          <Download />
         </div>
         <p class="script" aria-hidden="true">bytes</p>
       </section>

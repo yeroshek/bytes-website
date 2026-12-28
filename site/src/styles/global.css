@@ -103,8 +103,7 @@ a {
   color: inherit;
   text-underline-offset: 3px;
 }
-button,
-input {
+button {
   font: inherit;
   color: inherit;
 }
