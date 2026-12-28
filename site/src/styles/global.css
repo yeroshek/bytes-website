@@ -1,4 +1,5 @@
-@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jost";
+@import "@fontsource/damion";
 
 /* The Bytes theme's own colours (packages/theme/bytes.json in the app). What the scenes show is mixed from
    these six, as the app does. */
@@ -30,12 +31,16 @@
   --canvas: light-dark(#fff, #0b0b0d);
   --ink: light-dark(#0b0b0d, #fafafc);
   --surface: light-dark(#efeff2, #1a1a1d);
-  --red: #dd141f;
+  /* Flat, and the same in every theme. */
+  --red: #d5121e;
+  --yellow: #f9c600;
+  --silver: light-dark(#dcdde1, #2a2a2e);
   --border: color-mix(in srgb, transparent, var(--text) 12%);
-  --gap: clamp(12px, 1.4vw, 24px);
-  --edge: clamp(20px, 4vw, 72px);
+  --gap: clamp(8px, 0.8vw, 14px);
+  --pad: clamp(20px, 2.4vw, 40px);
+  --edge: calc(var(--gap) + var(--pad));
   --between: clamp(64px, 8vw, 128px);
-  --round: 10px;
+  --round: 14px;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 :root[data-picked] {
@@ -43,15 +48,11 @@
   --ink: var(--text);
   --surface: color-mix(in srgb, var(--bg), var(--text) 8%);
 }
-/* A dark studio, whatever the page wears. */
-.studio,
+/* A dark block with the app's night theme, whatever the page wears. */
 .night {
   --canvas: #0b0b0d;
   --ink: #fafafc;
   --surface: #1a1a1d;
-}
-/* And in it the app's night theme. */
-.night {
   --bg: #1a1d32;
   --text: #e2eeff;
   --primary: #4eafe4;
@@ -61,7 +62,6 @@
   color-scheme: dark;
 }
 body,
-.studio,
 .night {
   --muted: color-mix(in srgb, var(--ink), var(--canvas) 38%);
   --rule: color-mix(in srgb, transparent, var(--ink) 18%);
@@ -79,8 +79,9 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 body {
-  margin: 0;
-  font: 17px/1.5 "Instrument Sans Variable", system-ui, sans-serif;
+  max-width: 1680px;
+  margin: 0 auto;
+  font: 17px/1.5 "Jost Variable", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 h1,
@@ -126,9 +127,8 @@ input {
   color: var(--muted);
 }
 
+/* Blocks keep to one line down the page, and words to another inside it. */
 .wide {
-  max-width: 1680px;
-  margin-inline: auto;
   padding-inline: var(--edge);
 }
 .wide > *,
@@ -136,11 +136,40 @@ input {
 .phones > * {
   min-width: 0;
 }
+.block {
+  margin-inline: var(--gap);
+  border-radius: var(--round);
+  overflow: clip;
+}
+.block + .block {
+  margin-top: var(--gap);
+}
+.hero > .block {
+  margin: 0;
+}
+.red {
+  --canvas: var(--red);
+  --ink: #fff;
+  --muted: rgb(255 255 255 / 0.85);
+  background: var(--red);
+  color: #fff;
+}
+.wide:has(.stage) {
+  padding-inline: var(--gap);
+}
 .stage {
   min-width: 0;
   border-radius: var(--round);
   background: var(--surface);
   overflow: clip;
+}
+/* As a car's name is written on its tail. */
+.script {
+  font-family: Damion, cursive;
+  font-weight: 400;
+}
+.stage.yellow {
+  background: var(--yellow);
 }
 /* The app is set in its own font, not the page's. */
 .scene {

@@ -24,20 +24,7 @@ const shows = {
   phone: "On an iPhone a note's row is swiped, search is pulled down, and a task is typed and ticked.",
   share: "A web page is shared to Bytes on an iPhone and becomes a note.",
 };
-/** The five instruments: keys, what they do, the scale, where the needle rests on it (0 to 1), small ticks between numerals. */
-const dials = [
-  ["⌘O", "Open any note", ["A", "F", "K", "P", "U", "Z"], 0.62, 5],
-  ["⌘R", "Schedule a task", ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], 0.5, 2],
-  ["⌘P", "Run any command", ["0", "1", "2", "3", "4", "5", "6", "7", "8"], 0.78, 5],
-  ["⌘⇧C", "Go to any day", ["1", "6", "11", "16", "21", "26", "31"], 0.9, 5],
-  ["⌘J", "Ask Jay", ["0", "½", "1"], 0.86, 4],
-] as const;
-/** A scale runs three quarters of the way round, from lower left to lower right. */
-const turn = (at: number) => at * 270 - 135;
-const spot = (at: number, r: number) => {
-  const a = ((turn(at) - 90) * Math.PI) / 180;
-  return { x: +(100 + r * Math.cos(a)).toFixed(2), y: +(100 + r * Math.sin(a)).toFixed(2) };
-};
+const shortcuts = [["⌘O", "Open any note"], ["⌘P", "Run any command"], ["⌘R", "Schedule a task"], ["⌘⇧C", "Go to any day"], ["⌘J", "Ask Jay"]];
 
 /** What no scene names, each with its mark on a 20 pt square. */
 const more = [
@@ -80,11 +67,6 @@ const questions = [
   ["What does it run on?", "macOS 26 and iOS 26."],
 ];
 
-/** A car's outline from nose to tail. */
-const flyline = "M8 600C2 500 20 440 60 405C110 362 200 362 300 338C345 240 385 120 440 60C480 20 530 8 570 10C690 16 800 105 965 232C984 248 993 290 994 330C996 420 990 520 984 600";
-/** A light the width of the page, thin in the middle and deep at the ends. */
-const lamp = "M0 2C200 12 330 15 600 15S1000 12 1200 2V34C1080 34 1010 24 900 21.500H300C190 24 120 34 0 34Z";
-
 const figures = [
   [".md", "Every note is a plain Markdown file that other apps can open."],
   ["0", "Bytes accounts to create, and no Bytes server your notes pass through."],
@@ -106,35 +88,16 @@ const figures = [
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <nav aria-label="Bytes" class="studio over">
+    <nav aria-label="Bytes" inert>
       <a href="#questions">Questions</a>
-      <a href="#top" class="brand"><img src="/icon.svg" alt="" width="28" height="28" />Bytes</a>
+      <a href="#top" class="brand"><img src="/icon.svg" alt="" width="28" height="28" /><span class="script">Bytes</span></a>
       <a href="#waitlist" class="join">Join the waitlist</a>
     </nav>
     <main id="top">
-      <section class="hero studio">
-        <svg class="line" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="light">
-              <stop offset="0" stop-color="#fff" stop-opacity="0.1" />
-              <stop offset="0.2" stop-color="#fff" stop-opacity="0.6" />
-              <stop offset="0.56" stop-color="#fff" />
-              <stop offset="0.9" stop-color="#fff" stop-opacity="0.75" />
-              <stop offset="1" stop-color="#fff" stop-opacity="0.25" />
-            </linearGradient>
-            <linearGradient id="fade" x2="0" y2="1">
-              <stop offset="0.6" stop-color="#fff" />
-              <stop offset="1" stop-color="#fff" stop-opacity="0" />
-            </linearGradient>
-            <mask id="floor"><rect width="1000" height="600" fill="url(#fade)" /></mask>
-          </defs>
-          <g mask="url(#floor)">
-            <path class="body" d={`${flyline}Z`} />
-            <path d={flyline} />
-          </g>
-        </svg>
-        <div class="words">
-          <h1>Meet Bytes. <span>A fast, native app for your Markdown notes and tasks.</span></h1>
+      <section class="hero">
+        <div class="block red words">
+          <h1>Meet <span class="script">Bytes<i>.</i></span></h1>
+          <p>A fast, native app for your Markdown notes and tasks.</p>
           <Waitlist />
         </div>
         <Scene name="main" label={shows.main} />
@@ -144,7 +107,7 @@ const figures = [
         {figures.map(([figure, means]) => <div><dt>{figure}</dt><dd>{means}</dd></div>)}
       </dl>
 
-      <section class="night close">
+      <section class="block night close">
         <h2>
           Each note is a Markdown file, in a folder you choose.{" "}
           <span>Other apps can open the same files. To link one note to another, type [[ and the first letters of its name.</span>
@@ -174,56 +137,28 @@ const figures = [
 
       <section class="wide pair wide-last">
         <div>
-          <time class="stage paint"><span></span><strong></strong></time>
+          <time class="stage day"><span class="script"></span><strong></strong></time>
           <h2>Every day has its own note, for tasks or a journal. <span>The year at the bottom opens the same day a year ago.</span></h2>
         </div>
         <div class="stage"><Scene name="days" label={shows.days} /></div>
       </section>
 
-      <section class="studio cluster">
-        <h2>Everything in Bytes is a command, and ⌘P lists them all. <span>These five get you through most of a day.</span></h2>
-        <dl data-wakes>
-          {
-            dials.map(([keys, does, scale, rest, small]) => {
-              const steps = (scale.length - 1) * small;
-              return (
-                <div>
-                  <dt>
-                    <svg viewBox="0 0 200 200" aria-hidden="true">
-                      <circle class="rim" cx="100" cy="100" r="98" />
-                      <circle class="face" cx="100" cy="100" r="94" />
-                      {keys === "⌘P" && <path class="red" d={`M${spot(0.875, 86).x} ${spot(0.875, 86).y}A86 86 0 0 1 ${spot(1, 86).x} ${spot(1, 86).y}`} />}
-                      {Array.from({ length: steps + 1 }, (_, i) => (
-                        <path class:list={{ big: i % small === 0 }} d={`M100 ${i % small ? 12 : 10}V${i % small ? 18 : 24}`} transform={`rotate(${turn(i / steps)} 100 100)`} />
-                      ))}
-                      {scale.map((mark, i) => {
-                        const { x, y } = spot(i / (scale.length - 1), 64);
-                        return <text x={x} y={y} class:list={{ word: mark.length > 2 }}>{mark}</text>;
-                      })}
-                      <g class="needle" style={`--at:${turn(rest)}deg`}><path d="M98.2 112 99.2 20h1.600l1 92z" /></g>
-                      <circle class="hub" cx="100" cy="100" r="11" />
-                    </svg>
-                    <kbd>{keys}</kbd>
-                  </dt>
-                  <dd>{does}</dd>
-                </div>
-              );
-            })
-          }
-        </dl>
+      <section class="wide shortcuts">
+        <div>
+          <h2>Everything in Bytes is a command, and ⌘P lists them all. <span>These five get you through most of a day.</span></h2>
+          <dl>
+            {shortcuts.map(([keys, does]) => <div><dt><kbd>{keys}</kbd></dt><dd>{does}</dd></div>)}
+          </dl>
+        </div>
+        <div class="stage yellow"><Scene name="keys" label={shows.keys} /></div>
       </section>
 
-      <section class="wide find">
-        <div class="stage"><Scene name="keys" label={shows.keys} /></div>
-        <h2>⌘O and ⌘P work the same way. <span>Type the first letters of a note or a command, then press ↩.</span></h2>
-      </section>
-
-      <section class="night jay">
+      <section class="block night jay">
         <Scene name="jay" label={shows.jay} />
         <h2>Jay is an AI assistant that can read and edit the notes you have open. <span>Here it sorts an inbox into the other two. It runs on your own OpenRouter key.</span></h2>
       </section>
 
-      <section class="night three">
+      <section class="block night three">
         <div>
           <div class="stage"><Scene name="review" label={shows.review} /></div>
           <h2>Jay edits by suggesting. <span>You accept or reject each change.</span></h2>
@@ -238,7 +173,7 @@ const figures = [
         </div>
       </section>
 
-      <section class="phones">
+      <section class="block red phones">
         <Scene name="phone" label={shows.phone} />
         <h2>The iPhone app opens the same folder, through iCloud Drive. <span>You can share a web page to Bytes to save it as a note.</span></h2>
         <Scene name="share" label={shows.share} />
@@ -270,18 +205,15 @@ const figures = [
         </div>
       </section>
 
-      <section id="waitlist" class="studio end">
+      <section id="waitlist" class="block night end">
         <div>
           <h2>Leave your email to try the beta</h2>
           <Waitlist />
         </div>
-        <div class="tail" data-wakes aria-hidden="true">
-          <svg viewBox="0 0 1200 40" preserveAspectRatio="none"><path d={lamp} /><path d={lamp} /></svg>
-          <p>{[..."BYTES"].map((letter) => <b>{letter}</b>)}</p>
-        </div>
+        <p class="script" aria-hidden="true">Bytes</p>
       </section>
     </main>
-    <footer class="studio">
+    <footer class="wide">
       <span>Bytes © {new Date().getFullYear()}</span>
       <span>
         Photos: {photos.map(([who, page], i) => <>{i ? ", " : ""}<a href={`https://www.flickr.com/photos/${page}`}>{who}</a></>)} (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>)
@@ -298,39 +230,9 @@ const figures = [
   month.textContent = now.toLocaleDateString("en-US", { month: "long" });
   day.textContent = String(now.getDate());
 
-  // Two needles rest on it.
-  const rest = (dial: number, at: number) =>
-    document.querySelectorAll<SVGGElement>(".needle")[dial].style.setProperty("--at", `${at * 270 - 135}deg`);
-  rest(1, ((now.getDay() + 6) % 7) / 6);
-  rest(3, (now.getDate() - 1) / 30);
-
-  // The bar is clear over the first words, and dark while a dark row passes under it.
+  // The bar comes once the first screen, which holds all it does, has gone.
   const nav = document.querySelector("nav")!;
-  new IntersectionObserver(([words]) => nav.classList.toggle("over", words.isIntersecting), { rootMargin: "-64px 0px 0px" })
-    .observe(document.querySelector("h1")!);
-  const under = new Set<Element>();
-  const rows = new IntersectionObserver(
-    (entries) => {
-      entries.forEach(({ isIntersecting, target }) => under[isIntersecting ? "add" : "delete"](target));
-      nav.classList.toggle("studio", under.size > 0);
-    },
-    { rootMargin: "-5% 0px -94%" },
-  );
-  document.querySelectorAll("main > :is(.studio, .night), footer").forEach((row) => rows.observe(row));
-
-  // The needles swing up, and the tail light comes on, when they are first seen.
-  const wakes = new IntersectionObserver(
-    (entries) => entries.forEach(({ isIntersecting, target }) => {
-      if (!isIntersecting) return;
-      target.classList.remove("asleep");
-      wakes.unobserve(target);
-    }),
-    { threshold: 0.4 },
-  );
-  document.querySelectorAll("[data-wakes]").forEach((each) => {
-    each.classList.add("asleep");
-    wakes.observe(each);
-  });
+  new IntersectionObserver(([hero]) => (nav.inert = hero.isIntersecting)).observe(document.querySelector(".hero")!);
 </script>
 
 <style>
@@ -343,14 +245,11 @@ const figures = [
     align-items: center;
     height: 64px;
     padding: 0 var(--edge);
-    background: color-mix(in srgb, transparent, var(--canvas) 82%);
-    backdrop-filter: blur(20px);
-    color: var(--ink);
-    transition: background 0.25s, color 0.25s;
+    background: var(--canvas);
+    transition: opacity 0.25s;
   }
-  nav.over {
-    background: none;
-    backdrop-filter: none;
+  nav[inert] {
+    opacity: 0;
   }
   nav a {
     justify-self: start;
@@ -361,71 +260,59 @@ const figures = [
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 20px;
+    font-size: 28px;
+    line-height: 1;
   }
   nav .join {
     justify-self: end;
     padding: 8px 18px;
     border-radius: 6px;
-    background: color-mix(in srgb, transparent, var(--ink) 14%);
+    background: var(--ink);
+    color: var(--canvas);
   }
 
-  /* One line of light over the Mac and down to the iPhone: a car's roof, seen in a dark studio. */
+  /* Three blocks: the words, the Mac, the iPhone. */
   .hero {
-    position: relative;
-    overflow: clip;
-    background: radial-gradient(70% 60% at 56% 100%, #26262b, transparent), var(--canvas);
-  }
-  .line {
-    display: block;
-    width: 100%;
-    animation: drawn 1.6s cubic-bezier(0.4, 0, 0.1, 1);
-  }
-  .line path {
-    fill: none;
-    stroke: url(#light);
-    stroke-width: 2;
-    vector-effect: non-scaling-stroke;
-  }
-  .line .body {
-    fill: rgb(255 255 255 / 0.035);
-    stroke: none;
-  }
-  @keyframes drawn {
-    from {
-      clip-path: inset(-10% 100% 0 0);
-    }
-    to {
-      clip-path: inset(-10% 0 0 0);
-    }
+    display: grid;
+    gap: var(--gap);
+    margin: var(--gap) var(--gap) 0;
   }
   .hero :global(.side) {
-    overflow: visible;
-    border-radius: 0;
-    background: none;
+    background: var(--silver);
+  }
+  .hero :global(.side:has(.phone)) {
+    background: var(--yellow);
   }
   .words {
     display: grid;
-    gap: 32px;
-    padding: 104px var(--edge) 24px;
-  }
-  /* The line passes behind the form. */
-  .words :global(input) {
-    background: var(--canvas);
+    align-content: space-between;
+    gap: 36px;
+    container-type: inline-size;
+    padding: var(--pad);
   }
   h1 {
-    font-size: clamp(46px, 5vw, 92px);
+    font-size: min(17cqw, 60px);
     font-weight: 400;
-    line-height: 1.04;
-    letter-spacing: -0.03em;
+    line-height: 1;
+    letter-spacing: -0.02em;
   }
-  h1 span {
+  h1 .script {
+    color: inherit;
     display: block;
-    max-width: 17em;
-    margin-top: 0.7em;
-    font-size: clamp(19px, 1.55vw, 27px);
-    line-height: 1.35;
-    letter-spacing: -0.005em;
+    margin: 0.02em 0 0 -0.04em;
+    font-size: 2.5em;
+    line-height: 0.95;
+    letter-spacing: 0;
+  }
+  /* The script leaves room for the next letter. */
+  h1 i {
+    margin-left: -0.13em;
+    font-style: normal;
+  }
+  .words > p {
+    align-self: end;
+    font-size: clamp(20px, 1.7vw, 27px);
+    line-height: 1.25;
   }
 
   .figures {
@@ -449,13 +336,12 @@ const figures = [
     display: grid;
     grid-template-rows: auto 1fr;
     min-height: 620px;
-    overflow: clip;
   }
   .close h2 {
     position: relative;
     z-index: 2;
     max-width: 25em;
-    padding: var(--between) var(--edge) 0;
+    padding: var(--pad) var(--pad) 0;
   }
   .close :global(.scene) {
     position: relative;
@@ -488,7 +374,6 @@ const figures = [
 
   /* Said large, where a sentence has a dark row to itself. */
   .close h2,
-  .cluster h2,
   .jay h2 {
     font-size: clamp(25px, 2.9vw, 46px);
     line-height: 1.18;
@@ -506,155 +391,79 @@ const figures = [
     align-items: start;
   }
   .stage + h2 {
-    padding: 20px 12px 0 0;
+    padding: 20px var(--pad) 0;
   }
-  .choose > .stage + h2 {
-    padding-top: 0;
+  .choose > .stage + h2,
+  .choose > div:last-child {
+    padding: 0 var(--pad);
   }
   .choose :global(.themes) {
     margin-top: 24px;
   }
 
-  /* The day on a door: a start number on red. */
-  .paint {
-    position: relative;
+  /* The day, as large as its block. */
+  .day {
     display: grid;
-    place-items: center;
+    align-content: space-between;
     min-height: 340px;
-    background: linear-gradient(172deg, #ee3a35, var(--red) 34%, #b80c16);
-    color: #fff;
+    padding: var(--pad);
+    container-type: inline-size;
+    background: var(--primary);
+    color: var(--on-primary);
   }
-  .paint span {
-    position: absolute;
-    left: 24px;
-    top: 20px;
-    font-size: 20px;
+  .day span {
+    font-size: clamp(38px, 15cqw, 60px);
+    line-height: 1.1;
   }
-  .paint strong {
-    display: grid;
-    place-items: center;
-    width: min(72%, 380px);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: #fff;
-    color: #0b0b0d;
-    font-size: clamp(110px, 12.500vw, 210px);
-    font-weight: 700;
-    line-height: 1;
+  .day strong {
+    margin-left: -0.02em;
+    font-size: min(74cqw, 44svh);
+    font-weight: 500;
+    line-height: 0.8;
     letter-spacing: -0.05em;
-    text-indent: -0.05em;
   }
 
-  /* Five round instruments, the largest in the middle. */
-  .cluster {
+  .shortcuts {
     display: grid;
-    align-content: center;
-    gap: clamp(32px, 6svh, 64px);
-    margin-top: var(--between);
-    padding: var(--between) var(--edge);
+    gap: 40px var(--gap);
+    padding-block: var(--between);
   }
-  .cluster h2 {
-    max-width: 25em;
+  .shortcuts > div:first-child {
+    padding-inline: var(--pad);
   }
-  .cluster dl {
+  .shortcuts dl {
+    margin-top: 32px;
+  }
+  .shortcuts dl > div {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 28px 16px;
-    text-align: center;
+    grid-template-columns: 4.5em 1fr;
+    align-items: baseline;
+    padding: 12px 0;
+    border-top: 1px solid var(--rule);
+    font-size: 19px;
   }
-  .cluster dl > :nth-child(3) {
-    order: -1;
-    grid-column: 1 / -1;
-  }
-  .cluster dt {
-    position: relative;
-    container-type: inline-size;
-  }
-  .cluster svg {
-    display: block;
-    width: 100%;
-  }
-  .rim {
-    fill: #050506;
-    stroke: #77777d;
-    stroke-width: 1.4;
-  }
-  .face {
-    fill: #101013;
-  }
-  .cluster path {
-    fill: none;
-    stroke: #a9a9b0;
-    stroke-width: 1;
-  }
-  .cluster .big {
-    stroke: #fff;
-    stroke-width: 2.2;
-  }
-  .cluster .red {
-    stroke: var(--red);
-    stroke-width: 7;
-  }
-  .cluster text {
-    fill: #fff;
-    font-size: 17px;
-    text-anchor: middle;
-    dominant-baseline: central;
-  }
-  .cluster .word {
-    font-size: 13px;
-  }
-  .needle {
-    transform: rotate(var(--at));
-    transform-origin: 100px 100px;
-    transition: transform 1.4s cubic-bezier(0.3, 1.25, 0.5, 1);
-  }
-  .asleep .needle {
-    transform: rotate(-135deg);
-  }
-  .cluster .needle path {
-    fill: var(--red);
-    stroke: none;
-  }
-  .hub {
-    fill: #1d1d21;
-    stroke: #3c3c42;
+  .shortcuts dl > :last-child {
+    border-bottom: 1px solid var(--rule);
   }
   kbd {
-    position: absolute;
-    inset: auto 0 9%;
     font: inherit;
-    font-size: 11cqw;
-    line-height: 1;
-  }
-  .cluster dd {
-    margin-top: 14px;
-  }
-
-  .find {
-    padding-top: var(--between);
+    font-weight: 500;
   }
 
   .jay {
     display: grid;
-    overflow: clip;
-    margin-top: var(--between);
-    padding: 24px var(--edge) 0;
+    padding: 24px var(--pad) var(--pad);
   }
   .jay h2 {
     max-width: 25em;
   }
   .three {
-    padding: var(--between) var(--edge);
+    padding: var(--gap) var(--gap) var(--pad);
   }
 
-  /* Painted in the theme's own colour. */
   .phones {
     display: grid;
     align-items: center;
-    overflow: clip;
-    background: linear-gradient(174deg, color-mix(in srgb, var(--primary), #fff 16%), var(--primary) 40%, color-mix(in srgb, var(--primary), #000 22%));
-    color: var(--on-primary);
   }
   .phones h2 {
     padding: 48px 24px 0;
@@ -728,49 +537,24 @@ const figures = [
 
   .end {
     display: grid;
-    gap: clamp(56px, 12svh, 130px);
-    padding-top: var(--between);
-    overflow: clip;
+    gap: 40px;
+    padding: var(--pad);
   }
-  .end > div:first-child {
+  .end > div {
     display: grid;
-    gap: 24px;
-    padding: 0 var(--edge);
+    align-content: start;
+    gap: 28px;
   }
   .end h2 {
-    font-size: clamp(32px, 4vw, 64px);
+    font-size: clamp(30px, 3.4vw, 54px);
     line-height: 1.1;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
   }
-  /* The light across the back of the car, and the name under it. */
-  .tail svg {
-    display: block;
-    width: 100%;
-    height: clamp(26px, 3vw, 44px);
-    overflow: visible;
-    transition: clip-path 1.2s cubic-bezier(0.4, 0, 0.1, 1);
-    clip-path: inset(-120px 0);
-  }
-  .asleep svg {
-    clip-path: inset(-120px 50%);
-  }
-  .tail path {
-    fill: #ff2a2a;
-  }
-  .tail path:first-child {
-    fill: var(--red);
-    filter: blur(22px);
-  }
-  .tail p {
-    display: flex;
-    justify-content: center;
-    gap: clamp(26px, 5.500vw, 88px);
-    padding: clamp(20px, 2.500vw, 36px) 0 clamp(36px, 5vw, 72px);
-  }
-  .tail b {
-    font-size: clamp(20px, 2.200vw, 34px);
-    font-weight: 600;
-    line-height: 1;
+  .end > .script {
+    align-self: end;
+    font-size: clamp(130px, 23vw, 380px);
+    line-height: 1.08;
+    text-align: right;
   }
   footer {
     display: flex;
@@ -792,33 +576,6 @@ const figures = [
       grid-template-columns: auto 1fr;
     }
   }
-  @media (max-width: 899px) {
-    .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      padding-bottom: 48px;
-    }
-    .words {
-      order: -1;
-    }
-    /* The line stands over the Mac's window alone, shown whole. */
-    .line {
-      height: min(60vw, 420px);
-      margin: 8px 0 max(-42vw, -294px);
-    }
-    .hero :global(.scene) {
-      position: relative;
-      gap: 40px;
-    }
-    .hero :global(.fit) {
-      --fit: min(100cqw - 40px, 560px);
-      margin: 0;
-    }
-    .hero :global(.side:has(.phone) > .fit) {
-      --fit: min(58cqw, 300px);
-      margin: 0;
-    }
-  }
   @media (min-width: 900px) {
     /* A row and the bar over it fill the window, whatever its height; a scene has what its row's words leave. */
     main {
@@ -833,51 +590,27 @@ const figures = [
     }
 
     .hero {
-      /* What the Mac's window may take: the line stands over it by a fifth. */
-      --mac: min((100svh - 108px) / 1.22, 44vw * 800 / 680, 860px);
-      height: 100svh;
-      min-height: 560px;
+      --row: clamp(520px, 100svh - var(--gap) * 2, 960px);
+      --room: calc(var(--row) - var(--air));
+      grid-template-columns: 27fr 73fr;
+      height: var(--row);
     }
-    .line {
-      position: absolute;
-      bottom: 40px;
-      height: calc(var(--mac) * 1.22);
-    }
-    .words {
-      position: absolute;
-      inset: 64px 67% 40px 0;
-      grid-template-rows: 1fr calc(var(--mac) * 0.4);
-      gap: 0;
-      padding: 0 0 0 var(--edge);
-    }
-    h1 {
-      align-self: end;
-      padding-bottom: calc(var(--mac) * 0.17);
-    }
-    .hero :global(.scene) {
-      position: absolute;
-      inset: auto 0 40px 33%;
-      grid-template-columns: 47fr 20fr;
-      gap: 0;
-    }
-    .hero :global(.side) {
-      place-items: end center;
+    /* The phone at two thirds of the Mac's scale. */
+    .hero :global(.both) {
+      grid-template-columns: 680fr 280fr;
     }
     .hero :global(.fit) {
-      --fit: calc(var(--mac) * var(--w) / var(--h));
-      margin: 0;
+      --fit: min(100cqw - 32px, var(--room) * var(--w) / var(--h));
     }
     .hero :global(.side:has(.phone) > .fit) {
-      --fit: calc(var(--mac) * 0.72 * var(--w) / var(--h));
-      margin: 0;
+      --fit: min(100cqw - 28px, var(--room) * 0.72 * var(--w) / var(--h));
     }
 
     .figures {
       grid-template-columns: repeat(3, 1fr);
     }
     .close {
-      height: 100svh;
-      max-height: 1000px;
+      height: var(--row);
     }
     .choose {
       --stage: calc(var(--row) - 190px);
@@ -893,37 +626,11 @@ const figures = [
     .wide-last {
       grid-template-columns: 4fr 8fr;
     }
-    .cluster {
-      min-height: min(100svh, 900px);
-    }
-    /* They overlap as in the car, sharing a middle. */
-    .cluster dl {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    .cluster dl > div {
-      width: 19%;
-      margin-inline: -0.8%;
-      max-width: 270px;
-    }
-    .cluster dl > :nth-child(even) {
-      z-index: 1;
-      width: 23%;
-      max-width: 330px;
-    }
-    .cluster dl > :nth-child(3) {
-      z-index: 2;
-      order: 0;
-      width: 31%;
-      max-width: 440px;
-    }
-    .cluster dl {
-      gap: 0;
+    .shortcuts {
+      grid-template-columns: 4fr 8fr;
     }
     .jay {
-      --room: calc(100svh - 270px);
-      min-height: min(100svh, 1000px);
+      --room: calc(var(--row) - 230px);
     }
     .three {
       --stage: clamp(420px, 72svh, 620px);
@@ -943,18 +650,8 @@ const figures = [
     .questions {
       grid-template-columns: 4fr 8fr;
     }
-    .end > div:first-child {
-      grid-template-columns: 1fr minmax(0, 430px);
-      align-items: start;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .line {
-      animation: none;
-    }
-    .needle,
-    .tail svg {
-      transition: none;
+    .end {
+      grid-template-columns: 5fr 7fr;
     }
   }
 </style>
