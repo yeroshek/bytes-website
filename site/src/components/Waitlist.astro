@@ -67,9 +67,17 @@ const action = import.meta.env.PUBLIC_WAITLIST_URL;
     position: absolute;
     clip-path: inset(50%);
   }
+  /* One row on a phone too. */
   @media (max-width: 480px) {
+    label {
+      flex-basis: 150px;
+    }
+    input {
+      padding: 0 12px;
+    }
     button {
-      flex: 1 0 100%;
+      padding: 0 14px;
+      font-size: 16px;
     }
   }
 </style>

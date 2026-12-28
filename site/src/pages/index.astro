@@ -85,12 +85,12 @@ const questions = [
   <body>
     <nav aria-label="Bytes" inert>
       <a href="#questions">Questions</a>
-      <a href="#top" class="brand"><img src="/icon.svg" alt="" width="28" height="28" /><span class="script">bytes</span></a>
+      <a href="#top" class="brand"><img src="/icon.svg" alt="" width="28" height="28" />Bytes</a>
       <a href="#waitlist" class="join">Join the waitlist</a>
     </nav>
     <main id="top">
       <section class="hero">
-        <div class="block red words">
+        <div class="block words">
           <h1>Meet <span class="script">bytes<i>.</i></span></h1>
           <p>A fast, native app for your Markdown notes and tasks.</p>
           <Waitlist />
@@ -127,8 +127,8 @@ const questions = [
       </section>
 
       <section class="wide pair wide-last">
-        <div>
-          <time class="stage day"><span class="script"></span><strong></strong></time>
+        <div class="stage day">
+          <time><span class="script"></span><strong></strong></time>
           <h2>Every day has its own note, for tasks or a journal. <span>The year at the bottom opens the same day a year ago.</span></h2>
         </div>
         <div class="stage"><Scene name="days" label={shows.days} /></div>
@@ -141,7 +141,7 @@ const questions = [
             {shortcuts.map(([keys, does]) => <div><dt><kbd>{keys}</kbd></dt><dd>{does}</dd></div>)}
           </dl>
         </div>
-        <div class="stage yellow"><Scene name="keys" label={shows.keys} /></div>
+        <div class="stage"><Scene name="keys" label={shows.keys} /></div>
       </section>
 
       <section class="block night jay">
@@ -164,7 +164,7 @@ const questions = [
         </div>
       </section>
 
-      <section class="block red phones">
+      <section class="block yellow phones">
         <Scene name="phone" label={shows.phone} />
         <h2>The iPhone app opens the same folder, through iCloud Drive. <span>You can share a web page to Bytes to save it as a note.</span></h2>
         <Scene name="share" label={shows.share} />
@@ -251,8 +251,8 @@ const questions = [
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 28px;
-    line-height: 1;
+    font-size: 18px;
+    font-weight: 500;
   }
   nav .join {
     justify-self: end;
@@ -269,30 +269,28 @@ const questions = [
     margin: var(--gap) var(--gap) 0;
   }
   .hero :global(.side) {
-    background: var(--silver);
+    background: var(--primary);
   }
   .hero :global(.side:has(.phone)) {
-    background: var(--yellow);
+    background: var(--warning);
   }
   .words {
     display: grid;
     align-content: space-between;
-    gap: 36px;
-    container-type: inline-size;
+    gap: 20px;
     padding: var(--pad);
+    background: var(--surface);
   }
   h1 {
-    font-size: min(17cqw, 60px);
-    font-weight: 400;
-    line-height: 1;
-    letter-spacing: -0.02em;
+    font-size: clamp(30px, 2.7vw, 42px);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
   }
   h1 .script {
-    color: inherit;
-    display: block;
-    margin: 0.02em 0 0 -0.04em;
-    font-size: 2.5em;
-    line-height: 0.95;
+    color: var(--primary);
+    font-size: 1.75em;
+    line-height: 0.7;
     letter-spacing: 0;
   }
   /* The script leaves room for the next letter. */
@@ -301,9 +299,10 @@ const questions = [
     font-style: normal;
   }
   .words > p {
-    align-self: end;
-    font-size: clamp(20px, 1.7vw, 27px);
-    line-height: 1.25;
+    font-size: clamp(18px, 1.6vw, 25px);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.012em;
   }
 
   /* The window from up close, lying down and going off into the dark. */
@@ -350,8 +349,8 @@ const questions = [
   /* Said large, where a sentence has a dark row to itself. */
   .close h2,
   .jay h2 {
-    font-size: clamp(25px, 2.9vw, 46px);
-    line-height: 1.18;
+    font-size: clamp(23px, 2.4vw, 38px);
+    line-height: 1.2;
     letter-spacing: -0.02em;
   }
 
@@ -376,26 +375,33 @@ const questions = [
     margin-top: 24px;
   }
 
-  /* The day, as large as its block. */
   .day {
-    display: grid;
-    align-content: space-between;
-    min-height: 340px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
     padding: var(--pad);
     container-type: inline-size;
     background: var(--primary);
     color: var(--on-primary);
   }
-  .day span {
-    font-size: clamp(38px, 15cqw, 60px);
+  .day h2 span {
+    color: inherit;
+    opacity: 0.8;
+  }
+  time {
+    display: grid;
+  }
+  time span {
+    font-size: clamp(36px, 14cqw, 56px);
     line-height: 1.1;
   }
-  .day strong {
-    margin-left: -0.02em;
-    font-size: min(74cqw, 44svh);
-    font-weight: 500;
-    line-height: 0.8;
-    letter-spacing: -0.05em;
+  time strong {
+    margin-left: -0.05em;
+    font-size: min(64cqw, 34svh);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.06em;
   }
 
   .shortcuts {
@@ -521,11 +527,12 @@ const questions = [
     gap: 28px;
   }
   .end h2 {
-    font-size: clamp(30px, 3.4vw, 54px);
+    font-size: clamp(28px, 2.8vw, 44px);
     line-height: 1.1;
     letter-spacing: -0.02em;
   }
   .end > .script {
+    color: var(--primary);
     align-self: end;
     font-size: clamp(130px, 23vw, 380px);
     line-height: 1.08;
@@ -551,6 +558,12 @@ const questions = [
       grid-template-columns: auto 1fr;
     }
   }
+  @media (max-width: 899px) {
+    /* The app comes into the first screen. */
+    .hero {
+      --air: 56px;
+    }
+  }
   @media (min-width: 900px) {
     /* A row and the bar over it fill the window, whatever its height; a scene has what its row's words leave. */
     main {
@@ -569,6 +582,16 @@ const questions = [
       --room: calc(var(--row) - var(--air));
       grid-template-columns: 27fr 73fr;
       height: var(--row);
+    }
+    /* The name stands over the rest. */
+    .words {
+      grid-template-rows: 1fr auto auto;
+    }
+    h1 .script {
+      display: block;
+      margin: 0.12em 0 0 -0.03em;
+      font-size: min(2.9em, 9vw);
+      line-height: 0.95;
     }
     /* The phone at two thirds of the Mac's scale. */
     .hero :global(.both) {

@@ -1,4 +1,3 @@
-@import "@fontsource-variable/jost";
 @import "@fontsource/damion";
 
 /* The Bytes theme's own colours (packages/theme/bytes.json in the app). What the scenes show is mixed from
@@ -26,44 +25,34 @@
 :root[data-scheme="dark"] {
   color-scheme: dark;
 }
-/* The page is white or black round the app, until a theme picked on it colours both. */
+/* The page, and the blocks on it, are mixed from the same colours as the app. */
 :root {
-  --canvas: light-dark(#fff, #0b0b0d);
-  --ink: light-dark(#0b0b0d, #fafafc);
-  --surface: light-dark(#efeff2, #1a1a1d);
-  /* Flat, and the same in every theme. */
-  --red: #d5121e;
-  --yellow: #f9c600;
-  --silver: light-dark(#dcdde1, #2a2a2e);
+  --canvas: light-dark(var(--bg), color-mix(in srgb, var(--bg), #000 62%));
+  --surface: light-dark(color-mix(in srgb, var(--bg), var(--text) 8%), color-mix(in srgb, var(--bg), #000 32%));
   --border: color-mix(in srgb, transparent, var(--text) 12%);
-  --gap: clamp(8px, 0.8vw, 14px);
+  --gap: clamp(6px, 0.8vw, 14px);
   --pad: clamp(20px, 2.4vw, 40px);
   --edge: calc(var(--gap) + var(--pad));
   --between: clamp(64px, 8vw, 128px);
   --round: 14px;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
-:root[data-picked] {
-  --canvas: var(--bg);
-  --ink: var(--text);
-  --surface: color-mix(in srgb, var(--bg), var(--text) 8%);
-}
-/* A dark block with the app's night theme, whatever the page wears. */
+/* The night theme, whatever the page wears. */
 .night {
-  --canvas: #0b0b0d;
-  --ink: #fafafc;
-  --surface: #1a1a1d;
+  color-scheme: dark;
   --bg: #1a1d32;
   --text: #e2eeff;
   --primary: #4eafe4;
   --on-primary: #1a1d32;
   --warning: #ffbc27;
   --agent: #bcade0;
-  color-scheme: dark;
+  --canvas: color-mix(in srgb, var(--bg), #000 45%);
+  --surface: color-mix(in srgb, var(--bg), #000 20%);
 }
 body,
 .night {
-  --muted: color-mix(in srgb, var(--ink), var(--canvas) 38%);
+  --ink: var(--text);
+  --muted: color-mix(in srgb, var(--ink), var(--canvas) 30%);
   --rule: color-mix(in srgb, transparent, var(--ink) 18%);
   background: var(--canvas);
   color: var(--ink);
@@ -81,7 +70,7 @@ html {
 body {
   max-width: 1680px;
   margin: 0 auto;
-  font: 17px/1.5 "Jost Variable", system-ui, sans-serif;
+  font: 17px/1.55 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 h1,
@@ -98,10 +87,10 @@ ul {
 }
 /* A heading and what follows from it are one sentence, the second part quieter. */
 h2 {
-  font-size: clamp(21px, 1.9vw, 30px);
-  line-height: 1.28;
+  font-size: clamp(20px, 1.6vw, 25px);
+  line-height: 1.3;
   letter-spacing: -0.012em;
-  font-weight: 400;
+  font-weight: 500;
   text-wrap: pretty;
 }
 :is(h1, h2) span {
@@ -147,13 +136,6 @@ input {
 .hero > .block {
   margin: 0;
 }
-.red {
-  --canvas: var(--red);
-  --ink: #fff;
-  --muted: rgb(255 255 255 / 0.85);
-  background: var(--red);
-  color: #fff;
-}
 .wide:has(.stage) {
   padding-inline: var(--gap);
 }
@@ -168,12 +150,11 @@ input {
   font-family: Damion, cursive;
   font-weight: 400;
 }
-.stage.yellow {
-  background: var(--yellow);
-}
-/* The app is set in its own font, not the page's. */
-.scene {
-  font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+/* The app's yellow, flat. */
+.yellow {
+  --ink: color-mix(in srgb, var(--warning), #000 82%);
+  background: var(--warning);
+  color: var(--ink);
 }
 @media (prefers-reduced-motion: reduce) {
   html {
