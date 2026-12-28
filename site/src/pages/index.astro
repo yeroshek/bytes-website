@@ -67,11 +67,6 @@ const questions = [
   ["What does it run on?", "macOS 26 and iOS 26."],
 ];
 
-const figures = [
-  [".md", "Every note is a plain Markdown file that other apps can open."],
-  ["0", "Bytes accounts to create, and no Bytes server your notes pass through."],
-  ["2", "Native apps, for Mac and iPhone, on the same folder."],
-];
 ---
 
 <!doctype html>
@@ -90,22 +85,18 @@ const figures = [
   <body>
     <nav aria-label="Bytes" inert>
       <a href="#questions">Questions</a>
-      <a href="#top" class="brand"><img src="/icon.svg" alt="" width="28" height="28" /><span class="script">Bytes</span></a>
+      <a href="#top" class="brand"><img src="/icon.svg" alt="" width="28" height="28" /><span class="script">bytes</span></a>
       <a href="#waitlist" class="join">Join the waitlist</a>
     </nav>
     <main id="top">
       <section class="hero">
         <div class="block red words">
-          <h1>Meet <span class="script">Bytes<i>.</i></span></h1>
+          <h1>Meet <span class="script">bytes<i>.</i></span></h1>
           <p>A fast, native app for your Markdown notes and tasks.</p>
           <Waitlist />
         </div>
         <Scene name="main" label={shows.main} />
       </section>
-
-      <dl class="figures wide">
-        {figures.map(([figure, means]) => <div><dt>{figure}</dt><dd>{means}</dd></div>)}
-      </dl>
 
       <section class="block night close">
         <h2>
@@ -210,7 +201,7 @@ const figures = [
           <h2>Leave your email to try the beta</h2>
           <Waitlist />
         </div>
-        <p class="script" aria-hidden="true">Bytes</p>
+        <p class="script" aria-hidden="true">bytes</p>
       </section>
     </main>
     <footer class="wide">
@@ -313,22 +304,6 @@ const figures = [
     align-self: end;
     font-size: clamp(20px, 1.7vw, 27px);
     line-height: 1.25;
-  }
-
-  .figures {
-    display: grid;
-    gap: 36px;
-    padding-block: var(--between);
-  }
-  .figures dt {
-    font-size: clamp(52px, 6.200vw, 104px);
-    line-height: 1.1;
-    letter-spacing: -0.035em;
-  }
-  .figures dd {
-    max-width: 19em;
-    margin-top: 8px;
-    color: var(--muted);
   }
 
   /* The window from up close, lying down and going off into the dark. */
@@ -606,9 +581,6 @@ const figures = [
       --fit: min(100cqw - 28px, var(--room) * 0.72 * var(--w) / var(--h));
     }
 
-    .figures {
-      grid-template-columns: repeat(3, 1fr);
-    }
     .close {
       height: var(--row);
     }

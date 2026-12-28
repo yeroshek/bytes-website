@@ -141,7 +141,7 @@ input {
   border-radius: var(--round);
   overflow: clip;
 }
-.block + .block {
+:is(.block, .hero) + .block {
   margin-top: var(--gap);
 }
 .hero > .block {
