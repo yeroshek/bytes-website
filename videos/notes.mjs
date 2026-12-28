@@ -83,6 +83,7 @@ const drawn = (page) => page.evaluate(() => {
   }
   copy.querySelectorAll("img.cm-widgetBuffer, span:empty:not([class])").forEach((el) => el.remove());
   copy.querySelectorAll("*").forEach((el) => ["contenteditable", "role", "aria-checked", "aria-label", "tabindex", "title"].forEach((name) => el.removeAttribute(name)));
+  copy.querySelectorAll("img").forEach((el) => (el.loading = "lazy"));
   copy.querySelectorAll('[style=""]').forEach((el) => el.removeAttribute("style"));
   return [...copy.children].map((line) => line.outerHTML);
 });

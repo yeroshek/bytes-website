@@ -321,6 +321,8 @@ const mounted = Object.fromEntries(
       new IntersectionObserver(([entry]) => {
         cancelAnimationFrame(frame);
         if (!entry.isIntersecting) return;
+        // The photos of a note it opens later start loading now, so they are there by then.
+        root.querySelectorAll("img").forEach((img) => (img.loading = "eager"));
         last = performance.now();
         frame = requestAnimationFrame(step);
       }).observe(root);

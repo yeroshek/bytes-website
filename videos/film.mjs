@@ -42,6 +42,8 @@ const open = async () => {
     reducedMotion: "reduce", // the page leaves the clock to us
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  // The page's photos wait to be scrolled to; a film needs them from the start.
+  await page.evaluate(() => Promise.all([...document.images].map((img) => ((img.loading = "eager"), img.decode()))));
   // The scene alone, filling 16:9, its window whole.
   await page.evaluate(([name, height, card]) => {
     const [title, line] = ["h1", ".words > p"].map((each) => document.querySelector(each));
