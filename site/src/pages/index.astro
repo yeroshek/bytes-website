@@ -304,13 +304,19 @@ const figures = [
   rest(1, ((now.getDay() + 6) % 7) / 6);
   rest(3, (now.getDate() - 1) / 30);
 
-  // The bar is clear over the first words, and dark as long as the first screen is behind it.
+  // The bar is clear over the first words, and dark while a dark row passes under it.
   const nav = document.querySelector("nav")!;
-  const wears = (name: string, over: string) =>
-    new IntersectionObserver(([it]) => nav.classList.toggle(name, it.isIntersecting), { rootMargin: "-64px 0px 0px" })
-      .observe(document.querySelector(over)!);
-  wears("over", "h1");
-  wears("studio", ".hero");
+  new IntersectionObserver(([words]) => nav.classList.toggle("over", words.isIntersecting), { rootMargin: "-64px 0px 0px" })
+    .observe(document.querySelector("h1")!);
+  const under = new Set<Element>();
+  const rows = new IntersectionObserver(
+    (entries) => {
+      entries.forEach(({ isIntersecting, target }) => under[isIntersecting ? "add" : "delete"](target));
+      nav.classList.toggle("studio", under.size > 0);
+    },
+    { rootMargin: "0px 0px -99%" },
+  );
+  document.querySelectorAll("main > :is(.studio, .night), footer").forEach((row) => rows.observe(row));
 
   // The needles swing up, and the tail light comes on, when they are first seen.
   const wakes = new IntersectionObserver(
