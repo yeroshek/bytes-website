@@ -20,7 +20,6 @@
 .both > .side {
   overflow: clip;
   border-radius: var(--round);
-  background: var(--sky);
 }
 /* No taller than the page has `--room` for. As wide as the tile allows, never so small the text can't be read: a narrow tile looks at a part of it. */
 .fit {
@@ -31,7 +30,7 @@
   );
   width: var(--fit);
   height: calc(var(--fit) * var(--h) / var(--w));
-  margin: calc(var(--air, 104px) * 0.42) 0 calc(var(--air, 104px) * 0.58);
+  margin-block: calc(var(--air, 88px) / 2);
 }
 /* A tablet's tile is near enough a window's width to show all of it. */
 @container (min-width: 540px) {
@@ -41,7 +40,6 @@
 }
 .side:has(.phone) > .fit {
   --fit: min(100cqw - 72px, 320px, var(--room, 999px) * var(--w) / var(--h));
-  margin-block: calc(var(--air, 88px) / 2);
 }
 .twin {
   --bytes-bg: var(--bg);
@@ -126,7 +124,7 @@
   border-radius: 16px;
   box-shadow:
     0 0 0 0.5px rgb(0 0 0 / 0.25),
-    0 36px 80px -20px rgb(0 0 0 / 0.45);
+    0 24px 48px -24px rgb(16 40 80 / 0.4);
 }
 /* Under an open palette the window dims, all but its glass. */
 .mac::after {
@@ -814,8 +812,7 @@ ul.said {
   box-shadow:
     0 0 0 11px #0b0b0c,
     0 0 0 14px #6e6c6a,
-    0 0 0 15px #2a2928,
-    0 44px 80px -10px rgb(0 0 0 / 0.5);
+    0 0 0 15px #2a2928;
 }
 .status-bar {
   position: relative;

@@ -1,5 +1,7 @@
-/* The Bytes theme's own colours (packages/theme/bytes.json in the app). Everything else is mixed from
-   these six, as the app does, so a theme picked on the page recolours all of it. */
+@import "@fontsource/damion";
+
+/* The Bytes theme's own colours (packages/theme/bytes.json in the app). What the scenes show is mixed from
+   these six, as the app does. */
 :root {
   color-scheme: light;
   --bg: #fffaee;
@@ -8,10 +10,9 @@
   --on-primary: #ffffff;
   --warning: #ffbb00;
   --agent: #38326b;
-  --shade: var(--text) 8%;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
+  :root:not([data-picked]) {
     color-scheme: dark;
     --bg: #1a1d32;
     --text: #e2eeff;
@@ -19,43 +20,62 @@
     --on-primary: #1a1d32;
     --warning: #ffbc27;
     --agent: #bcade0;
-    --shade: #000 32%;
   }
 }
 :root[data-scheme="dark"] {
   color-scheme: dark;
-  --shade: #000 32%;
 }
+/* The page is white, its words the app's night blue and its quiet blocks a tint of the app's blue: a grey mixed
+   from cream and brown looks dirty at this size. A theme picked on the page brings its own ground and words. */
 :root {
-  /* The page, the tiles on it, and in them the app, which has --bg. */
-  --page: var(--bg);
-  --ground: color-mix(in srgb, var(--bg), var(--shade));
-  --muted: color-mix(in srgb, var(--text), var(--bg) 25%);
+  --canvas: light-dark(#fff, color-mix(in srgb, var(--bg), #000 62%));
+  --ink: light-dark(#1a1d32, var(--text));
+  --surface: light-dark(color-mix(in srgb, var(--canvas), var(--primary) 12%), color-mix(in srgb, var(--bg), #000 32%));
   --border: color-mix(in srgb, transparent, var(--text) 12%);
-  --code: color-mix(in srgb, transparent, var(--text) 6%);
-  --gap: 6px;
+  --gap: clamp(6px, 0.8vw, 14px);
+  --pad: clamp(20px, 2.4vw, 40px);
+  --edge: calc(var(--gap) + var(--pad));
+  --between: clamp(64px, 8vw, 128px);
   --round: 14px;
-  --pad: clamp(24px, 4vw, 56px);
-  --sky:
-    radial-gradient(80% 75% at 104% 108%, color-mix(in srgb, var(--warning), var(--bg) 45%), transparent),
-    radial-gradient(80% 80% at 15% 0%, color-mix(in srgb, var(--primary), var(--bg) 30%), transparent),
-    color-mix(in srgb, var(--primary), var(--bg) 62%);
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+:root[data-picked] {
+  --canvas: light-dark(var(--bg), color-mix(in srgb, var(--bg), #000 62%));
+  --ink: var(--text);
+}
+/* The night theme, whatever the page wears. */
+.night {
+  color-scheme: dark;
+  --bg: #1a1d32;
+  --text: #e2eeff;
+  --primary: #4eafe4;
+  --on-primary: #1a1d32;
+  --warning: #ffbc27;
+  --agent: #bcade0;
+  --ink: var(--text);
+  --canvas: color-mix(in srgb, var(--bg), #000 45%);
+  --surface: color-mix(in srgb, var(--bg), #000 20%);
+}
+body,
+.night {
+  --muted: color-mix(in srgb, var(--ink), var(--canvas) 30%);
+  --rule: color-mix(in srgb, transparent, var(--ink) 18%);
+  background: var(--canvas);
+  color: var(--ink);
 }
 
 * {
   box-sizing: border-box;
 }
 html {
-  background: var(--page);
+  background: var(--canvas);
+  scroll-padding-top: 64px;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 body {
+  max-width: 1680px;
   margin: 0 auto;
-  max-width: 1600px;
-  padding: var(--gap);
-  color: var(--text);
   font: 17px/1.55 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -73,7 +93,7 @@ ul {
 }
 /* A heading and what follows from it are one sentence, the second part quieter. */
 h2 {
-  font-size: clamp(20px, 1.5vw, 23px);
+  font-size: clamp(20px, 1.6vw, 25px);
   line-height: 1.3;
   letter-spacing: -0.012em;
   font-weight: 500;
@@ -94,31 +114,52 @@ button {
   color: inherit;
 }
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid currentColor;
   outline-offset: 3px;
 }
 .muted {
   color: var(--muted);
 }
 
-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--gap);
+/* Blocks keep to one line down the page, and words to another inside it. */
+.wide {
+  padding-inline: var(--edge);
 }
-.tile {
+.wide > *,
+.night > *,
+.phones > * {
   min-width: 0;
+}
+.block {
+  margin-inline: var(--gap);
   border-radius: var(--round);
-  background: var(--ground);
   overflow: clip;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --page: color-mix(in srgb, var(--bg), #000 62%);
-  }
+:is(.block, .hero) + .block {
+  margin-top: var(--gap);
 }
-:root[data-scheme="dark"] {
-  --page: color-mix(in srgb, var(--bg), #000 62%);
+.hero > .block {
+  margin: 0;
+}
+.wide:has(.stage) {
+  padding-inline: var(--gap);
+}
+.stage {
+  min-width: 0;
+  border-radius: var(--round);
+  background: var(--surface);
+  overflow: clip;
+}
+/* As a car's name is written on its tail. */
+.script {
+  font-family: Damion, cursive;
+  font-weight: 400;
+}
+/* The app's yellow, flat. */
+.yellow {
+  --ink: #1a1d32;
+  background: var(--warning);
+  color: var(--ink);
 }
 @media (prefers-reduced-motion: reduce) {
   html {

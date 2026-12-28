@@ -44,7 +44,7 @@ const open = async () => {
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   // The scene alone, filling 16:9, its window whole.
   await page.evaluate(([name, height, card]) => {
-    const [icon, title] = [".words img", "h1"].map((each) => document.querySelector(each));
+    const [title, line] = ["h1", ".words > p"].map((each) => document.querySelector(each));
     const scene = document.querySelector(`[data-scene="${name}"]`);
     document.body.replaceChildren(scene);
     document.body.style.cssText = "max-width:none;padding:0";
@@ -52,7 +52,7 @@ const open = async () => {
     scene.querySelectorAll(".side").forEach((side) => {
       const [w, h] = ["--w", "--h"].map((key) => Number(side.style.getPropertyValue(key)));
       const mac = side.querySelector(".mac");
-      side.style.background = "var(--sky)";
+      side.style.background = "var(--primary)";
       const fit = side.querySelector(".fit");
       const room = height - (mac ? 150 : 72);
       fit.style.setProperty("--fit", `${Math.min(side.clientWidth - (mac ? 72 : 48), (room * w) / h, w * 1.35)}px`);
@@ -60,14 +60,16 @@ const open = async () => {
     });
     if (!card) return;
     // The words on the left, and the Mac's window running off the right.
-    document.body.append(icon, title);
-    icon.style.cssText = "position:absolute;left:64px;top:64px;width:88px;height:88px";
-    title.style.cssText = "position:absolute;left:64px;bottom:64px;width:480px;font-size:48px";
+    document.body.append(title, line);
+    document.body.style.background = "var(--surface)";
+    title.style.cssText = "position:absolute;left:56px;top:52px;font-size:60px";
+    title.querySelector(".name").style.cssText = "display:block;margin:20px 0 0;font-size:176px";
+    line.style.cssText = "position:absolute;left:56px;bottom:52px;width:440px;font-size:34px;font-weight:500;line-height:1.25;letter-spacing:-.015em";
     scene.style.cssText = `height:${height}px;border-radius:0;grid-template-columns:100%`;
     const [mac, phone] = scene.querySelectorAll(".side");
     phone.remove();
-    mac.style.borderRadius = "0";
-    mac.querySelector(".fit").style.cssText = "--fit:960px;margin:0 0 0 1010px";
+    mac.style.cssText += "margin-left:540px;width:1064px;border-radius:0";
+    mac.querySelector(".fit").style.cssText = "--fit:960px;margin:52px 0 0";
   }, [name, height, card]);
   return page;
 };

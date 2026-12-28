@@ -4,15 +4,14 @@ import themes from "../themes.json";
 ---
 
 <div class="themes" role="group" aria-label="Theme">
-  <button aria-pressed="true" class="own"><i></i><span>Bytes</span></button>
+  <button aria-pressed="true" aria-label="Bytes" class="own"></button>
   {
     themes.map(({ name, scheme, color }) => (
       <button aria-pressed="false" data-scheme={scheme} data-color={JSON.stringify(color)}
-        style={`--bg:${color.bg};--text:${color.textPrimary};--primary:${color.primary}`}>
-        <i /><span>{name}</span>
-      </button>
+        style={`--bg:${color.bg};--primary:${color.primary}`} aria-label={name} />
     ))
   }
+  <p>Bytes</p>
 </div>
 
 <script>
@@ -25,16 +24,18 @@ import themes from "../themes.json";
     warning: "--warning",
     agent: "--agent",
   };
+  const chosen = document.querySelector(".themes p")!;
   const buttons = document.querySelectorAll<HTMLButtonElement>(".themes button");
   buttons.forEach((button) =>
     button.addEventListener("click", () => {
       buttons.forEach((each) => each.setAttribute("aria-pressed", String(each === button)));
+      chosen.textContent = button.ariaLabel;
       const { scheme, color } = button.dataset;
       const colors = color ? JSON.parse(color) : null;
       Object.entries(names).forEach(([key, name]) =>
         colors ? root.style.setProperty(name, colors[key]) : root.style.removeProperty(name),
       );
-      root.toggleAttribute("data-theme", Boolean(colors));
+      root.toggleAttribute("data-picked", Boolean(colors));
       if (scheme) root.dataset.scheme = scheme;
       else delete root.dataset.scheme;
     }),
@@ -43,42 +44,30 @@ import themes from "../themes.json";
 
 <style>
   .themes {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 14px;
   }
-  /* A page in each theme: its name for a title, a ticked task, two lines. */
+  /* A paint chip: the theme's ground, and a quarter in its colour. */
   button {
-    display: grid;
-    align-content: start;
-    gap: 14px;
-    min-height: 120px;
-    padding: 20px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--bg);
-    color: var(--text);
-    font-size: 17px;
-    font-weight: 650;
-    text-align: left;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--bg) 62%, var(--primary) 62%) border-box;
     cursor: pointer;
   }
   .own {
     --bg: light-dark(#fffaee, #1a1d32);
-    --text: light-dark(#403731, #e2eeff);
     --primary: light-dark(#0082d5, #4eafe4);
   }
   button[aria-pressed="true"] {
-    outline: 3px solid var(--primary);
+    outline: 2px solid var(--ink);
     outline-offset: 3px;
   }
-  i {
-    order: 1;
-    height: 34px;
-    background:
-      linear-gradient(var(--primary) 0 0) 0 0 / 12px 12px,
-      linear-gradient(color-mix(in srgb, var(--text), var(--bg) 70%) 0 0) 20px 3px / 62% 6px,
-      linear-gradient(color-mix(in srgb, var(--text), var(--bg) 70%) 0 0) 0 25px / 80% 6px;
-    background-repeat: no-repeat;
+  p {
+    margin-left: 4px;
   }
 </style>
