@@ -8,6 +8,7 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6.0.0",
     "astro": "^7.5.3"
   }
 }

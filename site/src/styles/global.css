@@ -1,5 +1,7 @@
-/* The Bytes theme's own colours (packages/theme/bytes.json in the app). Everything else is mixed from
-   these six, as the app does, so a theme picked on the page recolours all of it. */
+@import "@fontsource-variable/instrument-sans";
+
+/* The Bytes theme's own colours (packages/theme/bytes.json in the app). What the scenes show is mixed from
+   these six, as the app does. */
 :root {
   color-scheme: light;
   --bg: #fffaee;
@@ -8,10 +10,9 @@
   --on-primary: #ffffff;
   --warning: #ffbb00;
   --agent: #38326b;
-  --shade: var(--text) 8%;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
+  :root:not([data-picked]) {
     color-scheme: dark;
     --bg: #1a1d32;
     --text: #e2eeff;
@@ -19,44 +20,67 @@
     --on-primary: #1a1d32;
     --warning: #ffbc27;
     --agent: #bcade0;
-    --shade: #000 32%;
   }
 }
 :root[data-scheme="dark"] {
   color-scheme: dark;
-  --shade: #000 32%;
 }
+/* The page is white or black round the app, until a theme picked on it colours both. */
 :root {
-  /* The page, the tiles on it, and in them the app, which has --bg. */
-  --page: var(--bg);
-  --ground: color-mix(in srgb, var(--bg), var(--shade));
-  --muted: color-mix(in srgb, var(--text), var(--bg) 25%);
+  --canvas: light-dark(#fff, #0b0b0d);
+  --ink: light-dark(#0b0b0d, #fafafc);
+  --surface: light-dark(#efeff2, #1a1a1d);
+  --red: #dd141f;
   --border: color-mix(in srgb, transparent, var(--text) 12%);
-  --code: color-mix(in srgb, transparent, var(--text) 6%);
-  --gap: 6px;
-  --round: 14px;
-  --pad: clamp(24px, 4vw, 56px);
-  --sky:
-    radial-gradient(80% 75% at 104% 108%, color-mix(in srgb, var(--warning), var(--bg) 45%), transparent),
-    radial-gradient(80% 80% at 15% 0%, color-mix(in srgb, var(--primary), var(--bg) 30%), transparent),
-    color-mix(in srgb, var(--primary), var(--bg) 62%);
+  --gap: clamp(12px, 1.4vw, 24px);
+  --edge: clamp(20px, 4vw, 72px);
+  --between: clamp(64px, 8vw, 128px);
+  --round: 10px;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+:root[data-picked] {
+  --canvas: var(--bg);
+  --ink: var(--text);
+  --surface: color-mix(in srgb, var(--bg), var(--text) 8%);
+}
+/* A dark studio, whatever the page wears. */
+.studio,
+.night {
+  --canvas: #0b0b0d;
+  --ink: #fafafc;
+  --surface: #1a1a1d;
+}
+/* And in it the app's night theme. */
+.night {
+  --bg: #1a1d32;
+  --text: #e2eeff;
+  --primary: #4eafe4;
+  --on-primary: #1a1d32;
+  --warning: #ffbc27;
+  --agent: #bcade0;
+  color-scheme: dark;
+}
+body,
+.studio,
+.night {
+  --muted: color-mix(in srgb, var(--ink), var(--canvas) 38%);
+  --rule: color-mix(in srgb, transparent, var(--ink) 18%);
+  background: var(--canvas);
+  color: var(--ink);
 }
 
 * {
   box-sizing: border-box;
 }
 html {
-  background: var(--page);
+  background: var(--canvas);
+  scroll-padding-top: 64px;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 body {
-  margin: 0 auto;
-  max-width: 1600px;
-  padding: var(--gap);
-  color: var(--text);
-  font: 17px/1.55 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  margin: 0;
+  font: 17px/1.5 "Instrument Sans Variable", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 h1,
@@ -73,10 +97,10 @@ ul {
 }
 /* A heading and what follows from it are one sentence, the second part quieter. */
 h2 {
-  font-size: clamp(20px, 1.5vw, 23px);
-  line-height: 1.3;
+  font-size: clamp(21px, 1.9vw, 30px);
+  line-height: 1.28;
   letter-spacing: -0.012em;
-  font-weight: 500;
+  font-weight: 400;
   text-wrap: pretty;
 }
 :is(h1, h2) span {
@@ -95,31 +119,32 @@ input {
   color: inherit;
 }
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid currentColor;
   outline-offset: 3px;
 }
 .muted {
   color: var(--muted);
 }
 
-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--gap);
+.wide {
+  max-width: 1680px;
+  margin-inline: auto;
+  padding-inline: var(--edge);
 }
-.tile {
+.wide > *,
+.night > *,
+.phones > * {
+  min-width: 0;
+}
+.stage {
   min-width: 0;
   border-radius: var(--round);
-  background: var(--ground);
+  background: var(--surface);
   overflow: clip;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --page: color-mix(in srgb, var(--bg), #000 62%);
-  }
-}
-:root[data-scheme="dark"] {
-  --page: color-mix(in srgb, var(--bg), #000 62%);
+/* The app is set in its own font, not the page's. */
+.scene {
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
 }
 @media (prefers-reduced-motion: reduce) {
   html {

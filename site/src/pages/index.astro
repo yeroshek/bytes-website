@@ -24,7 +24,20 @@ const shows = {
   phone: "On an iPhone a note's row is swiped, search is pulled down, and a task is typed and ticked.",
   share: "A web page is shared to Bytes on an iPhone and becomes a note.",
 };
-const shortcuts = [["⌘O", "Open any note"], ["⌘P", "Run any command"], ["⌘R", "Schedule a task"], ["⌘⇧C", "Go to any day"], ["⌘J", "Ask Jay"]];
+/** The five instruments: keys, what they do, the scale, where the needle rests on it (0 to 1), small ticks between numerals. */
+const dials = [
+  ["⌘O", "Open any note", ["A", "F", "K", "P", "U", "Z"], 0.62, 5],
+  ["⌘R", "Schedule a task", ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], 0.5, 2],
+  ["⌘P", "Run any command", ["0", "1", "2", "3", "4", "5", "6", "7", "8"], 0.78, 5],
+  ["⌘⇧C", "Go to any day", ["1", "6", "11", "16", "21", "26", "31"], 0.9, 5],
+  ["⌘J", "Ask Jay", ["0", "½", "1"], 0.86, 4],
+] as const;
+/** A scale runs three quarters of the way round, from lower left to lower right. */
+const turn = (at: number) => at * 270 - 135;
+const spot = (at: number, r: number) => {
+  const a = ((turn(at) - 90) * Math.PI) / 180;
+  return { x: +(100 + r * Math.cos(a)).toFixed(2), y: +(100 + r * Math.sin(a)).toFixed(2) };
+};
 
 /** What no scene names, each with its mark on a 20 pt square. */
 const more = [
@@ -66,6 +79,17 @@ const questions = [
   ],
   ["What does it run on?", "macOS 26 and iOS 26."],
 ];
+
+/** A car's outline from nose to tail. */
+const flyline = "M8 600C2 500 20 440 60 405C110 362 200 362 300 338C345 240 385 120 440 60C480 20 530 8 570 10C690 16 800 105 965 232C984 248 993 290 994 330C996 420 990 520 984 600";
+/** A light the width of the page, thin in the middle and deep at the ends. */
+const lamp = "M0 2C200 12 330 15 600 15S1000 12 1200 2V34C1080 34 1010 24 900 21.500H300C190 24 120 34 0 34Z";
+
+const figures = [
+  [".md", "Every note is a plain Markdown file that other apps can open."],
+  ["0", "Bytes accounts to create, and no Bytes server your notes pass through."],
+  ["2", "Native apps, for Mac and iPhone, on the same folder."],
+];
 ---
 
 <!doctype html>
@@ -82,22 +106,45 @@ const questions = [
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <nav aria-label="Bytes" inert>
-      <a href="#top" class="brand"><img src="/icon.svg" alt="" width="28" height="28" />Bytes</a>
+    <nav aria-label="Bytes" class="studio over">
       <a href="#questions">Questions</a>
+      <a href="#top" class="brand"><img src="/icon.svg" alt="" width="28" height="28" />Bytes</a>
       <a href="#waitlist" class="join">Join the waitlist</a>
     </nav>
     <main id="top">
-      <section class="hero">
-        <div class="tile words">
-          <img src="/icon.svg" alt="" width="68" height="68" />
+      <section class="hero studio">
+        <svg class="line" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="light">
+              <stop offset="0" stop-color="#fff" stop-opacity="0.1" />
+              <stop offset="0.2" stop-color="#fff" stop-opacity="0.6" />
+              <stop offset="0.56" stop-color="#fff" />
+              <stop offset="0.9" stop-color="#fff" stop-opacity="0.75" />
+              <stop offset="1" stop-color="#fff" stop-opacity="0.25" />
+            </linearGradient>
+            <linearGradient id="fade" x2="0" y2="1">
+              <stop offset="0.6" stop-color="#fff" />
+              <stop offset="1" stop-color="#fff" stop-opacity="0" />
+            </linearGradient>
+            <mask id="floor"><rect width="1000" height="600" fill="url(#fade)" /></mask>
+          </defs>
+          <g mask="url(#floor)">
+            <path class="body" d={`${flyline}Z`} />
+            <path d={flyline} />
+          </g>
+        </svg>
+        <div class="words">
           <h1>Meet Bytes. <span>A fast, native app for your Markdown notes and tasks.</span></h1>
           <Waitlist />
         </div>
         <Scene name="main" label={shows.main} />
       </section>
 
-      <section class="tile night close">
+      <dl class="figures wide">
+        {figures.map(([figure, means]) => <div><dt>{figure}</dt><dd>{means}</dd></div>)}
+      </dl>
+
+      <section class="night close">
         <h2>
           Each note is a Markdown file, in a folder you choose.{" "}
           <span>Other apps can open the same files. To link one note to another, type [[ and the first letters of its name.</span>
@@ -105,62 +152,88 @@ const questions = [
         <Scene name="edit" label={shows.edit} />
       </section>
 
-      <section class="pair wide-last">
-        <div class="tile shown">
-          <Themes />
+      <section class="wide choose">
+        <div class="stage"><Scene name="panes" label={shows.panes} /></div>
+        <h2>Your tabs can be shown one at a time or side by side. <span>⌘⇧↩ switches between the two.</span></h2>
+        <div>
           <h2>There are hundreds of color themes. <span>Click one to try it on this page.</span></h2>
-        </div>
-        <div class="tile shown">
-          <Scene name="panes" label={shows.panes} />
-          <h2>Your tabs can be shown one at a time or side by side. <span>⌘⇧↩ switches between the two.</span></h2>
+          <Themes />
         </div>
       </section>
 
-      <section class="pair wide-first">
-        <div class="tile shown">
-          <Scene name="schedule" label={shows.schedule} />
+      <section class="wide pair wide-first">
+        <div>
+          <div class="stage"><Scene name="schedule" label={shows.schedule} /></div>
           <h2>To give a task a date, press ⌘R and type +3, mon or +2w. <span>It then appears in that day's note. Ticking it in one place ticks it in both.</span></h2>
         </div>
-        <div class="tile shown">
-          <Scene name="tasks" label={shows.tasks} />
+        <div>
+          <div class="stage"><Scene name="tasks" label={shows.tasks} /></div>
           <h2>A task can have notes and subtasks, which stay folded until you open them. <span>Finished tasks can move to the end of the list and fold too.</span></h2>
         </div>
       </section>
 
-      <section class="pair wide-last">
-        <div class="leaf">
-          <time><span></span><strong></strong></time>
+      <section class="wide pair wide-last">
+        <div>
+          <time class="stage paint"><span></span><strong></strong></time>
           <h2>Every day has its own note, for tasks or a journal. <span>The year at the bottom opens the same day a year ago.</span></h2>
         </div>
-        <div class="tile shown"><Scene name="days" label={shows.days} /></div>
+        <div class="stage"><Scene name="days" label={shows.days} /></div>
       </section>
 
-      <section class="tile shortcuts">
-        <div>
-          <h2>Everything in Bytes is a command, and ⌘P lists them all. <span>These five get you through most of a day.</span></h2>
-          <dl>
-            {shortcuts.map(([keys, does]) => <div><dt><kbd>{keys}</kbd></dt><dd>{does}</dd></div>)}
-          </dl>
-        </div>
-        <Scene name="keys" label={shows.keys} />
+      <section class="studio cluster">
+        <h2>Everything in Bytes is a command, and ⌘P lists them all. <span>These five get you through most of a day.</span></h2>
+        <dl data-wakes>
+          {
+            dials.map(([keys, does, scale, rest, small]) => {
+              const steps = (scale.length - 1) * small;
+              return (
+                <div>
+                  <dt>
+                    <svg viewBox="0 0 200 200" aria-hidden="true">
+                      <circle class="rim" cx="100" cy="100" r="98" />
+                      <circle class="face" cx="100" cy="100" r="94" />
+                      {keys === "⌘P" && <path class="red" d={`M${spot(0.875, 86).x} ${spot(0.875, 86).y}A86 86 0 0 1 ${spot(1, 86).x} ${spot(1, 86).y}`} />}
+                      {Array.from({ length: steps + 1 }, (_, i) => (
+                        <path class:list={{ big: i % small === 0 }} d={`M100 ${i % small ? 12 : 10}V${i % small ? 18 : 24}`} transform={`rotate(${turn(i / steps)} 100 100)`} />
+                      ))}
+                      {scale.map((mark, i) => {
+                        const { x, y } = spot(i / (scale.length - 1), 64);
+                        return <text x={x} y={y} class:list={{ word: mark.length > 2 }}>{mark}</text>;
+                      })}
+                      <g class="needle" style={`--at:${turn(rest)}deg`}><path d="M98.2 112 99.2 20h1.600l1 92z" /></g>
+                      <circle class="hub" cx="100" cy="100" r="11" />
+                    </svg>
+                    <kbd>{keys}</kbd>
+                  </dt>
+                  <dd>{does}</dd>
+                </div>
+              );
+            })
+          }
+        </dl>
       </section>
 
-      <section class="tile night jay">
+      <section class="wide find">
+        <div class="stage"><Scene name="keys" label={shows.keys} /></div>
+        <h2>⌘O and ⌘P work the same way. <span>Type the first letters of a note or a command, then press ↩.</span></h2>
+      </section>
+
+      <section class="night jay">
         <Scene name="jay" label={shows.jay} />
         <h2>Jay is an AI assistant that can read and edit the notes you have open. <span>Here it sorts an inbox into the other two. It runs on your own OpenRouter key.</span></h2>
       </section>
 
-      <section class="three">
-        <div class="tile night shown">
-          <Scene name="review" label={shows.review} />
+      <section class="night three">
+        <div>
+          <div class="stage"><Scene name="review" label={shows.review} /></div>
           <h2>Jay edits by suggesting. <span>You accept or reject each change.</span></h2>
         </div>
-        <div class="tile night shown">
-          <Scene name="agents" label={shows.agents} />
+        <div>
+          <div class="stage"><Scene name="agents" label={shows.agents} /></div>
           <h2>Claude Code can work in the same folder. <span>What an agent wrote is shown in another color.</span></h2>
         </div>
-        <div class="tile night shown">
-          <Scene name="cli" label={shows.cli} />
+        <div>
+          <div class="stage"><Scene name="cli" label={shows.cli} /></div>
           <h2>The app's commands also run in a terminal. <span>An open note follows its file.</span></h2>
         </div>
       </section>
@@ -171,11 +244,11 @@ const questions = [
         <Scene name="share" label={shows.share} />
       </section>
 
-      <ul class="tile more">
+      <ul class="wide more">
         {
           more.map(([name, does, path]) => (
             <li>
-              <svg viewBox="0 0 20 20" width="34" height="34" aria-hidden="true"><path d={path} /></svg>
+              <svg viewBox="0 0 20 20" width="32" height="32" aria-hidden="true"><path d={path} /></svg>
               <h3>{name}</h3>
               <p class="muted">{does}</p>
             </li>
@@ -183,7 +256,7 @@ const questions = [
         }
       </ul>
 
-      <section id="questions" class="tile questions">
+      <section id="questions" class="wide questions">
         <h2>Questions</h2>
         <div>
           {
@@ -197,13 +270,18 @@ const questions = [
         </div>
       </section>
 
-      <section id="waitlist" class="end">
-        <img src="/icon.svg" alt="" width="68" height="68" />
-        <h2>Leave your email to try the beta</h2>
-        <Waitlist />
+      <section id="waitlist" class="studio end">
+        <div>
+          <h2>Leave your email to try the beta</h2>
+          <Waitlist />
+        </div>
+        <div class="tail" data-wakes aria-hidden="true">
+          <svg viewBox="0 0 1200 40" preserveAspectRatio="none"><path d={lamp} /><path d={lamp} /></svg>
+          <p>{[..."BYTES"].map((letter) => <b>{letter}</b>)}</p>
+        </div>
       </section>
     </main>
-    <footer>
+    <footer class="studio">
       <span>Bytes © {new Date().getFullYear()}</span>
       <span>
         Photos: {photos.map(([who, page], i) => <>{i ? ", " : ""}<a href={`https://www.flickr.com/photos/${page}`}>{who}</a></>)} (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>)
@@ -214,15 +292,39 @@ const questions = [
 </html>
 
 <script>
-  // The leaf of today, wherever the visitor's day has got to.
-  const [month, day] = document.querySelectorAll(".leaf time > *");
+  // Today, wherever the visitor's day has got to.
+  const [month, day] = document.querySelectorAll("time > *");
   const now = new Date();
   month.textContent = now.toLocaleDateString("en-US", { month: "long" });
   day.textContent = String(now.getDate());
 
-  // The bar comes once the first screen, which holds all it does, has gone.
+  // Two needles rest on it.
+  const rest = (dial: number, at: number) =>
+    document.querySelectorAll<SVGGElement>(".needle")[dial].style.setProperty("--at", `${at * 270 - 135}deg`);
+  rest(1, ((now.getDay() + 6) % 7) / 6);
+  rest(3, (now.getDate() - 1) / 30);
+
+  // The bar is clear over the first words, and dark as long as the first screen is behind it.
   const nav = document.querySelector("nav")!;
-  new IntersectionObserver(([hero]) => (nav.inert = hero.isIntersecting)).observe(document.querySelector(".hero")!);
+  const wears = (name: string, over: string) =>
+    new IntersectionObserver(([it]) => nav.classList.toggle(name, it.isIntersecting), { rootMargin: "-64px 0px 0px" })
+      .observe(document.querySelector(over)!);
+  wears("over", "h1");
+  wears("studio", ".hero");
+
+  // The needles swing up, and the tail light comes on, when they are first seen.
+  const wakes = new IntersectionObserver(
+    (entries) => entries.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting) return;
+      target.classList.remove("asleep");
+      wakes.unobserve(target);
+    }),
+    { threshold: 0.4 },
+  );
+  document.querySelectorAll("[data-wakes]").forEach((each) => {
+    each.classList.add("asleep");
+    wakes.observe(each);
+  });
 </script>
 
 <style>
@@ -230,20 +332,22 @@ const questions = [
     position: fixed;
     z-index: 9;
     inset: 0 0 auto;
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: clamp(16px, 2.5vw, 32px);
-    padding: 9px clamp(20px, 4.5vw, 64px);
-    background: color-mix(in srgb, transparent, var(--page) 78%);
+    height: 64px;
+    padding: 0 var(--edge);
+    background: color-mix(in srgb, transparent, var(--canvas) 82%);
     backdrop-filter: blur(20px);
-    font-size: 15px;
-    font-weight: 500;
-    transition: opacity 0.25s;
+    color: var(--ink);
+    transition: background 0.25s, color 0.25s;
   }
-  nav[inert] {
-    opacity: 0;
+  nav.over {
+    background: none;
+    backdrop-filter: none;
   }
   nav a {
+    justify-self: start;
     text-decoration: none;
     white-space: nowrap;
   }
@@ -251,74 +355,101 @@ const questions = [
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-right: auto;
-    font-size: 18px;
+    font-size: 20px;
   }
-  .join {
-    padding: 7px 16px;
-    border-radius: 99px;
-    background: var(--text);
-    color: var(--bg);
+  nav .join {
+    justify-self: end;
+    padding: 8px 18px;
+    border-radius: 6px;
+    background: color-mix(in srgb, transparent, var(--ink) 14%);
   }
 
-  /* What a row shows is held in the middle of it, its words at the foot. */
-  .hero,
-  .pair,
-  .three {
-    display: grid;
-    gap: var(--gap);
-    min-width: 0;
+  /* One line of light over the Mac and down to the iPhone: a car's roof, seen in a dark studio. */
+  .hero {
+    position: relative;
+    overflow: clip;
+    background: radial-gradient(70% 60% at 56% 100%, #26262b, transparent), var(--canvas);
+  }
+  .line {
+    display: block;
+    width: 100%;
+    animation: drawn 1.6s cubic-bezier(0.4, 0, 0.1, 1);
+  }
+  .line path {
+    fill: none;
+    stroke: url(#light);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .line .body {
+    fill: rgb(255 255 255 / 0.035);
+    stroke: none;
+  }
+  @keyframes drawn {
+    from {
+      clip-path: inset(-10% 100% 0 0);
+    }
+    to {
+      clip-path: inset(-10% 0 0 0);
+    }
+  }
+  .hero :global(.side) {
+    overflow: visible;
+    border-radius: 0;
+    background: none;
   }
   .words {
     display: grid;
-    align-content: end;
-    gap: 28px;
-    padding: var(--pad);
+    gap: 32px;
+    padding: 104px var(--edge) 24px;
+  }
+  /* The line passes behind the form. */
+  .words :global(input) {
+    background: var(--canvas);
   }
   h1 {
-    max-width: 12em;
-    font-size: clamp(34px, 2.7vw, 42px);
-    font-weight: 500;
-    line-height: 1.08;
+    font-size: clamp(46px, 5vw, 92px);
+    font-weight: 400;
+    line-height: 1.04;
     letter-spacing: -0.03em;
   }
-  .shown {
-    display: grid;
-    grid-template-rows: 1fr auto;
-    align-items: center;
-  }
-  .shown > h2 {
-    padding: 0 var(--pad) var(--pad);
-  }
-  .shown > :global(.themes) {
-    padding: var(--pad);
+  h1 span {
+    display: block;
+    max-width: 17em;
+    margin-top: 0.7em;
+    font-size: clamp(19px, 1.55vw, 27px);
+    line-height: 1.35;
+    letter-spacing: -0.005em;
   }
 
-  /* The night theme, whatever the page wears. */
-  .night {
-    --bg: #1a1d32;
-    --text: #e2eeff;
-    --primary: #4eafe4;
-    --on-primary: #1a1d32;
-    --warning: #ffbc27;
-    --agent: #bcade0;
-    --muted: color-mix(in srgb, var(--text), var(--bg) 35%);
-    --border: color-mix(in srgb, transparent, var(--text) 12%);
-    color-scheme: dark;
-    --dark: color-mix(in srgb, var(--bg), #000 45%);
-    background: var(--dark);
-    color: var(--text);
+  .figures {
+    display: grid;
+    gap: 36px;
+    padding-block: var(--between);
   }
+  .figures dt {
+    font-size: clamp(52px, 6.200vw, 104px);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+  .figures dd {
+    max-width: 19em;
+    margin-top: 8px;
+    color: var(--muted);
+  }
+
   /* The window from up close, lying down and going off into the dark. */
   .close {
     display: grid;
     grid-template-rows: auto 1fr;
     min-height: 620px;
+    overflow: clip;
   }
   .close h2 {
     position: relative;
     z-index: 2;
-    padding: calc(var(--pad) * 1.3) var(--pad) 0;
+    max-width: 25em;
+    padding: var(--between) var(--edge) 0;
   }
   .close :global(.scene) {
     position: relative;
@@ -331,7 +462,7 @@ const questions = [
     position: absolute;
     z-index: 1;
     inset: -240px 0 0;
-    background: linear-gradient(var(--dark) 270px, transparent 60%);
+    background: linear-gradient(var(--canvas) 270px, transparent 60%);
   }
   .close :global(:is(.mac, .bar)) {
     box-shadow: none;
@@ -341,7 +472,7 @@ const questions = [
     place-items: start;
   }
   .close :global(.fit) {
-    --fit: clamp(620px, 88vw, 1240px);
+    --fit: clamp(620px, 88vw, 1500px);
     flex: none;
     margin: 0 0 0 6%;
     transform: rotateX(46deg) rotateZ(-17deg);
@@ -349,205 +480,406 @@ const questions = [
     translate: none !important;
   }
 
-  .leaf {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 40px;
-    padding: var(--pad);
-    border-radius: var(--round);
-    background: var(--primary);
-    color: var(--on-primary);
-  }
-  .leaf h2 span {
-    color: inherit;
-    opacity: 0.75;
-  }
-  time {
-    display: grid;
-    font-size: 21px;
-    font-weight: 500;
-  }
-  time strong {
-    margin-left: -0.05em;
-    font-size: clamp(150px, 17vw, 250px);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.06em;
-    font-variant-numeric: tabular-nums;
+  /* Said large, where a sentence has a dark row to itself. */
+  .close h2,
+  .cluster h2,
+  .jay h2 {
+    font-size: clamp(25px, 2.9vw, 46px);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
   }
 
-  .shortcuts {
+  .choose,
+  .pair,
+  .three {
     display: grid;
-    gap: 20px;
-    align-items: center;
+    gap: 40px var(--gap);
+    padding-top: var(--between);
   }
-  .shortcuts > div:first-child {
-    padding: var(--pad) var(--pad) 0;
+  .pair {
+    align-items: start;
   }
-  dl {
-    display: grid;
-    gap: 14px;
-    margin-top: 32px;
-    color: var(--muted);
+  .stage + h2 {
+    padding: 20px 12px 0 0;
   }
-  dl > div {
-    display: flex;
-    align-items: center;
-    gap: 16px;
+  .choose > .stage + h2 {
+    padding-top: 0;
   }
-  kbd {
+  .choose :global(.themes) {
+    margin-top: 24px;
+  }
+
+  /* The day on a door: a start number on red. */
+  .paint {
+    position: relative;
     display: grid;
     place-items: center;
-    min-width: 58px;
-    height: 42px;
-    border-radius: 10px;
-    background: var(--bg);
-    box-shadow: inset 0 -3px 0 var(--border);
-    color: var(--text);
+    min-height: 340px;
+    background: linear-gradient(172deg, #ee3a35, var(--red) 34%, #b80c16);
+    color: #fff;
+  }
+  .paint span {
+    position: absolute;
+    left: 24px;
+    top: 20px;
+    font-size: 20px;
+  }
+  .paint strong {
+    display: grid;
+    place-items: center;
+    width: min(72%, 380px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff;
+    color: #0b0b0d;
+    font-size: clamp(110px, 12.500vw, 210px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    text-indent: -0.05em;
+  }
+
+  /* Five round instruments, the largest in the middle. */
+  .cluster {
+    display: grid;
+    align-content: center;
+    gap: clamp(32px, 6svh, 64px);
+    margin-top: var(--between);
+    padding: var(--between) var(--edge);
+  }
+  .cluster h2 {
+    max-width: 25em;
+  }
+  .cluster dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 16px;
+    text-align: center;
+  }
+  .cluster dl > :nth-child(3) {
+    order: -1;
+    grid-column: 1 / -1;
+  }
+  .cluster dt {
+    position: relative;
+    container-type: inline-size;
+  }
+  .cluster svg {
+    display: block;
+    width: 100%;
+  }
+  .rim {
+    fill: #050506;
+    stroke: #77777d;
+    stroke-width: 1.4;
+  }
+  .face {
+    fill: #101013;
+  }
+  .cluster path {
+    fill: none;
+    stroke: #a9a9b0;
+    stroke-width: 1;
+  }
+  .cluster .big {
+    stroke: #fff;
+    stroke-width: 2.2;
+  }
+  .cluster .red {
+    stroke: var(--red);
+    stroke-width: 7;
+  }
+  .cluster text {
+    fill: #fff;
+    font-size: 17px;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .cluster .word {
+    font-size: 13px;
+  }
+  .needle {
+    transform: rotate(var(--at));
+    transform-origin: 100px 100px;
+    transition: transform 1.4s cubic-bezier(0.3, 1.25, 0.5, 1);
+  }
+  .asleep .needle {
+    transform: rotate(-135deg);
+  }
+  .cluster .needle path {
+    fill: var(--red);
+    stroke: none;
+  }
+  .hub {
+    fill: #1d1d21;
+    stroke: #3c3c42;
+  }
+  kbd {
+    position: absolute;
+    inset: auto 0 9%;
     font: inherit;
-    font-weight: 500;
+    font-size: 11cqw;
+    line-height: 1;
+  }
+  .cluster dd {
+    margin-top: 14px;
   }
 
+  .find {
+    padding-top: var(--between);
+  }
+
+  .jay {
+    display: grid;
+    overflow: clip;
+    margin-top: var(--between);
+    padding: 24px var(--edge) 0;
+  }
   .jay h2 {
-    max-width: 26em;
-    padding: 0 var(--pad) var(--pad);
+    max-width: 25em;
+  }
+  .three {
+    padding: var(--between) var(--edge);
   }
 
-  /* One sky behind two phones and the words between them. */
+  /* Painted in the theme's own colour. */
   .phones {
     display: grid;
     align-items: center;
-    border-radius: var(--round);
     overflow: clip;
-    background: var(--sky);
+    background: linear-gradient(174deg, color-mix(in srgb, var(--primary), #fff 16%), var(--primary) 40%, color-mix(in srgb, var(--primary), #000 22%));
+    color: var(--on-primary);
   }
   .phones h2 {
-    padding: 40px 24px 0;
+    padding: 48px 24px 0;
     text-align: center;
   }
   .phones h2 span {
     color: inherit;
-    opacity: 0.8;
+    opacity: 0.85;
   }
 
   h3 {
     margin: 0;
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 500;
   }
   .more {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: clamp(36px, 6vw, 84px) 24px;
-    padding: clamp(48px, 7vw, 96px) var(--pad);
-    text-align: center;
+    gap: clamp(36px, 5vw, 72px) 24px;
+    padding-block: var(--between);
   }
   .more svg {
-    margin-bottom: 12px;
+    margin: 0 0 14px -4px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.1;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    stroke-width: 1;
   }
 
   .questions {
     display: grid;
     gap: 24px;
-    padding: var(--pad);
+    padding-bottom: var(--between);
   }
-  details + details {
-    border-top: 1px solid var(--border);
+  details {
+    border-top: 1px solid var(--rule);
+  }
+  details:last-child {
+    border-bottom: 1px solid var(--rule);
   }
   summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
     padding: 18px 0;
-    font-weight: 500;
+    font-size: 19px;
     cursor: pointer;
   }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* A chevron: two edges of a square. */
+  summary::after {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    margin: 7px 6px 0;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+  }
+  [open] > summary::after {
+    margin-top: 12px;
+    rotate: 225deg;
+  }
   details p {
-    max-width: 38em;
-    padding: 0 0 24px 18px;
+    max-width: 40em;
+    padding: 0 0 26px;
     color: var(--muted);
   }
 
   .end {
     display: grid;
+    gap: clamp(56px, 12svh, 130px);
+    padding-top: var(--between);
+    overflow: clip;
+  }
+  .end > div:first-child {
+    display: grid;
     gap: 24px;
-    align-items: center;
-    padding: clamp(56px, 7vw, 100px) var(--pad);
+    padding: 0 var(--edge);
   }
   .end h2 {
-    font-size: clamp(28px, 2.6vw, 38px);
+    font-size: clamp(32px, 4vw, 64px);
+    line-height: 1.1;
     letter-spacing: -0.03em;
+  }
+  /* The light across the back of the car, and the name under it. */
+  .tail svg {
+    display: block;
+    width: 100%;
+    height: clamp(26px, 3vw, 44px);
+    overflow: visible;
+    transition: clip-path 1.2s cubic-bezier(0.4, 0, 0.1, 1);
+    clip-path: inset(-120px 0);
+  }
+  .asleep svg {
+    clip-path: inset(-120px 50%);
+  }
+  .tail path {
+    fill: #ff2a2a;
+  }
+  .tail path:first-child {
+    fill: var(--red);
+    filter: blur(22px);
+  }
+  .tail p {
+    display: flex;
+    justify-content: center;
+    gap: clamp(26px, 5.500vw, 88px);
+    padding: clamp(20px, 2.500vw, 36px) 0 clamp(36px, 5vw, 72px);
+  }
+  .tail b {
+    font-size: clamp(20px, 2.200vw, 34px);
+    font-weight: 600;
+    line-height: 1;
   }
   footer {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 8px 32px;
-    padding: 24px var(--pad);
-    color: var(--muted);
+    padding: 24px var(--edge);
     font-size: 14px;
+  }
+  footer span {
+    opacity: 0.7;
   }
 
   @media (max-width: 480px) {
-    nav a:nth-child(2) {
+    nav a:first-child {
       display: none;
+    }
+    nav {
+      grid-template-columns: auto 1fr;
     }
   }
-  /* Room for six themes, not eight. */
-  @media (min-width: 900px) and (max-height: 860px) {
-    .shown > :global(.themes > :nth-child(n + 7)) {
-      display: none;
+  @media (max-width: 899px) {
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      padding-bottom: 48px;
     }
-    .shown > :global(.themes) {
-      padding-bottom: 20px;
+    .words {
+      order: -1;
     }
-    .shown :global(.themes button) {
-      min-height: 0;
-      padding: 14px 16px;
-      gap: 10px;
-      font-size: 15px;
+    /* The line stands over the Mac's window alone, shown whole. */
+    .line {
+      height: min(60vw, 420px);
+      margin: 8px 0 max(-42vw, -294px);
+    }
+    .hero :global(.scene) {
+      position: relative;
+      gap: 40px;
+    }
+    .hero :global(.fit) {
+      --fit: min(100cqw - 40px, 560px);
+      margin: 0;
+    }
+    .hero :global(.side:has(.phone) > .fit) {
+      --fit: min(58cqw, 300px);
+      margin: 0;
     }
   }
   @media (min-width: 900px) {
     /* A row and the bar over it fill the window, whatever its height; a scene has what its row's words leave. */
     main {
-      --row: clamp(520px, 100svh - 68px, 900px);
-      --air: clamp(56px, 10svh, 104px);
-      --room: calc(var(--row) - var(--air));
+      --row: clamp(520px, 100svh - 64px, 960px);
+      --air: clamp(48px, 9svh, 100px);
+      --stage: calc(var(--row) - 128px);
     }
-    .jay,
-    .shown:has(h2) {
-      --room: calc(var(--row) - var(--air) - 150px);
+    .stage {
+      --room: calc(var(--stage) - var(--air));
+      height: var(--stage);
+      min-height: 0;
     }
-    /* Its keys need less than a screen. */
-    .shortcuts {
-      --room: calc((var(--row) - var(--air)) * 0.86);
+
+    .hero {
+      /* What the Mac's window may take: the line stands over it by a fifth. */
+      --mac: min((100svh - 108px) / 1.22, 44vw * 800 / 680, 860px);
+      height: 100svh;
+      min-height: 560px;
     }
-    /* The phone at two thirds of the Mac's scale. */
-    .hero :global(.both) {
-      grid-template-columns: 680fr 280fr;
+    .line {
+      position: absolute;
+      bottom: 40px;
+      height: calc(var(--mac) * 1.22);
     }
-    .hero :global(.fit) {
-      --fit: min(100cqw - 32px, var(--room) * var(--w) / var(--h));
-    }
-    .hero :global(.side:has(.phone) > .fit) {
-      --fit: min(100cqw - 28px, var(--room) * 0.72 * var(--w) / var(--h));
+    .words {
+      position: absolute;
+      inset: 64px 67% 40px 0;
+      grid-template-rows: 1fr calc(var(--mac) * 0.4);
+      gap: 0;
+      padding: 0 0 0 var(--edge);
     }
     h1 {
-      font-size: clamp(28px, min(2.7vw, 4.6svh), 42px);
+      align-self: end;
+      padding-bottom: calc(var(--mac) * 0.17);
     }
-    .hero {
-      --row: clamp(520px, 100svh - 12px, 900px);
-      --room: calc(var(--row) - var(--air));
-      grid-template-columns: 27fr 73fr;
-      height: var(--row);
+    .hero :global(.scene) {
+      position: absolute;
+      inset: auto 0 40px 33%;
+      grid-template-columns: 47fr 20fr;
+      gap: 0;
     }
-    .pair {
+    .hero :global(.side) {
+      place-items: end center;
+    }
+    .hero :global(.fit) {
+      --fit: calc(var(--mac) * var(--w) / var(--h));
+      margin: 0;
+    }
+    .hero :global(.side:has(.phone) > .fit) {
+      --fit: calc(var(--mac) * 0.72 * var(--w) / var(--h));
+      margin: 0;
+    }
+
+    .figures {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .close {
+      height: 100svh;
+      max-height: 1000px;
+    }
+    .choose {
+      --stage: calc(var(--row) - 190px);
       grid-template-columns: 1fr 1fr;
-      min-height: var(--row);
+      row-gap: 24px;
+    }
+    .choose > .stage {
+      grid-column: 1 / -1;
     }
     .wide-first {
       grid-template-columns: 7fr 5fr;
@@ -555,26 +887,46 @@ const questions = [
     .wide-last {
       grid-template-columns: 4fr 8fr;
     }
+    .cluster {
+      min-height: min(100svh, 900px);
+    }
+    /* They overlap as in the car, sharing a middle. */
+    .cluster dl {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .cluster dl > div {
+      width: 19%;
+      margin-inline: -0.8%;
+      max-width: 270px;
+    }
+    .cluster dl > :nth-child(even) {
+      z-index: 1;
+      width: 23%;
+      max-width: 330px;
+    }
+    .cluster dl > :nth-child(3) {
+      z-index: 2;
+      order: 0;
+      width: 31%;
+      max-width: 440px;
+    }
+    .cluster dl {
+      gap: 0;
+    }
+    .jay {
+      --room: calc(100svh - 270px);
+      min-height: min(100svh, 1000px);
+    }
     .three {
+      --stage: clamp(420px, 72svh, 620px);
       grid-template-columns: repeat(3, 1fr);
-      min-height: 480px;
     }
-    .close,
     .phones {
+      --room: calc(var(--row) - var(--air));
+      grid-template-columns: 1fr minmax(280px, 0.8fr) 1fr;
       height: var(--row);
-      min-height: 0;
-    }
-    .close h2 {
-      max-width: 32em;
-    }
-    .shortcuts {
-      grid-template-columns: 4fr 8fr;
-    }
-    .shortcuts > div:first-child {
-      padding: var(--pad);
-    }
-    .phones {
-      grid-template-columns: 1fr minmax(260px, 0.7fr) 1fr;
     }
     .phones h2 {
       padding: 0;
@@ -585,8 +937,18 @@ const questions = [
     .questions {
       grid-template-columns: 4fr 8fr;
     }
-    .end {
-      grid-template-columns: auto 1fr minmax(0, 430px);
+    .end > div:first-child {
+      grid-template-columns: 1fr minmax(0, 430px);
+      align-items: start;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .line {
+      animation: none;
+    }
+    .needle,
+    .tail svg {
+      transition: none;
     }
   }
 </style>

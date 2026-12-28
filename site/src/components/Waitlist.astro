@@ -27,6 +27,7 @@ const action = import.meta.env.PUBLIC_WAITLIST_URL;
   form {
     display: flex;
     flex-wrap: wrap;
+    align-content: start;
     gap: 8px;
     max-width: 430px;
   }
@@ -35,14 +36,14 @@ const action = import.meta.env.PUBLIC_WAITLIST_URL;
   }
   input,
   button {
-    height: 48px;
-    border-radius: 99px;
+    height: 52px;
+    border-radius: 6px;
   }
   input {
     width: 100%;
     padding: 0 16px;
-    border: 1px solid color-mix(in srgb, transparent, var(--text) 45%);
-    background: var(--bg);
+    border: 1px solid color-mix(in srgb, transparent, var(--ink) 45%);
+    background: transparent;
   }
   input::placeholder {
     color: var(--muted);
@@ -52,9 +53,9 @@ const action = import.meta.env.PUBLIC_WAITLIST_URL;
     flex: none;
     padding: 0 22px;
     border: 0;
-    background: var(--text);
-    color: var(--bg);
-    font-weight: 600;
+    background: var(--ink);
+    color: var(--canvas);
+    font-weight: 500;
     cursor: pointer;
   }
   p {
