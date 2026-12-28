@@ -25,10 +25,12 @@
 :root[data-scheme="dark"] {
   color-scheme: dark;
 }
-/* The page, and the blocks on it, are mixed from the same colours as the app. */
+/* The page is white, its words the app's night blue and its quiet blocks a tint of the app's blue: a grey mixed
+   from cream and brown looks dirty at this size. A theme picked on the page brings its own ground and words. */
 :root {
-  --canvas: light-dark(var(--bg), color-mix(in srgb, var(--bg), #000 62%));
-  --surface: light-dark(color-mix(in srgb, var(--bg), var(--text) 8%), color-mix(in srgb, var(--bg), #000 32%));
+  --canvas: light-dark(#fff, color-mix(in srgb, var(--bg), #000 62%));
+  --ink: light-dark(#1a1d32, var(--text));
+  --surface: light-dark(color-mix(in srgb, var(--canvas), var(--primary) 12%), color-mix(in srgb, var(--bg), #000 32%));
   --border: color-mix(in srgb, transparent, var(--text) 12%);
   --gap: clamp(6px, 0.8vw, 14px);
   --pad: clamp(20px, 2.4vw, 40px);
@@ -36,6 +38,10 @@
   --between: clamp(64px, 8vw, 128px);
   --round: 14px;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+:root[data-picked] {
+  --canvas: light-dark(var(--bg), color-mix(in srgb, var(--bg), #000 62%));
+  --ink: var(--text);
 }
 /* The night theme, whatever the page wears. */
 .night {
@@ -46,12 +52,12 @@
   --on-primary: #1a1d32;
   --warning: #ffbc27;
   --agent: #bcade0;
+  --ink: var(--text);
   --canvas: color-mix(in srgb, var(--bg), #000 45%);
   --surface: color-mix(in srgb, var(--bg), #000 20%);
 }
 body,
 .night {
-  --ink: var(--text);
   --muted: color-mix(in srgb, var(--ink), var(--canvas) 30%);
   --rule: color-mix(in srgb, transparent, var(--ink) 18%);
   background: var(--canvas);
@@ -151,7 +157,7 @@ button {
 }
 /* The app's yellow, flat. */
 .yellow {
-  --ink: color-mix(in srgb, var(--warning), #000 82%);
+  --ink: #1a1d32;
   background: var(--warning);
   color: var(--ink);
 }

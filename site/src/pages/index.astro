@@ -452,7 +452,6 @@ const questions = [
   }
   .phones h2 span {
     color: inherit;
-    opacity: 0.85;
   }
 
   h3 {
@@ -561,7 +560,13 @@ const questions = [
   @media (max-width: 899px) {
     /* The app comes into the first screen. */
     .hero {
-      --air: 56px;
+      --air: 40px;
+    }
+    .hero :global(.side:not(:has(.phone)) > .fit) {
+      --fit: calc(100cqw - var(--air));
+    }
+    .hero :global(.side:has(.phone) > .fit) {
+      margin-block: 36px;
     }
   }
   @media (min-width: 900px) {
@@ -577,10 +582,12 @@ const questions = [
       min-height: 0;
     }
 
+    /* The Mac's block is its window and the same room on all four sides; the phone and the words share the rest. */
     .hero {
-      --row: clamp(520px, 100svh - var(--gap) * 2, 960px);
-      --room: calc(var(--row) - var(--air));
-      grid-template-columns: 27fr 73fr;
+      --air: clamp(40px, 4.4vw, 72px);
+      --row: min(clamp(520px, 100svh - var(--gap) * 2, 960px), 50vw * 800 / 680 + var(--air) * 0.5);
+      --mac: calc(var(--row) - var(--air));
+      grid-template-columns: 1fr auto;
       height: var(--row);
     }
     /* The name stands over the rest. */
@@ -593,15 +600,16 @@ const questions = [
       font-size: min(2.9em, 9vw);
       line-height: 0.95;
     }
-    /* The phone at two thirds of the Mac's scale. */
     .hero :global(.both) {
-      grid-template-columns: 680fr 280fr;
+      grid-template-columns: calc(var(--mac) * 680 / 800 + var(--air)) 18vw;
     }
     .hero :global(.fit) {
-      --fit: min(100cqw - 32px, var(--room) * var(--w) / var(--h));
+      --fit: calc(var(--mac) * var(--w) / var(--h));
+      margin: 0;
     }
+    /* The phone at two thirds of the Mac's scale. */
     .hero :global(.side:has(.phone) > .fit) {
-      --fit: min(100cqw - 28px, var(--room) * 0.72 * var(--w) / var(--h));
+      --fit: min(100cqw - 40px, var(--mac) * 0.72 * var(--w) / var(--h));
     }
 
     .close {
