@@ -314,7 +314,7 @@ const figures = [
       entries.forEach(({ isIntersecting, target }) => under[isIntersecting ? "add" : "delete"](target));
       nav.classList.toggle("studio", under.size > 0);
     },
-    { rootMargin: "0px 0px -99%" },
+    { rootMargin: "-5% 0px -94%" },
   );
   document.querySelectorAll("main > :is(.studio, .night), footer").forEach((row) => rows.observe(row));
 
