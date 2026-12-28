@@ -1,0 +1,70 @@
+---
+/** Where to get Bytes: the Mac app straight from us, the iPhone app from the App Store. */
+const mac = import.meta.env.PUBLIC_MAC_URL;
+const ios = import.meta.env.PUBLIC_APP_STORE_URL;
+---
+
+<div class="get">
+  <a class="mac" href={mac ?? "#download"} data-soon={mac ? undefined : "The Mac download isn't ready yet."}>Download for Mac</a>
+  <a class="ios" href={ios ?? "#download"} data-soon={ios ? undefined : "Bytes isn't on the App Store yet."}>App Store<span class="sr"> for iPhone</span></a>
+  <p class="muted" role="status">For macOS 26 and iOS 26.</p>
+</div>
+
+<script>
+  // Until there is something to link to, say so.
+  document.querySelectorAll<HTMLAnchorElement>("[data-soon]").forEach((link) =>
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      link.parentElement!.querySelector("[role=status]")!.textContent = link.dataset.soon!;
+    }),
+  );
+</script>
+
+<style>
+  .get {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 8px;
+  }
+  a {
+    display: grid;
+    place-items: center;
+    height: 48px;
+    padding: 0 22px;
+    border: 1px solid var(--text);
+    border-radius: 99px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .mac {
+    background: var(--text);
+    color: var(--bg);
+  }
+  p {
+    flex: 1 0 100%;
+    padding-top: 6px;
+    font-size: 15px;
+  }
+  .sr {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  /* On a phone the App Store comes first, and the two share a row. */
+  @media (hover: none) and (max-width: 480px) {
+    a {
+      flex: 1;
+      padding: 0 12px;
+    }
+    .ios {
+      order: -1;
+      background: var(--text);
+      color: var(--bg);
+    }
+    .mac {
+      background: none;
+      color: inherit;
+    }
+  }
+</style>
