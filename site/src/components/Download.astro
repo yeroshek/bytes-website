@@ -5,8 +5,8 @@ const ios = import.meta.env.PUBLIC_APP_STORE_URL;
 ---
 
 <div class="get">
-  <a class="mac" href={mac ?? "#download"} data-soon={mac ? undefined : "The Mac download isn't ready yet."}>Download for Mac</a>
-  <a class="ios" href={ios ?? "#download"} data-soon={ios ? undefined : "Bytes isn't on the App Store yet."}>App Store<span class="sr"> for iPhone</span></a>
+  <a class="direct" href={mac ?? "#download"} data-soon={mac ? undefined : "The Mac download isn't ready yet."}>Download for Mac</a>
+  <a class="store" href={ios ?? "#download"} data-soon={ios ? undefined : "Bytes isn't on the App Store yet."}>App Store<span class="sr"> for iPhone</span></a>
   <p class="muted" role="status">For macOS 26 and iOS 26.</p>
 </div>
 
@@ -38,7 +38,7 @@ const ios = import.meta.env.PUBLIC_APP_STORE_URL;
     text-decoration: none;
     white-space: nowrap;
   }
-  .mac {
+  .direct {
     background: var(--text);
     color: var(--bg);
   }
@@ -57,12 +57,12 @@ const ios = import.meta.env.PUBLIC_APP_STORE_URL;
       flex: 1;
       padding: 0 12px;
     }
-    .ios {
+    .store {
       order: -1;
       background: var(--text);
       color: var(--bg);
     }
-    .mac {
+    .direct {
       background: none;
       color: inherit;
     }
