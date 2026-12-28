@@ -3,6 +3,7 @@ import "../styles/global.css";
 import Download from "../components/Download.astro";
 import Scene from "../components/Scene.astro";
 import Themes from "../components/Themes.astro";
+import Wordmark from "../components/Wordmark.astro";
 
 const title = "Bytes. Notes and tasks in plain Markdown.";
 const description =
@@ -91,7 +92,7 @@ const questions = [
     <main id="top">
       <section class="hero">
         <div class="block words">
-          <h1>Meet <span class="script">bytes<i>.</i></span></h1>
+          <h1>Meet <span class="name"><Wordmark dot /></span></h1>
           <p>A fast, native app for your Markdown notes and tasks.</p>
           <Download />
         </div>
@@ -201,7 +202,7 @@ const questions = [
           <h2>Download Bytes</h2>
           <Download />
         </div>
-        <p class="script" aria-hidden="true">bytes</p>
+        <p class="name" aria-hidden="true"><Wordmark /></p>
       </section>
     </main>
     <footer class="wide">
@@ -287,16 +288,12 @@ const questions = [
     line-height: 1.1;
     letter-spacing: -0.03em;
   }
-  h1 .script {
+  h1 .name {
     color: var(--primary);
+    margin-left: 0.05em;
     font-size: 1.75em;
     line-height: 0.7;
     letter-spacing: 0;
-  }
-  /* The script leaves room for the next letter. */
-  h1 i {
-    margin-left: -0.13em;
-    font-style: normal;
   }
   .words > p {
     font-size: clamp(18px, 1.6vw, 25px);
@@ -530,7 +527,7 @@ const questions = [
     line-height: 1.1;
     letter-spacing: -0.02em;
   }
-  .end > .script {
+  .end > .name {
     color: var(--primary);
     align-self: end;
     font-size: clamp(130px, 23vw, 380px);
@@ -594,9 +591,9 @@ const questions = [
     .words {
       grid-template-rows: 1fr auto auto;
     }
-    h1 .script {
+    h1 .name {
       display: block;
-      margin: 0.12em 0 0 -0.03em;
+      margin: 0.12em 0 0;
       font-size: min(2.9em, 9vw);
       line-height: 0.95;
     }
