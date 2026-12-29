@@ -81,20 +81,18 @@ const questions = [
       <a href="#download" class="button filled join">Download</a>
     </nav>
     <main id="top">
-      <div class="first">
-        <section class="hero grid">
-          <div class="block words">
-            <h1>Meet <span class="name"><Wordmark dot /></span></h1>
-            <p>A fast, native app for your Markdown notes and tasks.</p>
-            <Download />
-          </div>
-          <Scene name="main" label={shows.main} />
-        </section>
+      <section class="hero grid">
+        <div class="block words">
+          <h1>Meet <span class="name"><Wordmark dot /></span></h1>
+          <p>A fast, native app for your Markdown notes and tasks.</p>
+          <Download />
+        </div>
+        <Scene name="main" label={shows.main} />
+      </section>
 
-        <ul class="grid core">
-          {core.map((each) => <li><Feature of={each} /></li>)}
-        </ul>
-      </div>
+      <ul class="grid core">
+        {core.map((each) => <li><Feature of={each} /></li>)}
+      </ul>
 
       <section class="block grid files">
         <div class="text">
@@ -557,33 +555,17 @@ const questions = [
       grid-column: 10 / 13;
     }
 
-    /* The first screen is all the browser shows: the three blocks have what the features under them leave. The
-       Mac's block is its window and the same room on all four sides. */
-    .first {
-      display: flex;
-      flex-direction: column;
-      min-height: 100svh;
-    }
+    /* The first screen is all the browser shows. The Mac's block is its window and the same room on all four
+       sides: the window is as tall as that leaves it, within reason. */
     .hero {
       --air: clamp(40px, 4.4vw, 72px);
-      --mac: calc(100cqh - var(--air));
-      flex: 1 0 450px;
-      max-height: calc(min(100vw, 1680px) * 0.72);
-      container-type: size;
-    }
-    .core {
-      margin-block: auto;
-      padding-block: clamp(20px, 3.4svh, 48px);
-    }
-    .core :global(svg) {
-      width: 26px;
-      height: 26px;
-      margin-bottom: 6px;
+      --row: clamp(520px, 100svh - var(--gap) * 2, min(100vw, 1680px) * 0.72);
+      --mac: calc(var(--row) - var(--air));
+      height: var(--row);
     }
     /* The name stands over the rest. */
     .words {
       grid-template-rows: 1fr auto auto;
-      gap: clamp(12px, 2.4svh - 4px, 20px);
     }
     .words :global(.get a) {
       height: 46px;
