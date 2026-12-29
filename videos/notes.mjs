@@ -50,8 +50,6 @@ const DEVICE = {
   mac: ["desktop", { viewport: { width: 760, height: 1200 } }],
   phone: ["mobile", { viewport: { width: 402, height: 1200 }, isMobile: true, hasTouch: true }],
 };
-/** Every photo has its size. */
-const SHAPED = () => !document.querySelector(".bytes-image-unshaped");
 const open = async (on, { text, agent = [], past = false }) => {
   const [platform, options] = DEVICE[on];
   const page = await browser.newPage(options);
@@ -65,7 +63,7 @@ const open = async (on, { text, agent = [], past = false }) => {
   await page.goto("http://site.test/");
   await page.addScriptTag({ content: editor.outputFiles[0].text });
   await page.evaluate((args) => start(...args), [platform, text, agent, past]);
-  await page.waitForFunction(SHAPED);
+  await page.waitForFunction(() => !document.querySelector(".bytes-image-unshaped"));
   return page;
 };
 
@@ -229,7 +227,6 @@ const play = async (name, scene) => {
     if (step.text) {
       const was = await page.evaluate(() => ed.text());
       await page.evaluate((text) => ed.edit(text), typeof step.text === "function" ? step.text(was) : step.text);
-      await page.waitForFunction(SHAPED);
     }
     if (step.agent) {
       const was = await page.evaluate(() => ed.text());
