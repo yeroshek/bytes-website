@@ -204,7 +204,7 @@ export const SCENES = {
   main: {
     size: [760, 860],
     length: 43.6,
-    still: 37.2,
+    still: 36.8,
     notes: {
       journal: { folder: "Journal", title: "Today", text: `# {weekday:0} at 07:40, at home
 

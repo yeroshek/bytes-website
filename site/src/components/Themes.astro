@@ -63,9 +63,15 @@ import themes from "../themes.json";
     --bg: light-dark(#fffaee, #1a1d32);
     --primary: light-dark(#0082d5, #4eafe4);
   }
-  button[aria-pressed="true"] {
-    outline: 2px solid var(--ink);
+  button:is(:hover, :active, [aria-pressed="true"]) {
+    outline: 2px solid var(--rule);
     outline-offset: 3px;
+  }
+  button:active {
+    outline-color: var(--muted);
+  }
+  button[aria-pressed="true"] {
+    outline-color: var(--ink);
   }
   p {
     margin-left: 4px;

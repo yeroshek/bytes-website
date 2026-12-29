@@ -121,6 +121,31 @@ button {
   font: inherit;
   color: inherit;
 }
+/* Under the pointer a link takes the app's blue, and a button some of the other colour, more of it while pressed. */
+@media (hover: hover) {
+  :is(a:not(.button), summary):hover {
+    color: var(--primary);
+  }
+  .button:hover {
+    --press: 16%;
+  }
+}
+.button:active {
+  --press: 30%;
+}
+.button {
+  border-radius: 6px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.button.filled {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ink), var(--canvas) var(--press, 0%));
+  color: var(--canvas);
+}
+.button.outlined {
+  background: color-mix(in srgb, transparent, var(--ink) calc(var(--press, 0%) / 2));
+}
 :focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;

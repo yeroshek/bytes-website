@@ -80,7 +80,7 @@ const questions = [
   <body>
     <nav aria-label="Bytes" inert>
       <a href="#top" class="brand"><img src="/icon.svg" alt="" width="28" height="28" />Bytes</a>
-      <a href="#download" class="join">Download</a>
+      <a href="#download" class="button filled join">Download</a>
     </nav>
     <main id="top">
       <section class="hero grid">
@@ -176,7 +176,7 @@ const questions = [
         <div class="text">
           <h2 class="script">jay <Fragment set:html={jay} /></h2>
           <h3>An AI for small jobs on your text</h3>
-          <p>Shorten it, sort it, check it. The words it writes have their own color.</p>
+          <p>Press ⌘J and ask it to shorten, sort or check. The words it writes have their own color.</p>
           <h3>It suggests, you decide</h3>
           <p>You accept or reject each change to your words.</p>
           <h3>Off until you want it</h3>
@@ -256,9 +256,6 @@ const questions = [
   }
   nav .join {
     padding: 8px 18px;
-    border-radius: 6px;
-    background: var(--ink);
-    color: var(--canvas);
   }
 
   /* Three blocks: the words, the Mac, the iPhone. */
@@ -536,7 +533,8 @@ const questions = [
   }
 
   @media (max-width: 899px) {
-    .script br {
+    .script br,
+    .day {
       display: none;
     }
     /* The app comes into the first screen. */
