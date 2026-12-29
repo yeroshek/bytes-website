@@ -243,6 +243,10 @@ const mount = (root: HTMLElement, scene: Scene) => {
       // A lone note's window is as narrow as a phone needs it.
       const width = Math.round(Math.min(scene.size![0], Math.max(400, (side!.clientWidth - 32) / 0.74)));
       if (lone && width !== size[0]) side!.style.setProperty("--w", String((size[0] = width)));
+      // Where the page makes a window taller or lower, it has the points for it.
+      const { clientWidth, clientHeight } = mac.parentElement!;
+      const height = Math.round((size[0] * clientHeight) / clientWidth);
+      if (Math.abs(height - size[1]) > 4) side!.style.setProperty("--h", String((size[1] = height)));
       if (state.theme !== theme) paint(mac, (theme = state.theme));
       draw(find(".bar"), bar(scene, state));
       place(state, mix(scrolled.from, scrolled.to, spring(t - scrolled.at)));

@@ -635,12 +635,13 @@ const questions = [
       grid-column: 10 / 13;
     }
 
-    /* The Mac's block is its window and the same room on all four sides; a low browser window makes both lower. */
+    /* The first screen is all the browser shows. The Mac's block is its window and the same room on all four
+       sides: the window is as tall as that leaves it, within reason. */
     .hero {
       --air: clamp(40px, 4.4vw, 72px);
-      --row: min(100svh - var(--gap) * 2, (min(100vw, 1680px) / 2 - var(--air)) * 800 / 680 + var(--air));
+      --row: clamp(520px, 100svh - var(--gap) * 2, min(100vw, 1680px) * 0.72);
       --mac: calc(var(--row) - var(--air));
-      height: max(var(--row), 520px);
+      height: var(--row);
     }
     /* The name stands over the rest. */
     .words {
@@ -662,12 +663,14 @@ const questions = [
       grid-template-columns: calc((100% + var(--gap)) * 2 / 3 - var(--gap)) minmax(0, 1fr);
     }
     .hero :global(.fit) {
-      --fit: calc(var(--mac) * var(--w) / var(--h));
+      --fit: min(100cqw - var(--air), var(--mac) * 1.2);
+      height: var(--mac);
       margin: 0;
     }
     /* The phone at two thirds of the Mac's scale. */
     .hero :global(.side:has(.phone) > .fit) {
-      --fit: min(100cqw - 40px, var(--mac) * 0.72 * var(--w) / var(--h));
+      --fit: min(78cqw, var(--mac) * var(--w) / var(--h));
+      height: calc(var(--fit) * var(--h) / var(--w));
     }
   }
 </style>
