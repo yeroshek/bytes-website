@@ -238,10 +238,10 @@ const questions = [
     justify-content: space-between;
     height: 64px;
     padding: 0 calc(max(0px, 50% - 840px) + var(--edge));
-    /* As the app's own bar: the page shows through a little, and in a light theme a line parts them. */
-    background: linear-gradient(var(--canvas) 40%, color-mix(in srgb, transparent, var(--canvas) 70%));
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    /* The page shows through all of it a little, blurred, and in a light theme a line parts them. */
+    background: color-mix(in srgb, transparent, var(--canvas) 78%);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
     box-shadow: 0 0.5px light-dark(color-mix(in srgb, transparent, #000 18%), transparent);
     transition: opacity 0.25s;
   }
