@@ -9,7 +9,7 @@
  *   tick          a click on that task's box; a second later it sinks to the finished ones, as set in Bytes
  *   link          [[ and a few letters typed, the notes listed at them, and the first chosen
  *   sync          when the other device shows it
- *   ui            what changes in the window: tabs, active, single, palette, popover, theme, keys, status
+ *   ui            what changes in the window: tabs, active, single, palette, popover, keys, status
  *   ask           letters typed in the open palette, after its `folder`, the rows left at each, and the note it previews
  *   ask Jay       asks: typed in the chat's field; doing: what it is at; answer: what it says
  *   drag          a task dragged above another, over `takes` seconds
@@ -17,6 +17,7 @@
  *   scroll        a note scrolled to that many points
  *
  * A scene's `size` is its window's, whatever it shows: cards that don't fit it scroll, as in the app.
+ * `phone` names the notes an iPhone goes through; one marked `phone` is on no Mac.
  * A note marked `past` is a day gone by, whose finished tasks stay in sight.
  *
  * The editor's clock is stopped on DAY, so `day(3)` is always three days on; the page shows the visitor's
@@ -27,8 +28,6 @@ export const DAY = "2031-07-02";
 export const day = (n) => new Date(Date.parse(DAY) + n * 864e5).toISOString().slice(0, 10);
 
 const today = { folder: "Daily", title: "Today" };
-const yesterday = { folder: "Daily", title: "Yesterday", past: true };
-const files = { folder: "Writing", title: "Why plain files" };
 const launch = { folder: "Orbit", title: "🚀 2.0 Launch" };
 const bugs = { folder: "Orbit", title: "🐝 Bugs" };
 const roadmap = { folder: "Orbit", title: "Roadmap" };
@@ -78,8 +77,6 @@ const commands = [
   row("Open Note…", "⌘O"),
   row("Schedule…", "⌘R"),
 ];
-const themes = ["Bytes", "Rose Pine Dawn", "Everforest", "Catppuccin Latte"].map((name) => row(name, ""));
-
 const LAUNCH = `# 🚀 2.0 Launch
 
 **Goal:** a thousand teams in the first month, and nobody woken up at night.
@@ -100,28 +97,6 @@ const LAUNCH = `# 🚀 2.0 Launch
 - [ ] Custom domains
 - [x] Keyboard shortcuts
 - [x] Slack alerts
-`;
-const FILES = `# Why plain files
-
-Every app I loved has shut down at least once, and taken my notes with it.
-
-{~~It was at that point in time that I understood~>That's when I saw~~} that a format outlives a company. I can still open a text file from 1996.
-
-## What I moved over
-- Nine years of journals
-- Every meeting since the first office
-- The list of names we didn't use
-`;
-const YESTERDAY = `# ${day(-1)}
-
-- [x] Ship build 214
-- [x] Interview with a designer
-- [ ] Send the investor update
-- [ ] Reproduce the sync bug [[🐝 Bugs]]
-- [ ] Book flights [[🏔️ Iceland]]
-
-## Evening
-Long day, good one. The new onboarding tested well with everybody but my father.
 `;
 const TODAY = `# ${day(0)}
 
@@ -192,65 +167,85 @@ Chat. Everybody asks, nobody would switch.
 `;
 
 export const SCENES = {
-  /** Editing, tasks, one full note, AI, themes: a morning in Bytes, on a Mac and an iPhone. */
+  /**
+   * A morning. On the Mac a journal page and its photos, a task given a day, that day's tasks, and two notes side by
+   * side; the iPhone goes its own way, as on a phone it is seen alone: a thought written down, a list, the same day.
+   */
   main: {
     size: [680, 800],
-    length: 43.5,
-    still: 11.4,
+    length: 40,
+    still: 34.4,
     notes: {
-      yesterday: { ...yesterday, text: YESTERDAY },
-      today: { ...today, text: TODAY },
-      files: { ...files, text: FILES },
+      journal: { folder: "Journal", title: "Today", text: `# {weekday:0} at 07:40, at home
+
+Found the New York photos this morning.
+` },
       launch: { ...launch, text: LAUNCH },
+      today: { ...today, text: TODAY.replace("- [ ] Review", `- [ ] Write the launch post
+    Short, and no big words.
+    - [ ] Pick three screenshots
+    - [ ] Ask Ana to read it
+    - [x] First draft
+- [ ] Review`) },
+      bugs: { ...bugs, text: BUGS },
+      books: { ...books, text: BOOKS, phone: true },
+      fresh: { folder: "", title: "Untitled", text: "# ", phone: true },
     },
-    phone: "today",
-    ui: { tabs: ["yesterday", "today", "files"], active: "today", single: true, status: { today: "→ 3" } },
+    phone: ["today", "books", "fresh"],
+    ui: { tabs: ["journal", "bugs"], active: "journal", single: true, home: true, count: "3 of 6" },
     steps: [
-      { at: 1, note: "today", caret: "Reply to Acme about the pilot", key: "Enter" },
-      { at: 1.4, note: "today", type: "Draft the post for " },
-      { at: 3.2, note: "today", link: "la", rows: notes, sync: 5.4 },
-      { at: 5.9, note: "today", caret: "on Thursday" },
+      { at: 0.6, note: "journal", caret: "this morning.", type: " A year already." },
+      { at: 2.4, note: "journal", text: (was) => `${was}\n${["skyline", "park", "brownstone"].map((photo) => `![](/photos/${photo}.jpg)`).join("\n")}\n`, ui: { keys: "⌘V" } },
+      { at: 1.2, tap: ".add", ui: { page: "fresh", home: false, keyboard: true, text: true } },
+      { at: 2, note: "fresh", on: "phone", caret: "# ", type: "Gift for Ana", slow: 1.5 },
+      { at: 4.2, note: "fresh", on: "phone", key: "Enter", tap: "#return", ui: { fresh: "Gift for Ana" } },
+      { at: 4.7, note: "fresh", on: "phone", type: "That teapot from the market", slow: 1.4 },
+      { at: 8.8, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true, keyboard: false } },
 
-      { at: 6.6, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
-      { at: 8.6, point: ".pane.active .status", ui: { palette: list("Roll Over Tasks", [
-        row("Send the investor update", "", { checked: true }),
-        row("Reproduce the sync bug", "", { checked: true }),
-        row("Book flights", "", { checked: true }),
-      ], { action: "Roll Over Tasks (3) ⌘↩" }) } },
-      { at: 10.1, point: ".palette li:nth-child(2)", ui: { palette: list("Roll Over Tasks", [
-        row("Send the investor update", "", { checked: true }),
-        row("Reproduce the sync bug", "", { checked: false }),
-        row("Book flights", "", { checked: true }),
-      ], { action: "Roll Over Tasks (2) ⌘↩", selected: 1 }) } },
-      { at: 11.5, point: ".palette .action", ui: { palette: null, status: {} } },
-      { at: 11.52, note: "yesterday", text: YESTERDAY.replace("[ ] Send", "[>] Send").replace("[ ] Book", "[>] Book") },
-      { at: 11.52, note: "today", text: (was) => was.replace("[[Pricing]]", "[[Pricing]]\n- [ ] Send the investor update\n- [ ] Book flights [[🏔️ Iceland]]"), sync: 12.2 },
+      { at: 6, ui: { palette: list("Search notes", notes, { section: "Recent" }), keys: "⌘O" } },
+      { at: 7, ask: "lau", rows: notes, preview: "launch" },
+      { at: 8.6, ui: { palette: null, keys: "↩" } },
+      { at: 9.8, note: "launch", pick: "Import from CSV" },
+      { at: 10.8, ui: { palette: { kind: "when", query: "", rows: [], selected: 0 }, keys: "⌘R" } },
+      { at: 12.6, ui: { palette: null, keys: "↩" } },
+      { at: 12.65, note: "launch", text: (was) => was.replace("from CSV", `from CSV [[${day(0)}]]`) },
+      { at: 12.7, note: "today", text: (was) => was.replace("[[Pricing]]", "[[Pricing]]\n- [ ] Import from CSV [[🚀 2.0 Launch]]"), sync: 13.2, ui: { count: "3 of 7" } },
 
-      { at: 13.4, note: "today", on: "phone", tick: "Reply to Acme", sync: 13.9 },
+      { at: 10.4, tap: ".home .pin + div", ui: { page: "books", home: false } },
+      { at: 12, note: "books", on: "phone", tick: "Gödel" },
+      { at: 14, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true } },
+      { at: 15.8, tap: ".card", ui: { page: "today", home: false } },
 
-      { at: 15, point: '.tab[data-note="files"]', ui: { active: "files" } },
-      { at: 16.4, point: '.pane[data-note="files"] .bytes-deletion', ui: { popover: { by: "Jay", text: "Half the words, and it sounds like you.", change: "Replace “It was at that point in time that I understood” with “That's when I saw”" } } },
-      { at: 18.4, point: ".popover .accept", ui: { popover: null } },
-      { at: 18.45, note: "files", caret: "that a format", back: 20, run: "review.accept" },
+      { at: 14.6, ui: { palette: { kind: "calendar", folder: "Daily", query: "", rows: [], selected: 0 }, preview: "today", keys: "⌘⇧C" } },
+      { at: 14.7, note: "launch", caret: "woken up at night." },
+      { at: 16.4, ui: { palette: null, keys: "↩" } },
+      { at: 17.2, note: "today", on: "phone", tick: "Review the pricing", sync: 17.6 },
+      { at: 19, note: "today", tick: "Reply to Acme", sync: 19.4 },
+      { at: 20.6, note: "today", pick: "Write the launch post" },
+      { at: 21.2, note: "today", run: "note.unfold", ui: { keys: "⌥⌘→" } },
+      { at: 21.4, note: "today", on: "phone", line: "Write the launch post", run: "note.unfold", tap: "[data-note=today] .bytes-fold-count" },
+      { at: 22.4, note: "today", tick: "Pick three screenshots", sync: 22.8 },
+      { at: 24.2, note: "today", tick: "Ask Ana to read it", sync: 24.6 },
+      { at: 26, note: "today", run: "note.fold", line: "Write the launch post", ui: { keys: "⌥⌘←" } },
 
-      { at: 20, point: ".switch", ui: { single: true, keys: "⌘⇧↩" } },
-      { at: 21.4, ui: { palette: list("Search notes", notes, { section: "Recent" }), keys: "⌘O" } },
-      { at: 22.4, ask: "lau", rows: notes, preview: "launch" },
-      { at: 24.2, ui: { palette: null, keys: "↩" } },
-      { at: 25.2, note: "launch", tick: "Import from CSV" },
-      { at: 27.4, note: "launch", line: "Must have", run: "note.fold", ui: { keys: "⌥⌘←" } },
-      { at: 28.8, note: "launch", run: "note.unfold", ui: { keys: "⌥⌘→" } },
+      { at: 27.4, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
+      { at: 27.6, note: "today", on: "phone", tap: "Import from CSV", caret: "Import from CSV [[🚀 2.0 Launch]]", ui: { keyboard: true, text: false } },
+      { at: 28.6, note: "today", on: "phone", key: "Enter", tap: "#return" },
+      { at: 29.1, note: "today", on: "phone", type: "Pay the rent", slow: 1.5, sync: 33.4 },
+      { at: 32, tap: "#hide", ui: { keyboard: false } },
 
-      { at: 30, ui: { palette: list("Command", commands), keys: "⌘P" } },
-      { at: 30.8, ask: "theme", rows: commands },
-      { at: 32.2, ui: { palette: list("Light Theme", themes, { checked: 0 }), keys: "↩" } },
-      { at: 33, ui: { select: 1, theme: "Rose Pine Dawn", keys: "↓" } },
-      { at: 34, ui: { select: 2, theme: "Everforest" } },
-      { at: 35, ui: { select: 3, theme: "Catppuccin Latte" } },
-      { at: 36, ui: { select: 2, theme: "Everforest", keys: "↑" } },
-      { at: 37, ui: { palette: null, keys: "↩" } },
-      { at: 38.4, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
-      { at: 40.2, note: "today", on: "phone", tick: "Draft the post", sync: 40.7 },
+      { at: 28.8, point: '.tab[data-note="bugs"]', ui: { active: "bugs" } },
+      { at: 29.8, ui: { palette: list("Folder or note", orbit, { query: "Orbit/", hangs: true, selected: 2 }), keys: "⌘L" } },
+      { at: 31, ask: "lau", folder: "Orbit/", rows: orbit, preview: "launch" },
+      { at: 32.6, ui: { palette: null, keys: "↩" } },
+      // One task in two notes and on two devices.
+      { at: 35, note: "today", on: "phone", tick: "Import from CSV", sync: 35.4 },
+      { at: 37.8, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true, count: "6 of 8" } },
+      { at: 35.45, note: "launch", text: (was) => was.replace("[ ] Import", "[x] Import") },
+      { at: 36.45, note: "launch", move: true, text: (was) => {
+        const [done] = was.match(/- \[x\] Import.*\n/);
+        return was.replace(done, "").replace("- [x] New", `${done}- [x] New`);
+      } },
     ],
   },
 
@@ -556,7 +551,7 @@ What we say instead of no: *not yet, and here is why*.
     length: 26.6,
     still: 14,
     notes: { today: { ...today, text: TODAY } },
-    phone: "today",
+    phone: ["today"],
     ui: { tabs: [], active: "today", home: true, count: "3 of 5" },
     steps: [
       { at: 1.4, tap: ".home .pin", moves: [-170, 0, 0.6], ui: { swiped: true } },

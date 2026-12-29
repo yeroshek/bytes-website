@@ -50,6 +50,8 @@ const DEVICE = {
   mac: ["desktop", { viewport: { width: 760, height: 1200 } }],
   phone: ["mobile", { viewport: { width: 402, height: 1200 }, isMobile: true, hasTouch: true }],
 };
+/** Every photo has its size. */
+const SHAPED = () => !document.querySelector(".bytes-image-unshaped");
 const open = async (on, { text, agent = [], past = false }) => {
   const [platform, options] = DEVICE[on];
   const page = await browser.newPage(options);
@@ -63,7 +65,7 @@ const open = async (on, { text, agent = [], past = false }) => {
   await page.goto("http://site.test/");
   await page.addScriptTag({ content: editor.outputFiles[0].text });
   await page.evaluate((args) => start(...args), [platform, text, agent, past]);
-  await page.waitForFunction(() => !document.querySelector(".bytes-image-unshaped"));
+  await page.waitForFunction(SHAPED);
   return page;
 };
 
@@ -151,8 +153,8 @@ const play = async (name, scene) => {
     if (JSON.stringify(last) !== JSON.stringify(shown)) frames[sheet].push([Number(t.toFixed(3)), shown, ...(move ? [1] : [])]);
   };
   const sheets = [
-    ...(scene.size ? Object.keys(scene.notes).map((note) => `mac/${note}`) : []),
-    ...(scene.phone ? [`phone/${scene.phone}`] : []),
+    ...(scene.size ? Object.keys(scene.notes).filter((note) => !scene.notes[note].phone).map((note) => `mac/${note}`) : []),
+    ...(scene.phone ?? []).map((note) => `phone/${note}`),
   ];
   for (const sheet of sheets) {
     const [on, note] = sheet.split("/");
@@ -169,7 +171,7 @@ const play = async (name, scene) => {
     if (step.ui) show(t, step.ui);
     if (step.scroll) scrolls.push([t, ...step.scroll]);
     if (step.point) hands.push([t, "mac", step.point]);
-    if (step.tap) hands.push(/^[.#]/.test(step.tap) ? [t, "phone", step.tap, null, null, ...(step.moves ? [step.moves] : [])] : [t, "phone", ".cm-line", step.tap]);
+    if (step.tap) hands.push(/^[.#]/.test(step.tap) ? [t, "phone", step.tap, null, null, ...(step.moves ? [step.moves] : [])] : [t, "phone", `[data-note="${note}"] .cm-line`, step.tap]);
     if (step.tick) hands.push([t, on, `[data-note="${note}"] .cm-line`, step.tick, ".bytes-task-box"]);
     if (step.ask) {
       [...step.ask].forEach((letter, i) => {
@@ -227,6 +229,7 @@ const play = async (name, scene) => {
     if (step.text) {
       const was = await page.evaluate(() => ed.text());
       await page.evaluate((text) => ed.edit(text), typeof step.text === "function" ? step.text(was) : step.text);
+      await page.waitForFunction(SHAPED);
     }
     if (step.agent) {
       const was = await page.evaluate(() => ed.text());

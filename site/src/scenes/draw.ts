@@ -50,7 +50,6 @@ export interface Ui {
   popover?: Popover | null;
   /** The notes a `[[` being typed could name, listed at it. */
   links?: { query: string; rows: Row[] } | null;
-  theme?: string;
   /** The bars, faded while the user writes. */
   quiet?: boolean;
   chat?: Chat | null;
@@ -59,6 +58,9 @@ export interface Ui {
   /** The bar over it is for text, not a task. */
   text?: boolean;
   home?: boolean;
+  /** The note over its list, and the name of the one just written. */
+  page?: string;
+  fresh?: string;
   count?: string;
   swiped?: boolean;
   pulled?: boolean;
@@ -74,7 +76,8 @@ export interface Scene {
   still: number;
   /** The file as it is on disk. */
   raw?: string;
-  phone?: string;
+  /** The notes an iPhone goes through, the first on screen unless its `page` says another. */
+  phone?: string[];
   notes: Record<string, { folder: string; title: string }>;
   lines: string[];
   frames: Record<string, Frame[]>;
@@ -268,7 +271,7 @@ const card = (icon: string, name: string, day: string, count: string) =>
   `<div class="card"><div>${icon}<strong class="count">${count}</strong></div>${name}<em>${day}</em></div>`;
 const calendar = `<b class="round">${icon("0 0 18 18", 18, '<rect x="2" y="3" width="14" height="13" rx="2.500"/><path d="M2 7h14M6 1.500v3M12 1.500v3"/>', 1.6)}</b>`;
 /** The iPhone's first screen: search, today in each daily folder, pinned and recent notes. */
-export const home = `<div class="pulled"><p class="search">${glass}Search…</p><div class="today-cards">${card(calendar, "Daily", "Today", "")}${card(calendar, "Journal", "Yesterday", "")}</div><h5>Pinned</h5><div class="rows"><div class="pin"><span>🚀 2.0 Launch</span><u class="acts"><u>Rename</u><u>Move</u><u>Delete</u></u></div><div><span>📚 Books</span></div></div><h5>Recent</h5><div class="rows"><div><span>🐝 Bugs</span><em>Orbit</em></div><div><span>Acme pilot</span><em>Customers</em></div><div><span>Why plain files</span><em>Writing</em></div><div><span>Board update</span><em>Meetings</em></div></div></div>`;
+export const home = `<div class="pulled"><p class="search">${glass}Search…</p><div class="today-cards">${card(calendar, "Daily", "Today", "")}${card(calendar, "Journal", "Yesterday", "")}</div><h5>Pinned</h5><div class="rows"><div class="pin"><span>🚀 2.0 Launch</span><u class="acts"><u>Rename</u><u>Move</u><u>Delete</u></u></div><div><span>📚 Books</span></div></div><h5>Recent</h5><div class="rows"><div class="fresh" hidden></div><div><span>🐝 Bugs</span><em>Orbit</em></div><div><span>Acme pilot</span><em>Customers</em></div><div><span>Why plain files</span><em>Writing</em></div><div><span>Board update</span><em>Meetings</em></div></div></div>`;
 
 /** The bar over the keyboard: `on-text` has what a paragraph takes, a task what a task does. */
 const tools = [
@@ -282,11 +285,12 @@ const tools = [
   ["day", "task", '<rect x="2" y="3" width="14" height="13" rx="2.500"/><path d="M2 7h14M6 1.500v3M12 1.500v3"/>'],
   ["more", "", '<path d="M6.500 6.500V4A2.500 2.500 0 1 0 4 6.500h10A2.500 2.500 0 1 0 11.500 4v10a2.500 2.500 0 1 0 2.500-2.500H4A2.500 2.500 0 1 0 6.500 14z"/>'],
 ].map(([id, on, path]) => `<u id="${id}" class="${on}">${icon("0 0 18 18", 20, path)}</u>`).join("");
+/** A note's bar on the phone. */
+export const top = ({ folder, title }: { folder: string; title: string }) => `<div class="nav"><b>${icon("0 0 12 20", 11, '<path d="M10 2 2 10l8 8"/>', 2.6)}</b><span><strong>${title}</strong><em>${folder}</em></span><b>${icon("0 0 20 4", 20, '<path d="M2 2h.01M10 2h.01M18 2h.01"/>', 4)}</b></div>`;
 /** The phone's bars and buttons; the keyboard waits under its edge. */
-export const phone = ({ folder, title }: { folder: string; title: string }) => ({
+export const phone = {
   clock: `<div class="status-bar"><span>9:41</span><s></s><svg viewBox="0 0 52 14" width="52" fill="currentColor"><path d="M9 3.200c2.300 0 4.400.9 6 2.400l1.200-1.300A10.500 10.500 0 0 0 9 1.400a10.500 10.500 0 0 0-7.200 2.900L3 5.600a8.700 8.700 0 0 1 6-2.400zM9 7c1.300 0 2.500.5 3.400 1.300l1.200-1.300A6.700 6.700 0 0 0 9 5.200 6.700 6.700 0 0 0 4.400 7l1.200 1.300A5 5 0 0 1 9 7zM9 9.200c-.8 0-1.500.3-2 .8l2 2.200 2-2.200c-.5-.5-1.200-.8-2-.8z"/><rect x="24.500" y="1" width="23" height="11.500" rx="3.600" fill="none" stroke="currentColor" opacity=".4"/><rect x="26" y="2.500" width="20" height="8.500" rx="2.300"/><path d="M49 5v3.600c.9-.3 1.400-1 1.400-1.800S49.900 5.300 49 5z" opacity=".5"/></svg></div>`,
-  top: `<div class="nav"><b>${icon("0 0 12 20", 11, '<path d="M10 2 2 10l8 8"/>', 2.6)}</b><span>${title}<em>${folder}</em></span><b>${icon("0 0 20 4", 20, '<path d="M2 2h.01M10 2h.01M18 2h.01"/>', 4)}</b></div>`,
   buttons: `<b class="jay">${jay}</b><b class="add">${plus}</b>`,
   keyboard: `<div class="keyboard"><div class="tools">${tools}<u id="hide">${icon("0 0 22 18", 24, '<rect x="1" y="1" width="20" height="11" rx="2.500"/><path d="M5 5h.01M9 5h.01M13 5h.01M17 5h.01M7 8.500h8M9 15l2 2 2-2"/>')}</u></div><div class="guesses"><span>and</span><span>to</span><span>the</span></div><div class="row">${letters("qwertyuiop")}</div><div class="row">${letters("asdfghjkl")}</div><div class="row"><span class="wide shift">${icon("0 0 20 18", 20, '<path d="M10 1.500 2 9.500h4v6h8v-6h4z"/>')}</span>${letters("zxcvbnm")}<span class="wide delete">${icon("0 0 22 16", 22, '<path d="M7 1.500h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7L1 8zM10.500 5.500l5 5M15.500 5.500l-5 5"/>')}</span></div><div class="row"><span class="wide">123</span><span class="wide">${icon("0 0 22 22", 22, '<circle cx="11" cy="11" r="9.500"/><path d="M6.500 12.500a4.600 4.600 0 0 0 9 0zM8 7.500v1M14 7.500v1"/>')}</span><span class="space"></span><span class="wide" id="return">${icon("0 0 22 16", 22, '<path d="M20.500 2v6H2M7 3 2 8l5 5"/>', 1.8)}</span></div><div class="under">${icon("0 0 26 26", 27, '<circle cx="13" cy="13" r="11.500"/><path d="M1.500 13h23M13 1.500c-8 7-8 16 0 23M13 1.500c8 7 8 16 0 23M3.500 7h19M3.500 19h19"/>', 1.5)}${icon("0 0 18 28", 18, '<rect x="5.500" y="1.500" width="7" height="15" rx="3.500"/><path d="M1.500 12v1.500a7.500 7.500 0 0 0 15 0V12M9 21v5M5 26h8"/>', 1.6)}</div></div>`,
-});
+};
 export const jayButton = `<b class="jay">${jay}</b>`;

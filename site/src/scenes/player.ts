@@ -2,15 +2,7 @@
  * Plays every scene on the page, each only while it is on screen. A scene is a function of its time and nothing
  * else (`seek`), so videos/film.mjs films it frame by frame; under Reduce Motion it stands still at `still`.
  */
-import themes from "../themes.json";
 import { bar, chat, dated, layout, links, palette, popover, uiAt, type Scene, type Ui } from "./draw";
-
-/** After dark, the themes a scene tries are dark ones. */
-const NIGHT = { "Light Theme": "Dark Theme", "Rose Pine Dawn": "Nord", Everforest: "Tokyo Night", "Catppuccin Latte": "Kanagawa" };
-const lit = (scene: Scene): Scene =>
-  matchMedia("(prefers-color-scheme: dark)").matches
-    ? { ...scene, ui: JSON.parse(Object.entries(NIGHT).reduce((ui, [day, night]) => ui.replaceAll(day, night), JSON.stringify(scene.ui))) }
-    : scene;
 
 const scenes = Object.fromEntries(
   Object.entries(import.meta.glob<Scene>("./*.json", { eager: true, import: "default" })).map(([path, scene]) => [
@@ -28,15 +20,6 @@ const ease = (p: number) => {
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 /** Shown at `at`, gone `hold` seconds later. */
 const blink = (since: number, hold: number) => Math.max(0, Math.min(1, since / 0.12, (hold - since) / 0.3));
-
-const THEME = { bg: "--bg", textPrimary: "--text", primary: "--primary", onPrimary: "--on-primary", warning: "--warning", agent: "--agent" };
-const paint = (device: HTMLElement, name?: string) => {
-  const theme = themes.find((each) => each.name === name);
-  Object.entries(THEME).forEach(([key, property]) =>
-    theme ? device.style.setProperty(property, theme.color[key as keyof typeof THEME]) : device.style.removeProperty(property),
-  );
-  device.style.colorScheme = theme?.scheme ?? "";
-};
 
 const mount = (root: HTMLElement, scene: Scene) => {
   const find = (selector: string) => root.querySelector<HTMLElement>(selector);
@@ -189,9 +172,9 @@ const mount = (root: HTMLElement, scene: Scene) => {
       const id = pane.dataset.note!;
       const at = places.get(id);
       pane.hidden = !at;
+      pane.classList.toggle("active", id === state.active);
       if (!at) return;
       pane.style.cssText = `left:${at.x}px;top:${at.y}px;width:${at.w}px;height:${at.h}px`;
-      pane.classList.toggle("active", id === state.active);
       const status = pane.querySelector<HTMLElement>(".status")!;
       status.textContent = dated(state.status?.[id] ?? "");
       status.hidden = !status.textContent;
@@ -234,7 +217,6 @@ const mount = (root: HTMLElement, scene: Scene) => {
     if (!caret) el.style.setProperty("--arrow", `${under.x + Math.min(under.w / 2, 200) - x}px`);
   };
   let lastHand = 0;
-  let theme: string | undefined;
 
   const seek = (t: number) => {
     const { state, pressed, changed, scrolled } = uiAt(scene, t);
@@ -247,7 +229,6 @@ const mount = (root: HTMLElement, scene: Scene) => {
       const { clientWidth, clientHeight } = mac.parentElement!;
       const height = Math.round((size[0] * clientHeight) / clientWidth);
       if (Math.abs(height - size[1]) > 4) side!.style.setProperty("--h", String((size[1] = height)));
-      if (state.theme !== theme) paint(mac, (theme = state.theme));
       draw(find(".bar"), bar(scene, state));
       place(state, mix(scrolled.from, scrolled.to, spring(t - scrolled.at)));
       mac.classList.remove("scrolled");
@@ -289,6 +270,15 @@ const mount = (root: HTMLElement, scene: Scene) => {
         phone.style.setProperty(`--${key}`, String(turned(key, t, key === "pulled" || key === "swiped" ? 1.5 : 1))),
       );
       if (!mac) draw(sheet, palette(state.palette));
+      const page = state.page ?? scene.phone![0];
+      phone.querySelectorAll<HTMLElement>(".page").forEach((el) => (el.hidden = el.dataset.note !== page));
+      const fresh = find(".fresh");
+      if (fresh) {
+        fresh.hidden = !state.fresh;
+        fresh.textContent = state.fresh ?? "";
+        const name = find('.page[data-note="fresh"] strong');
+        if (name) name.textContent = state.fresh ?? "Untitled";
+      }
       const count = find(".count");
       if (count) count.textContent = state.count ?? "";
       phone.classList.toggle("typing", state.keyboard === true);
@@ -306,7 +296,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
 
 const mounted = Object.fromEntries(
   [...document.querySelectorAll<HTMLElement>("[data-scene]")].map((root) => {
-    const player = mount(root, lit(scenes[root.dataset.scene!]));
+    const player = mount(root, scenes[root.dataset.scene!]);
     let t = 0;
     let last = 0;
     let frame = 0;

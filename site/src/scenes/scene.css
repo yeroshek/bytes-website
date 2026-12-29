@@ -81,7 +81,7 @@
   color: var(--bytes-text-muted);
 }
 .twin [hidden] {
-  display: none;
+  display: none !important;
 }
 .twin > b,
 .bar > b,
@@ -839,6 +839,9 @@ p + .asked {
   justify-items: center;
   font-weight: 600;
   line-height: 19px;
+}
+.nav strong {
+  font-weight: inherit;
 }
 .nav em {
   font-size: 12px;

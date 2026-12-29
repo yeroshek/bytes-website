@@ -2,7 +2,7 @@
 /** A scene of the app, drawn as HTML and played in place: a Mac's window, an iPhone, or both in step. */
 import "../scenes/note.css";
 import "../scenes/scene.css";
-import { bar, dated, home, jayButton, layout, phone, uiAt, type Scene } from "../scenes/draw";
+import { bar, dated, home, jayButton, layout, phone, top, uiAt, type Scene } from "../scenes/draw";
 
 interface Props {
   name: string;
@@ -14,17 +14,16 @@ const scene = scenes[`../scenes/${name}.json`];
 const { state, scrolled } = uiAt(scene, 0);
 const written = (sheet: string) => dated(scene.frames[sheet][0][1].map((i) => scene.lines[i]).join(""));
 const places = scene.size && layout(state, scene.size, scrolled.to);
-const bars = scene.phone && phone(scene.notes[scene.phone]);
 ---
 
-<div class:list={["scene", { both: scene.size && bars }]} data-scene={name} role="img" aria-label={label}>
+<div class:list={["scene", { both: scene.size && scene.phone }]} data-scene={name} role="img" aria-label={label}>
   {
     scene.size && (
       <div class="side" style={`--w:${scene.size[0]};--h:${scene.size[1]}`}>
         <div class="fit">
           <div class="mac twin">
             <div class="bar" set:html={bar(scene, state)} />
-            {Object.keys(scene.notes).map((id) => {
+            {Object.keys(scene.notes).filter((id) => scene.frames[`mac/${id}`]).map((id) => {
               const at = places!.get(id);
               return (
                 <div class:list={["pane", { active: id === state.active }]} data-note={id} hidden={!at}
@@ -49,20 +48,22 @@ const bars = scene.phone && phone(scene.notes[scene.phone]);
     )
   }
   {
-    bars && (
+    scene.phone && (
       <div class="side" style="--w:402;--h:874">
         <div class="fit">
-          <div class:list={["phone twin", { "on-text": state.text }]} data-note={scene.phone}>
-            <Fragment set:html={bars.clock} />
+          <div class:list={["phone twin", { "on-text": state.text }]}>
+            <Fragment set:html={phone.clock} />
             {state.home && <div class="home" set:html={home} />}
-            <div class="page">
-              <Fragment set:html={bars.top} />
-              <div class="note note-phone" data-sheet={`phone/${scene.phone}`} set:html={written(`phone/${scene.phone}`)} />
-              {state.home && <i class="edge" />}
-            </div>
-            <Fragment set:html={bars.buttons} />
+            {scene.phone.map((id, i) => (
+              <div class="page" data-note={id} hidden={i > 0}>
+                <Fragment set:html={top(scene.notes[id])} />
+                <div class="note note-phone" data-sheet={`phone/${id}`} set:html={written(`phone/${id}`)} />
+              </div>
+            ))}
+            {state.home && <i class="edge" />}
+            <Fragment set:html={phone.buttons} />
             <div class="float" />
-            <Fragment set:html={bars.keyboard} />
+            <Fragment set:html={phone.keyboard} />
             <u class="tap" />
           </div>
         </div>
