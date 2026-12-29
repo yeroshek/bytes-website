@@ -172,7 +172,7 @@ export const SCENES = {
    * side; the iPhone goes its own way, as on a phone it is seen alone: a thought written down, a list, the same day.
    */
   main: {
-    size: [680, 800],
+    size: [760, 860],
     length: 40,
     still: 34.4,
     notes: {
@@ -188,11 +188,12 @@ Found the New York photos this morning.
     - [x] First draft
 - [ ] Review`) },
       bugs: { ...bugs, text: BUGS },
+      roadmap: { ...roadmap, text: ROADMAP },
       books: { ...books, text: BOOKS, phone: true },
       fresh: { folder: "", title: "Untitled", text: "# ", phone: true },
     },
     phone: ["today", "books", "fresh"],
-    ui: { tabs: ["journal", "bugs"], active: "journal", single: true, home: true, count: "3 of 6" },
+    ui: { tabs: ["journal", "bugs", "roadmap"], active: "journal", single: true, home: true, count: "3 of 6" },
     steps: [
       { at: 0.6, note: "journal", caret: "this morning.", type: " A year already." },
       { at: 2.4, note: "journal", text: (was) => `${was}\n${["skyline", "park", "brownstone"].map((photo) => `![](/photos/${photo}.jpg)`).join("\n")}\n`, ui: { keys: "⌘V" } },
