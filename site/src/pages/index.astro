@@ -106,7 +106,7 @@ const questions = [
 
       <section class="block grid files">
         <div class="text">
-          <h2 class="script">plain<br />markdown</h2>
+          <h2 class="script">plain <br />markdown</h2>
           <h3>Every note is a plain file</h3>
           <p>Drag the line to see the same file in Bytes. Finished tasks and steps are folded, not lost.</p>
         </div>
@@ -115,7 +115,7 @@ const questions = [
 
       <section class="grid part">
         <div class="text">
-          <h2 class="script">clean<br />interface</h2>
+          <h2 class="script">clean <br />interface</h2>
           <h3>One note or several</h3>
           <p>Tabs can be shown one at a time or side by side. ⌘⇧↩ switches between the two.</p>
           <h3>Hundreds of color themes</h3>
@@ -138,7 +138,7 @@ const questions = [
 
       <section class="grid part">
         <div class="text">
-          <h2 class="script">daily<br />notes</h2>
+          <h2 class="script">daily <br />notes</h2>
           <h3>Every day has its own note</h3>
           <p>You can keep several sets of them: one for work, say, and one for a journal.</p>
           <h3>The same day a year ago</h3>
@@ -153,7 +153,7 @@ const questions = [
 
       <section class="grid part">
         <div class="text">
-          <h2 class="script">task<br />management</h2>
+          <h2 class="script">task <br />management</h2>
           <h3>Give a task a date</h3>
           <p>Press ⌘R and type +3, mon or +2w. It then shows up in that day's note too.</p>
           <h3>It's all in the files</h3>
@@ -173,7 +173,7 @@ const questions = [
       </section>
 
       <section class="block yellow grid phones">
-        <h2 class="script">iphone<br />app</h2>
+        <h2 class="script">iphone <br />app</h2>
         <Scene name="phone" label={shows.phone} />
         {thumb.map((side) => <ul>{side.map((each) => <li><Feature of={each} /></li>)}</ul>)}
       </section>
@@ -327,7 +327,7 @@ const questions = [
   .script {
     margin-bottom: 0.4em;
     color: var(--primary);
-    font-size: clamp(44px, 4.35vw, 74px);
+    font-size: clamp(min(44px, 11.5vw), 4.35vw, 74px);
     line-height: 1;
     letter-spacing: 0;
   }
@@ -566,6 +566,9 @@ const questions = [
     }
   }
   @media (max-width: 899px) {
+    .script br {
+      display: none;
+    }
     /* The app comes into the first screen. */
     .hero {
       --air: 40px;
