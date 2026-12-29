@@ -168,13 +168,14 @@ Chat. Everybody asks, nobody would switch.
 
 export const SCENES = {
   /**
-   * A morning. On the Mac a journal page and its photos, a task given a day, that day's tasks, and two notes side by
-   * side; the iPhone goes its own way, as on a phone it is seen alone: a thought written down, a list, the same day.
+   * A morning. On the Mac a journal page and its photos, a task given a day, that day's tasks with yesterday's rolled
+   * over, and three notes side by side; the iPhone goes its own way, as on a phone it is seen alone: a thought
+   * written down, a list, the same day.
    */
   main: {
     size: [760, 860],
-    length: 40,
-    still: 34.4,
+    length: 43.8,
+    still: 38.2,
     notes: {
       journal: { folder: "Journal", title: "Today", text: `# {weekday:0} at 07:40, at home
 
@@ -193,7 +194,7 @@ Found the New York photos this morning.
       fresh: { folder: "", title: "Untitled", text: "# ", phone: true },
     },
     phone: ["today", "books", "fresh"],
-    ui: { tabs: ["journal", "bugs", "roadmap"], active: "journal", single: true, home: true, count: "3 of 6" },
+    ui: { tabs: ["journal", "bugs", "roadmap"], active: "journal", single: true, home: true, count: "3 of 6", status: { today: "→ 2" } },
     steps: [
       { at: 0.6, note: "journal", caret: "this morning.", type: " A year already." },
       { at: 2.4, note: "journal", text: (was) => `${was}\n${["skyline", "park", "brownstone"].map((photo) => `![](/photos/${photo}.jpg)`).join("\n")}\n`, ui: { keys: "⌘V" } },
@@ -220,30 +221,37 @@ Found the New York photos this morning.
       { at: 14.6, ui: { palette: { kind: "calendar", folder: "Daily", query: "", rows: [], selected: 0 }, preview: "today", keys: "⌘⇧C" } },
       { at: 14.7, note: "launch", caret: "woken up at night." },
       { at: 16.4, ui: { palette: null, keys: "↩" } },
-      { at: 17.2, note: "today", on: "phone", tick: "Review the pricing", sync: 17.6 },
-      { at: 19, note: "today", tick: "Reply to Acme", sync: 19.4 },
-      { at: 20.6, note: "today", pick: "Write the launch post" },
-      { at: 21.2, note: "today", run: "note.unfold", ui: { keys: "⌥⌘→" } },
-      { at: 21.4, note: "today", on: "phone", line: "Write the launch post", run: "note.unfold", tap: "[data-note=today] .bytes-fold-count" },
-      { at: 22.4, note: "today", tick: "Pick three screenshots", sync: 22.8 },
-      { at: 24.2, note: "today", tick: "Ask Ana to read it", sync: 24.6 },
-      { at: 26, note: "today", run: "note.fold", line: "Write the launch post", ui: { keys: "⌥⌘←" } },
+      { at: 17.6, point: ".pane.active .status", ui: { palette: list("Roll Over Tasks", [
+        row("Send the investor update", "", { checked: true }),
+        row("Book flights", "", { checked: true }),
+      ], { action: "Roll Over Tasks (2) ⌘↩" }) } },
+      { at: 19.4, point: ".palette .action", ui: { palette: null, status: {}, count: "3 of 9" } },
+      { at: 19.42, note: "today", text: (was) => was.replace("2.0 Launch]]", "2.0 Launch]]\n- [ ] Send the investor update\n- [ ] Book flights [[🏔️ Iceland]]"), sync: 20 },
 
-      { at: 27.4, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
-      { at: 27.6, note: "today", on: "phone", tap: "Import from CSV", caret: "Import from CSV [[🚀 2.0 Launch]]", ui: { keyboard: true, text: false } },
-      { at: 28.6, note: "today", on: "phone", key: "Enter", tap: "#return" },
-      { at: 29.1, note: "today", on: "phone", type: "Pay the rent", slow: 1.5, sync: 33.4 },
-      { at: 32, tap: "#hide", ui: { keyboard: false } },
+      { at: 21, note: "today", on: "phone", tick: "Review the pricing", sync: 21.4 },
+      { at: 22.8, note: "today", tick: "Reply to Acme", sync: 23.2 },
+      { at: 24.4, note: "today", pick: "Write the launch post" },
+      { at: 25, note: "today", run: "note.unfold", ui: { keys: "⌥⌘→" } },
+      { at: 25.2, note: "today", on: "phone", line: "Write the launch post", run: "note.unfold", tap: "[data-note=today] .bytes-fold-count" },
+      { at: 26.2, note: "today", tick: "Pick three screenshots", sync: 26.6 },
+      { at: 28, note: "today", tick: "Ask Ana to read it", sync: 28.4 },
+      { at: 29.8, note: "today", run: "note.fold", line: "Write the launch post", ui: { keys: "⌥⌘←" } },
 
-      { at: 28.8, point: '.tab[data-note="bugs"]', ui: { active: "bugs" } },
-      { at: 29.8, ui: { palette: list("Folder or note", orbit, { query: "Orbit/", hangs: true, selected: 2 }), keys: "⌘L" } },
-      { at: 31, ask: "lau", folder: "Orbit/", rows: orbit, preview: "launch" },
-      { at: 32.6, ui: { palette: null, keys: "↩" } },
+      { at: 31.2, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
+      { at: 31.4, note: "today", on: "phone", tap: "Import from CSV", caret: "Import from CSV [[🚀 2.0 Launch]]", ui: { keyboard: true, text: false } },
+      { at: 32.4, note: "today", on: "phone", key: "Enter", tap: "#return" },
+      { at: 32.9, note: "today", on: "phone", type: "Pay the rent", slow: 1.5, sync: 37.2 },
+      { at: 35.8, tap: "#hide", ui: { keyboard: false } },
+
+      { at: 32.6, point: '.tab[data-note="bugs"]', ui: { active: "bugs" } },
+      { at: 33.6, ui: { palette: list("Folder or note", orbit, { query: "Orbit/", hangs: true, selected: 2 }), keys: "⌘L" } },
+      { at: 34.8, ask: "lau", folder: "Orbit/", rows: orbit, preview: "launch" },
+      { at: 36.4, ui: { palette: null, keys: "↩" } },
       // One task in two notes and on two devices.
-      { at: 35, note: "today", on: "phone", tick: "Import from CSV", sync: 35.4 },
-      { at: 37.8, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true, count: "6 of 8" } },
-      { at: 35.45, note: "launch", text: (was) => was.replace("[ ] Import", "[x] Import") },
-      { at: 36.45, note: "launch", move: true, text: (was) => {
+      { at: 38.8, note: "today", on: "phone", tick: "Import from CSV", sync: 39.2 },
+      { at: 41.6, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true, count: "6 of 10" } },
+      { at: 39.25, note: "launch", text: (was) => was.replace("[ ] Import", "[x] Import") },
+      { at: 40.25, note: "launch", move: true, text: (was) => {
         const [done] = was.match(/- \[x\] Import.*\n/);
         return was.replace(done, "").replace("- [x] New", `${done}- [x] New`);
       } },
