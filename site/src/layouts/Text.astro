@@ -1,17 +1,14 @@
 ---
 /** A page of words: privacy and terms. */
 import "../styles/global.css";
+import Head from "../components/Head.astro";
 const { title, description, updated } = Astro.props.frontmatter;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{`${title} · Bytes`}</title>
-    <meta name="description" content={description} />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <Head title={`${title} · Bytes`} {description} />
   </head>
   <body>
     <main>

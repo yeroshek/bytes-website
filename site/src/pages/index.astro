@@ -3,12 +3,13 @@ import "../styles/global.css";
 import Compare from "../components/Compare.astro";
 import Download from "../components/Download.astro";
 import Feature from "../components/Feature.astro";
+import Head from "../components/Head.astro";
 import Scene from "../components/Scene.astro";
 import Themes from "../components/Themes.astro";
 import Wordmark from "../components/Wordmark.astro";
 import { jay } from "../scenes/draw";
 
-const title = "Bytes. Notes and tasks in plain Markdown.";
+const title = "Bytes: Markdown notes and tasks for Mac and iPhone";
 const description =
   "A native Mac and iPhone app for the Markdown folder you already have. Tasks are built in, and the AI edits instead of writing for you.";
 
@@ -74,15 +75,7 @@ const questions = [
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL("/card.jpg", Astro.site ?? Astro.url)} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <Head {title} {description} />
   </head>
   <body>
     <nav aria-label="Bytes" inert>
