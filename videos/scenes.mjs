@@ -358,7 +358,7 @@ Forty seats, from this month. **Next:** the contract.
 
 - [ ] Answer the security questions
 - [ ] Send the contract
-- [ ] Kick-off call with Ana
+- [ ] Plan the kick-off with Ana
 - [x] Demo for the whole team
 - [x] Agree on a price
 
@@ -370,7 +370,7 @@ Forty seats, from this month. **Next:** the contract.
       then: { folder: "Daily", title: "{day:3}", text: `# ${day(3)}
 
 - [ ] Prepare the board update [[Board update]]
-- [ ] Dentist, 16:00
+- [ ] Pay the quarterly taxes
 
 ## Notes
 ` },
@@ -381,8 +381,8 @@ Forty seats, from this month. **Next:** the contract.
       { at: 2.4, ui: { palette: { kind: "when", query: "", rows: [], selected: 0 }, keys: "⌘R" } },
       { at: 4.2, ask: "+3" },
       { at: 6.6, ui: { palette: null, keys: "↩" } },
-      { at: 6.65, note: "acme", text: (was) => was.replace("the contract\n- [ ] Kick", `the contract [[${day(3)}]]\n- [ ] Kick`) },
-      { at: 7, note: "then", text: (was) => was.replace("16:00", "16:00\n- [ ] Send the contract [[Acme pilot]]") },
+      { at: 6.65, note: "acme", text: (was) => was.replace("the contract\n- [ ] Plan", `the contract [[${day(3)}]]\n- [ ] Plan`) },
+      { at: 7, note: "then", text: (was) => was.replace("taxes", "taxes\n- [ ] Send the contract [[Acme pilot]]") },
       { at: 10, note: "then", tick: "Send the contract", ui: { active: "then" } },
       { at: 10.35, note: "acme", text: (was) => was.replace("[ ] Send", "[x] Send") },
       { at: 11.35, note: "acme", move: true, text: (was) => {
