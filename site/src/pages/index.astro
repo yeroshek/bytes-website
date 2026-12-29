@@ -14,7 +14,6 @@ const description =
 const shows = {
   main: "A morning in Bytes on a Mac, with an iPhone in step: a task is typed, yesterday's are rolled over, a suggestion is accepted, a project note is opened, and the theme is changed.",
   file: "One note twice: as a plain Markdown file, and as Bytes shows it, with finished tasks and subtasks folded.",
-  edit: "A note is typed: a sentence, then tasks, one with a link to another note picked by its first letters.",
   panes: "Three tabs switch between one note over the window and three side by side.",
   keys: "A note is opened by typing three letters, its headings are folded by a command, a note beside it is opened from its folder, and then the one before it.",
   days: "The bars fade while a journal entry is typed; the note of the same day last year is opened, with its photos; then the calendar goes through the journal's days and the daily notes'.",
@@ -119,25 +118,20 @@ const questions = [
         <Compare label={shows.file} />
       </section>
 
-      <section class="block night close">
-        <p class="say">Markdown is drawn as you type it. <span>To link one note to another, type [[ and the first letters of its name.</span></p>
-        <Scene name="edit" label={shows.edit} />
-      </section>
-
       <section class="part">
         <header class="wide">
           <h2 class="script">interface</h2>
           <p class="say">Tabs can be shown one at a time or side by side. <span>⌘⇧↩ switches between the two.</span></p>
         </header>
         <div class="wide"><div class="stage"><Scene name="panes" label={shows.panes} /></div></div>
-        <div class="wide pair wide-last">
+        <div class="block night close">
           <div class="words-side">
             <p class="say">You were not born to deal with sidebars. <span>There is one, but every note, folder, day and command is also a few letters away.</span></p>
             <dl>
               {shortcuts.map(([keys, does]) => <div><dt><kbd>{keys}</kbd></dt><dd>{does}</dd></div>)}
             </dl>
           </div>
-          <div class="stage"><Scene name="keys" label={shows.keys} /></div>
+          <Scene name="keys" label={shows.keys} />
         </div>
         <div class="wide choose">
           <p class="say">There are hundreds of color themes. <span>Click one to try it on this page.</span></p>
@@ -364,21 +358,11 @@ const questions = [
   /* The window from up close, lying down and going off into the dark. */
   .close {
     display: grid;
-    grid-template-rows: auto 1fr;
     min-height: 620px;
-  }
-  .close .say {
-    position: relative;
-    z-index: 2;
-    max-width: 25em;
-    padding: var(--pad) var(--pad) 0;
-    font-size: clamp(22px, 2.1vw, 32px);
-    line-height: 1.25;
-    letter-spacing: -0.018em;
   }
   .close :global(.scene) {
     position: relative;
-    margin-top: -40px;
+    min-height: 420px;
     perspective: 1500px;
   }
   /* The dark it goes off into is laid over it: a mask, or glass, on a leaning window is drawn anew at every frame. */
@@ -386,8 +370,8 @@ const questions = [
     content: "";
     position: absolute;
     z-index: 1;
-    inset: -240px 0 0;
-    background: linear-gradient(var(--canvas) 270px, transparent 60%);
+    inset: 0 0 0 -60%;
+    background: linear-gradient(var(--canvas), transparent 38%);
   }
   .close :global(:is(.mac, .bar)) {
     box-shadow: none;
@@ -396,10 +380,14 @@ const questions = [
   .close :global(.side) {
     place-items: start;
   }
+  .close :global(.keys) {
+    z-index: 2;
+    justify-self: center;
+  }
   .close :global(.fit) {
-    --fit: clamp(620px, 88vw, 1500px);
+    --fit: clamp(520px, 72vw, 1240px);
     flex: none;
-    margin: 0 0 0 6%;
+    margin: 0 0 0 9%;
     transform: rotateX(46deg) rotateZ(-17deg);
     transform-origin: 20% 40%;
     translate: none !important;
@@ -454,7 +442,9 @@ const questions = [
     display: grid;
     align-content: space-between;
     gap: 32px;
-    padding-inline: var(--pad);
+    position: relative;
+    z-index: 2;
+    padding: var(--pad);
   }
   .choose {
     display: grid;
@@ -544,9 +534,9 @@ const questions = [
     display: grid;
     grid-template-columns: 4.5em 1fr;
     align-items: baseline;
-    padding: 12px 0;
+    padding: 10px 0;
     border-top: 1px solid var(--rule);
-    font-size: 19px;
+    font-size: 18px;
   }
   .words-side dl > :last-child {
     border-bottom: 1px solid var(--rule);
@@ -785,11 +775,10 @@ const questions = [
     .wide-first {
       grid-template-columns: 7fr 5fr;
     }
-    .wide-last {
-      grid-template-columns: 4fr 8fr;
-    }
     .close {
+      grid-template-columns: 4fr 8fr;
       height: var(--row);
+      min-height: 0;
     }
     /* A part's name and its first scene are seen together. */
     .part,

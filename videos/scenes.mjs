@@ -290,26 +290,6 @@ export const SCENES = {
     steps: [],
   },
 
-  /** Markdown drawn as it is typed, and a note linked by three letters of its name. */
-  edit: {
-    size: [600, 480],
-    length: 20,
-    still: 18.5,
-    notes: { post: { folder: "Writing", title: "Launch post", text: "# Launch post\n\n" } },
-    ui: { tabs: ["post"], active: "post", single: true },
-    steps: [
-      { at: 0.8, note: "post", caret: "post\n\n", type: "A status page is for **bad days**." },
-      { at: 5, note: "post", key: "Enter" },
-      { at: 5.3, note: "post", key: "Enter" },
-      { at: 5.6, note: "post", type: "[] Open with a number from " },
-      { at: 8.4, note: "post", link: "met", rows: notes },
-      { at: 11.4, note: "post", key: "Enter" },
-      { at: 11.8, note: "post", type: "Ask the Tokyo team for a quote" },
-      { at: 15, note: "post", key: "Enter" },
-      { at: 15.4, note: "post", type: "Under 200 words" },
-    ],
-  },
-
   /** One note, or all of them side by side. */
   panes: {
     size: [760, 620],
@@ -524,7 +504,7 @@ Things I want to remember:
   keys: {
     size: [700, 640],
     length: 20,
-    still: 12.4,
+    still: 11.4,
     notes: {
       today: { ...today, text: TODAY },
       launch: { ...launch, text: LAUNCH },
