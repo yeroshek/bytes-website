@@ -169,14 +169,19 @@ Ten days round the island, and nothing planned after four.
 `;
 const LOOPS = `# Gödel, Escher, Bach
 
-It isn't really about the three of them. It's about **strange loops**: you climb, level by level, and find yourself where you began.
+- not really about the three of them, it's about loops
 
-Bach has a canon that rises a tone each time round, until it is back in its first key. Escher has a waterfall that feeds itself.
+- strange loop = you keep going up and end up where you started
 
-Gödel has a sentence that says of itself: *this can't be proved here*.
+- bach has a canon that does it. up a tone every round, then it's back in the first key
 
-## The ant colony
-No ant knows where it is going, but the colony does. Maybe a mind is made that way too, out of parts that don't have one.
+- escher's waterfall, same thing but with water
+
+- gödel: a sentence that says "you can't prove me". think i get it?
+
+- ants know nothing, the colony does. so a mind is just a lot of ants??
+
+- skipped the formal bits, go back to ch. 8
 `;
 const ROADMAP = `# Roadmap
 
