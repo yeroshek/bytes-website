@@ -1,0 +1,70 @@
+---
+/** A page of words: privacy and terms. */
+import "../styles/global.css";
+const { title, description, updated } = Astro.props.frontmatter;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${title} · Bytes`}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main>
+      <a href="/" class="brand"><img src="/icon.svg" alt="" width="28" height="28" />Bytes</a>
+      <h1>{title}</h1>
+      <p class="muted">Last changed {updated}</p>
+      <slot />
+      <footer class="muted"><a href="/">Home</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
+    </main>
+  </body>
+</html>
+
+<style>
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: var(--pad) var(--edge) var(--between);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  h1 {
+    margin-top: var(--between);
+    font-size: clamp(32px, 4vw, 44px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+  }
+  main :global(h2) {
+    margin: 40px 0 8px;
+  }
+  main :global(p + p) {
+    margin-top: 12px;
+  }
+  main :global(ul) {
+    margin: 12px 0;
+    padding-left: 20px;
+    list-style: disc;
+  }
+  main > .muted {
+    margin-top: 8px;
+  }
+  main > .muted + :global(p) {
+    margin-top: 32px;
+  }
+  footer {
+    display: flex;
+    gap: 20px;
+    padding-top: 56px;
+    font-size: 14px;
+  }
+</style>
