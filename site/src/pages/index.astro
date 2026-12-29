@@ -400,6 +400,10 @@ const questions = [
   .close :global(.side) {
     place-items: start;
   }
+  /* The player moves a palette into the part of a window that is seen, measured on one that stands straight. */
+  .close :global(.palette:not(.hangs)) {
+    right: 16px;
+  }
   .close :global(.keys) {
     z-index: 2;
     justify-self: center;
