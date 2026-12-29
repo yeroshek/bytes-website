@@ -746,7 +746,8 @@ ul.said {
   line-height: 1.4;
   text-align: left;
 }
-.asked + p {
+.asked + p,
+p + .asked {
   margin-top: 1.65em;
 }
 .said .doing {
@@ -801,7 +802,6 @@ ul.said {
   justify-content: space-between;
   height: 62px;
   padding: 6px 30px 0 52px;
-  color: color-mix(in srgb, var(--text), #1d1d1f calc(var(--web, 0) * 100%));
   font-weight: 600;
 }
 .status-bar s {
@@ -1018,112 +1018,6 @@ ul.said {
   line-height: 20px;
 }
 .phone .palette .caret::after {
-  opacity: 1;
-}
-
-/* Another app, its share sheet, and Bytes' own. */
-.web {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  padding-top: 62px;
-  overflow: clip;
-  background: #fff;
-  color: #1d1d1f;
-  translate: 0 calc((1 - var(--web, 0)) * 104%);
-}
-.site {
-  padding: 12px 24px;
-}
-.site h4 {
-  margin: 12px 0;
-  font: 700 30px/1.15 Georgia, serif;
-}
-.site p {
-  margin: 0 0 16px;
-  font: 18px/1.5 Georgia, serif;
-}
-.site img {
-  display: block;
-  width: 100%;
-  margin-bottom: 16px;
-  border-radius: 10px;
-}
-.browser {
-  position: absolute;
-  inset: auto 20px 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 52px;
-  border-radius: 26px;
-  background: #f2f2f4;
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.14);
-}
-.browser .share {
-  position: absolute;
-  right: 20px;
-  height: 22px;
-}
-.sheet,
-.compose {
-  position: absolute;
-  inset: auto 8px 8px;
-  height: 300px;
-  padding: 24px;
-  border-radius: 54px;
-  background: #f4f4f6;
-  box-shadow: 0 -10px 50px rgb(0 0 0 / 0.25);
-  translate: 0 calc((1 - var(--sheet, 0)) * 110%);
-}
-.sheet p {
-  margin: 0 0 22px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-.sheet em {
-  display: block;
-  color: #86868b;
-  font-size: 14px;
-  font-weight: 400;
-}
-.sheet > div {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  text-align: center;
-  font-size: 12px;
-}
-.twin .sheet :is(img, span u) {
-  display: grid;
-  place-items: center;
-  width: 62px;
-  height: 62px;
-  margin: 0 auto 4px;
-  border-radius: 15px;
-  color: #fff;
-}
-.compose {
-  inset: 70px 0 0;
-  height: auto;
-  border-radius: 38px 38px 0 0;
-  background: var(--bg);
-  color: var(--text);
-  translate: 0 calc((1 - var(--compose, 0)) * 110%);
-}
-.compose header {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 20px;
-  color: var(--primary);
-}
-.compose header strong {
-  color: var(--text);
-  font-weight: 600;
-}
-.compose p {
-  margin: 0;
-}
-.compose .caret::after {
   opacity: 1;
 }
 

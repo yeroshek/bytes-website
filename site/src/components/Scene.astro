@@ -2,7 +2,7 @@
 /** A scene of the app, drawn as HTML and played in place: a Mac's window, an iPhone, or both in step. */
 import "../scenes/note.css";
 import "../scenes/scene.css";
-import { bar, dated, home, jayButton, layout, phone, uiAt, web, type Scene } from "../scenes/draw";
+import { bar, dated, home, jayButton, layout, phone, uiAt, type Scene } from "../scenes/draw";
 
 interface Props {
   name: string;
@@ -61,7 +61,6 @@ const bars = scene.phone && phone(scene.notes[scene.phone]);
               {state.home && <i class="edge" />}
             </div>
             <Fragment set:html={bars.buttons} />
-            {state.web && <div class="web" set:html={web} />}
             <div class="float" />
             <Fragment set:html={bars.keyboard} />
             <u class="tap" />

@@ -281,7 +281,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
       hand("mac", t);
     }
     if (phone) {
-      (["keyboard", "home", "swiped", "pulled", "web", "sheet", "compose"] as const).forEach((key) =>
+      (["keyboard", "home", "swiped", "pulled"] as const).forEach((key) =>
         phone.style.setProperty(`--${key}`, String(turned(key, t, key === "pulled" || key === "swiped" ? 1.5 : 1))),
       );
       if (!mac) draw(sheet, palette(state.palette));

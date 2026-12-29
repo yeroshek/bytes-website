@@ -1,0 +1,20 @@
+---
+/** One thing Bytes does: its mark, drawn on a 20 pt square, a name and a line. */
+const [name, does, path] = Astro.props.of as string[];
+---
+
+<svg viewBox="0 0 20 20" width="32" height="32" aria-hidden="true"><path d={path}></path></svg>
+<h3>{name}</h3>
+<p>{does}</p>
+
+<style>
+  svg {
+    display: block;
+    margin: 0 0 10px -3px;
+    fill: none;
+    stroke: var(--mark, var(--primary));
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

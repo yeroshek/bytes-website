@@ -62,9 +62,6 @@
 .note-mac .cm-line { caret-color: transparent !important; }
 .note-phone .cm-line { display: block; padding: 0px 2px 0px 6px; }
 .note-phone .bytes-first-word { word-break: break-all; }
-.note-phone .cm-line.bytes-task-notes { --bytes-notes-hang: calc(var(--bytes-task-depth) * var(--bytes-task-hang)); padding-left: var(--bytes-notes-hang); text-indent: calc(-1 * var(--bytes-notes-hang)); color: var(--bytes-text-muted, #6b6b70); }
-.note-phone .bytes-task-notes-hang { display: inline-block; width: var(--bytes-notes-hang); height: 1lh; text-indent: 0px; vertical-align: top; }
-.note-phone .cm-line.bytes-task-notes-empty::after { content: "Notes"; color: var(--bytes-text-muted, #6b6b70); opacity: 0.6; pointer-events: none; }
 .note-phone { --bytes-task-hang: 24px; --bytes-task-box: 16px; }
 .note-phone .cm-line.bytes-task { --bytes-row-gutter: 6px; margin-inline: calc(-1 * var(--bytes-row-gutter)); padding-left: calc(var(--bytes-row-gutter) + (var(--bytes-task-depth) + 1) * var(--bytes-task-hang)); padding-right: var(--bytes-row-gutter); text-indent: calc(-1 * var(--bytes-task-hang)); padding-top: 3px; padding-bottom: 3px; }
 .note-phone .bytes-task-hang { display: inline-block; width: var(--bytes-task-hang); text-indent: 0px; vertical-align: top; }

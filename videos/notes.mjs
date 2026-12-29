@@ -230,8 +230,8 @@ const play = async (name, scene) => {
     }
     if (step.agent) {
       const was = await page.evaluate(() => ed.text());
-      if (!was.includes(step.after)) throw new Error(`no "${step.after}" in ${note}`);
-      await page.evaluate(([was, now]) => ed.edit(written(was, now)), [was, was.replace(step.after, step.after + step.agent)]);
+      if (step.after && !was.includes(step.after)) throw new Error(`no "${step.after}" in ${note}`);
+      await page.evaluate(([was, now]) => ed.edit(written(was, now)), [was, step.after ? was.replace(step.after, step.after + step.agent) : step.agent(was)]);
     }
     if (step.drag) {
       // The press that lifts a row selects it.

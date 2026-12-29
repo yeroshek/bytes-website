@@ -392,30 +392,6 @@ Forty seats, from this month. **Next:** the contract.
     ],
   },
 
-  /** An editor, not an author: suggestions to accept or reject, and an agent's words in its own colour. */
-  review: {
-    size: [520, 560],
-    length: 17,
-    still: 3,
-    notes: { no: { folder: "Writing", title: "On saying no", agent: ["that's when", "Nobody noticed."], text: `# On saying no
-
-Every feature is a promise to look after it. In the third year the list gets long, and {~~it is at that point in time that~>that's when~~} you find out which ones nobody opens.
-
-We removed eleven last spring. {++Nobody noticed. ++}Support had its quietest month since we started.
-
-What we say instead of no: *not yet, and here is why*.
-` } },
-    ui: { tabs: ["no"], active: "no", single: true },
-    steps: [
-      { at: 2, point: ".bytes-deletion", ui: { popover: { by: "Jay", text: "Six words fewer, same thought.", change: "Replace “it is at that point in time that” with “that's when”" } } },
-      { at: 5, point: ".popover .accept", ui: { popover: null } },
-      { at: 5.05, note: "no", caret: "gets long, and ", run: "review.accept" },
-      { at: 8, point: ".bytes-addition", ui: { popover: { by: "Jay", text: "A beat before the last line?", change: "Add “Nobody noticed. ”" } } },
-      { at: 11.4, point: ".popover .reject", ui: { popover: null } },
-      { at: 11.45, note: "no", caret: "eleven last spring. ", run: "review.reject" },
-    ],
-  },
-
   /** Yesterday's open tasks brought over, and one of today's left for the evening. */
   evening: {
     size: [520, 600],
@@ -525,43 +501,59 @@ Things I want to remember:
     ],
   },
 
-  /** Jay knows what is open, and files an inbox into it. */
+  /** Jay knows what is open: it files an inbox into it, then edits a post by suggesting. */
   jay: {
-    size: [1080, 640],
-    length: 20,
-    still: 12.5,
+    size: [960, 700],
+    length: 30,
+    still: 17.8,
     notes: {
+      no: { folder: "Writing", title: "On saying no", text: `# On saying no
+
+Every feature is a promise to look after it. In the third year the list gets long, and it is at that point in time that you find out which ones nobody opens.
+
+We removed eleven last spring. Support had its quietest month since we started.
+
+What we say instead of no: *not yet, and here is why*.
+` },
       inbox: { folder: "", title: "Inbox", text: `# Inbox
 
 - Pasting a table crashes, says Marc
-- Influence, by Cialdini
+- Invoices show the wrong month
 - 14:30 something?
 - The domain renews in March
 ` },
       bugs: { ...bugs, text: BUGS },
-      books: { ...books, text: BOOKS },
     },
-    ui: { tabs: ["inbox", "bugs", "books"], active: "inbox", single: false },
+    ui: { tabs: ["no", "inbox", "bugs"], active: "inbox", single: false },
     steps: [
       { at: 1.2, ui: { chat: { lines: [], field: "" }, keys: "⌘J" } },
-      { at: 2.2, asks: "File my inbox into the notes I have open" },
-      { at: 5.6, doing: "Reading the open notes" },
-      { at: 7.4, doing: "Filing two lines" },
-      { at: 7.5, ui: { look: "bugs" } },
-      { at: 8, note: "bugs", agent: "\n- [ ] Pasting a table crashes, says Marc", after: "Two alerts for one outage" },
-      { at: 8.05, note: "inbox", text: (was) => was.replace("- Pasting a table crashes, says Marc\n", "") },
-      { at: 8.7, ui: { look: "books" } },
-      { at: 9, note: "books", agent: "\n- [ ] Influence, by Cialdini", after: "Thinking, Fast and Slow" },
-      { at: 9.05, note: "inbox", text: (was) => was.replace("- Influence, by Cialdini\n", "") },
-      { at: 10, doing: "" },
-      { at: 10.2, answer: "The crash is in Bugs and the book in Books. I left “14:30 something?” and the domain, as neither fits an open note." },
-      { at: 16, ui: { chat: null, keys: "esc" } },
+      { at: 2, asks: "Move the bugs to Bugs" },
+      { at: 4.8, doing: "Reading the open notes" },
+      { at: 6.4, doing: "Moving two lines" },
+      { at: 6.5, ui: { look: "bugs" } },
+      { at: 7, note: "bugs", agent: "\n- [ ] Pasting a table crashes, says Marc\n- [ ] Invoices show the wrong month", after: "Two alerts for one outage" },
+      { at: 7.05, note: "inbox", text: (was) => was.replace("- Pasting a table crashes, says Marc\n- Invoices show the wrong month\n", "") },
+      { at: 8.2, doing: "" },
+      { at: 8.4, answer: "Both are in Bugs. The other two lines stay, as neither is a bug." },
+      { at: 11.4, ui: { look: "no" } },
+      { at: 11.6, asks: "Now edit my post" },
+      { at: 13.8, doing: "Reading On saying no" },
+      { at: 15.4, note: "no", agent: (was) => was.replace("it is at that point in time that", "{~~it is at that point in time that~>that's when~~}").replace("Support had", "{++Nobody noticed. ++}Support had") },
+      { at: 15.8, doing: "" },
+      { at: 16, answer: "I left two suggestions in it." },
+      { at: 18.6, ui: { chat: null, active: "no", keys: "esc" } },
+      { at: 19.6, point: '[data-note="no"] .bytes-deletion', ui: { popover: { by: "Jay", text: "Six words fewer, same thought.", change: "Replace “it is at that point in time that” with “that's when”" } } },
+      { at: 22.2, point: ".popover .accept", ui: { popover: null } },
+      { at: 22.25, note: "no", caret: "gets long, and ", run: "review.accept" },
+      { at: 24.4, point: '[data-note="no"] .bytes-addition', ui: { popover: { by: "Jay", text: "A beat before the last line?", change: "Add “Nobody noticed. ”" } } },
+      { at: 27, point: ".popover .reject", ui: { popover: null } },
+      { at: 27.05, note: "no", caret: "eleven last spring. ", run: "review.reject" },
     ],
   },
 
-  /** An iPhone by its gestures: swipe a row, pull to search, swipe back. */
+  /** An iPhone by its gestures and the bar over its keyboard: swipe a row, pull to search, type, swipe back. */
   phone: {
-    length: 24,
+    length: 26.6,
     still: 14,
     notes: { today: { ...today, text: TODAY } },
     phone: "today",
@@ -576,51 +568,13 @@ Things I want to remember:
       { at: 10, note: "today", on: "phone", tap: "Reply to Acme", caret: "Reply to Acme about the pilot", ui: { keyboard: true } },
       { at: 11, note: "today", on: "phone", key: "Enter", tap: "#return" },
       { at: 11.6, note: "today", on: "phone", type: "Send Marc the deck", slow: 1.5 },
-      { at: 15.2, tap: "#hide", ui: { keyboard: false } },
-      { at: 15.3, note: "today", on: "phone", caret: "on Thursday" },
-      { at: 16.4, note: "today", on: "phone", tick: "Reply to Acme" },
-      { at: 18, note: "today", on: "phone", tick: "Send Marc the deck" },
-      { at: 20, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true, count: "5 of 6" } },
-    ],
-  },
-
-  /** The bar over the keyboard: bold for text, and on a task its notes, a day and the evening. */
-  format: {
-    length: 17,
-    still: 11.6,
-    notes: { call: { folder: "Meetings", title: "Acme call", text: `# Acme call
-
-Forty seats, if we can start in March. They want one invoice a year and a person to call.
-
-Send Ana the contract
-` } },
-    phone: "call",
-    ui: { tabs: [], active: "call", keyboard: true, text: true },
-    steps: [
-      { at: 1.4, note: "call", on: "phone", tap: "Forty seats", caret: "start in Mar" },
-      { at: 3, note: "call", on: "phone", tap: "#bold", run: "format.bold" },
-      { at: 5, note: "call", on: "phone", tap: "Send Ana", caret: "Ana the contract" },
-      { at: 6.6, note: "call", on: "phone", tap: "#task", run: "format.task", ui: { text: false } },
-      { at: 8.4, note: "call", on: "phone", tap: "#notes", run: "task.addNotes" },
-      { at: 9, note: "call", on: "phone", type: "Hers is the old one", slow: 1.4 },
-    ],
-  },
-
-  /** Something found elsewhere, shared into the folder. */
-  share: {
-    length: 13,
-    still: 5.6,
-    notes: { found: { folder: "Inbox", title: "Five days in New York", text: `# Five days in New York
-
-https://slowroads.example/new-york
-` } },
-    phone: "found",
-    ui: { tabs: [], active: "found", web: true },
-    steps: [
-      { at: 1.8, tap: ".web .share", ui: { sheet: true } },
-      { at: 4, tap: ".sheet .bytes", ui: { sheet: false, compose: true } },
-      { at: 6.6, tap: ".compose .save", ui: { compose: false } },
-      { at: 7.6, ui: { web: false } },
+      { at: 14.2, note: "today", on: "phone", tap: "Sync is down", caret: "down to 40", ui: { text: true } },
+      { at: 15.8, note: "today", on: "phone", tap: "#bold", run: "format.bold" },
+      { at: 17.8, tap: "#hide", ui: { keyboard: false } },
+      { at: 17.9, note: "today", on: "phone", caret: "on Thursday" },
+      { at: 19, note: "today", on: "phone", tick: "Reply to Acme" },
+      { at: 20.6, note: "today", on: "phone", tick: "Send Marc the deck" },
+      { at: 22.6, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true, count: "5 of 6" } },
     ],
   },
 };
