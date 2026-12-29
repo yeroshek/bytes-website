@@ -167,6 +167,17 @@ Ten days round the island, and nothing planned after four.
 - A hot spring with nobody in it
 - Puffins, if they are still there
 `;
+const LOOPS = `# Gödel, Escher, Bach
+
+It isn't really about the three of them. It's about **strange loops**: you climb, level by level, and find yourself where you began.
+
+Bach has a canon that rises a tone each time round, until it is back in its first key. Escher has a waterfall that feeds itself.
+
+Gödel has a sentence that says of itself: *this can't be proved here*.
+
+## The ant colony
+No ant knows where it is going, but the colony does. Maybe a mind is made that way too, out of parts that don't have one.
+`;
 const ROADMAP = `# Roadmap
 
 - [[🚀 2.0 Launch]]
@@ -335,15 +346,15 @@ Read the beta notes again over coffee. Nobody asks for more features. They ask w
     size: [760, 620],
     length: 15,
     still: 3.4,
-    notes: { roadmap: { ...roadmap, text: ROADMAP }, bugs: { ...bugs, text: BUGS }, books: { ...books, text: BOOKS } },
-    ui: { tabs: ["roadmap", "bugs", "books"], active: "bugs", single: true },
+    notes: { roadmap: { ...roadmap, text: ROADMAP }, bugs: { ...bugs, text: BUGS }, loops: { folder: "", title: "Gödel, Escher, Bach", text: LOOPS } },
+    ui: { tabs: ["roadmap", "loops", "bugs"], active: "loops", single: true },
     steps: [
       { at: 2, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
-      { at: 4.4, point: '.tab[data-note="books"]', ui: { active: "books" } },
+      { at: 4.4, point: '.tab[data-note="bugs"]', ui: { active: "bugs" } },
       { at: 6.4, point: '.tab[data-note="roadmap"]', ui: { active: "roadmap" } },
       { at: 8.6, point: ".switch", ui: { single: true, keys: "⌘⇧↩" } },
-      { at: 10.4, point: '.tab[data-note="books"]', ui: { active: "books" } },
-      { at: 12.4, point: '.tab[data-note="bugs"]', ui: { active: "bugs" } },
+      { at: 10.4, point: '.tab[data-note="bugs"]', ui: { active: "bugs" } },
+      { at: 12.4, point: '.tab[data-note="loops"]', ui: { active: "loops" } },
     ],
   },
 

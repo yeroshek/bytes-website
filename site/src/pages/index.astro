@@ -136,11 +136,7 @@ const questions = [
           <h3>The same day a year ago</h3>
           <p>Click the year under a note to open it.</p>
         </div>
-        <div class="stage half"><Scene name="days" label={shows.days} /></div>
-        <div class="stage day">
-          <time><span></span><strong></strong></time>
-          <p>⌘⇧C opens the calendar.</p>
-        </div>
+        <div class="stage"><Scene name="days" label={shows.days} /></div>
       </section>
 
       <section class="grid part">
@@ -212,12 +208,6 @@ const questions = [
 </html>
 
 <script>
-  // Today, wherever the visitor's day has got to.
-  const [month, day] = document.querySelectorAll(".day time > *");
-  const now = new Date();
-  month.textContent = now.toLocaleDateString("en-US", { month: "long" });
-  day.textContent = String(now.getDate());
-
   // The bar comes once the first screen, which holds all it does, has gone.
   const nav = document.querySelector("nav")!;
   new IntersectionObserver(([hero]) => (nav.inert = hero.isIntersecting)).observe(document.querySelector(".hero")!);
@@ -422,34 +412,6 @@ const questions = [
     font-weight: 500;
   }
 
-  .day {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 32px;
-    padding: var(--pad);
-    container-type: inline-size;
-    background: var(--primary);
-    color: var(--on-primary);
-  }
-  .day time {
-    display: grid;
-  }
-  .day time span {
-    font-size: clamp(24px, 11cqw, 40px);
-    line-height: 1.1;
-  }
-  .day time strong {
-    margin-left: -0.05em;
-    font-size: min(64cqw, 26svh);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.06em;
-  }
-  .day {
-    --muted: currentColor;
-  }
-
   .jay .script :global(svg) {
     width: 0.62em;
     margin-left: 0.05em;
@@ -533,8 +495,7 @@ const questions = [
   }
 
   @media (max-width: 899px) {
-    .script br,
-    .day {
+    .script br {
       display: none;
     }
     /* The app comes into the first screen. */
@@ -559,7 +520,7 @@ const questions = [
     .grid > * {
       grid-column: span 3;
     }
-    .grid > .stage:not(.half, .day),
+    .grid > .stage:not(.half),
     .close > :global(.scene),
     .questions > div,
     .end > :global(.get) {
