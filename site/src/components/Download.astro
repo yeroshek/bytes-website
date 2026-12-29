@@ -5,14 +5,16 @@ const ios = import.meta.env.PUBLIC_APP_STORE_URL;
 ---
 
 <div class="get">
-  <a class="button filled direct" href={mac ?? "#download"} data-soon={mac ? undefined : "The Mac download isn't ready yet."}>
-    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5h11a1 1 0 0 1 1 1v8h-13v-8a1 1 0 0 1 1-1zM1.5 16h17" /></svg>
-    Download for Mac
-  </a>
-  <a class="button outlined store" href={ios ?? "#download"} data-soon={ios ? undefined : "Bytes isn't on the App Store yet."}>
-    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 2h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2zM9 4.5h2" /></svg>
-    <span>App Store<span class="sr"> for iPhone</span></span>
-  </a>
+  <div>
+    <a class="button filled direct" href={mac ?? "#download"} data-soon={mac ? undefined : "The Mac download isn't ready yet."}>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5h11a1 1 0 0 1 1 1v8h-13v-8a1 1 0 0 1 1-1zM1.5 16h17" /></svg>
+      Download for Mac
+    </a>
+    <a class="button outlined store" href={ios ?? "#download"} data-soon={ios ? undefined : "Bytes isn't on the App Store yet."}>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 2h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2zM9 4.5h2" /></svg>
+      <span>App Store<span class="sr"> for iPhone</span></span>
+    </a>
+  </div>
   <p class="muted" role="status">For macOS 26 and iOS 26.</p>
 </div>
 
@@ -21,19 +23,21 @@ const ios = import.meta.env.PUBLIC_APP_STORE_URL;
   document.querySelectorAll<HTMLAnchorElement>("[data-soon]").forEach((link) =>
     link.addEventListener("click", (event) => {
       event.preventDefault();
-      link.parentElement!.querySelector("[role=status]")!.textContent = link.dataset.soon!;
+      link.closest(".get")!.querySelector("[role=status]")!.textContent = link.dataset.soon!;
     }),
   );
 </script>
 
 <style>
-  .get {
+  /* As wide as the two side by side, so there they keep their widths; where they don't fit, each fills its row. */
+  div > div {
     display: flex;
     flex-wrap: wrap;
-    align-content: start;
     gap: 8px;
+    width: fit-content;
   }
   a {
+    flex: 1 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -53,8 +57,7 @@ const ios = import.meta.env.PUBLIC_APP_STORE_URL;
     stroke-linejoin: round;
   }
   p {
-    flex: 1 0 100%;
-    padding-top: 6px;
+    padding-top: 14px;
     font-size: 16px;
   }
   .sr {
@@ -63,8 +66,10 @@ const ios = import.meta.env.PUBLIC_APP_STORE_URL;
   }
   /* On a phone the App Store comes first, and the two share a row. */
   @media (hover: none) and (max-width: 480px) {
+    div > div {
+      width: auto;
+    }
     a {
-      flex: 1 0 auto;
       gap: 6px;
       padding: 0 8px;
       font-size: 16px;
