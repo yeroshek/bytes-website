@@ -106,7 +106,7 @@ const questions = [
 
       <section class="block grid files">
         <div class="text">
-          <h2 class="script">files</h2>
+          <h2 class="script">markdown</h2>
           <h3>Every note is a plain file</h3>
           <p>Drag the line to see the same file in Bytes. Finished tasks and steps are folded, not lost.</p>
         </div>
@@ -360,10 +360,7 @@ const questions = [
 
   .core {
     row-gap: 28px;
-    padding-block: clamp(40px, 4.5vw, 72px);
-  }
-  .core li {
-    padding-inline: var(--pad);
+    padding: clamp(40px, 4.5vw, 72px) var(--pad);
   }
 
   /* The window from up close, lying down and going off into the dark. */
@@ -598,11 +595,13 @@ const questions = [
     footer > :nth-child(2) {
       grid-column: span 6;
     }
-    .core li {
-      padding-right: 0;
+    /* Five don't go into twelve: they share the row equally. */
+    .core {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      column-gap: var(--pad);
     }
-    .core > :nth-child(n + 3) {
-      grid-column: span 2;
+    .core > li {
+      grid-column: auto;
     }
     .stage {
       height: var(--row);
