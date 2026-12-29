@@ -40,14 +40,14 @@ const { label } = Astro.props;
     compare.addEventListener("pointermove", (event) => compare.hasPointerCapture(event.pointerId) && drag(event));
     range.addEventListener("input", () => ((held = true), set(range.valueAsNumber)));
 
-    // Until somebody takes it, it goes with the page: over the file as that comes up, over Bytes as it leaves,
-    // and halfway when the window is in the middle of the screen.
+    // Until somebody takes it, it goes with the page: over the file as that comes up,
+    // and all of Bytes by the time the whole window is in sight.
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const scrolled = () => {
       if (held) return removeEventListener("scroll", scrolled);
       const { top, height } = area.getBoundingClientRect();
       const middle = (top + height / 2) / innerHeight;
-      set(Math.max(3, Math.min(97, 50 + (middle - 0.55) * 120)));
+      set(Math.max(3, Math.min(97, 50 + (middle - 0.87) * 170)));
     };
     addEventListener("scroll", scrolled, { passive: true });
     scrolled();
