@@ -30,6 +30,7 @@ const today = { folder: "Daily", title: "Today" };
 const launch = { folder: "Orbit", title: "🚀 2.0 Launch" };
 const bugs = { folder: "Orbit", title: "🐝 Bugs" };
 const roadmap = { folder: "Orbit", title: "Roadmap" };
+const loops = { folder: "", title: "Gödel, Escher, Bach" };
 const books = { folder: "Lists", title: "📚 Books" };
 
 const list = (prompt, rows, more = {}) => ({ kind: "list", prompt, query: "", rows, selected: 0, ...more });
@@ -231,13 +232,13 @@ Read the beta notes again over coffee. Nobody asks for more features. They ask w
       launch: { ...launch, text: LAUNCH },
       today: { ...today, text: MORNING },
       bugs: { ...bugs, text: BUGS },
-      roadmap: { ...roadmap, text: ROADMAP },
+      loops: { ...loops, text: LOOPS },
       books: { ...books, text: BOOKS, phone: true },
       iceland: { folder: "Life", title: "🏔️ Iceland", text: ICELAND, phone: true },
       fresh: { folder: "", title: "Untitled", text: "# ", phone: true },
     },
     phone: ["fresh", "iceland", "books"],
-    ui: { tabs: ["journal", "bugs", "roadmap"], active: "journal", single: true, home: true, count: "3 of 6", status: { today: "→ 2" } },
+    ui: { tabs: ["journal", "bugs", "loops"], active: "journal", single: true, home: true, count: "3 of 6", status: { today: "→ 2" } },
     steps: [
       { at: 0.6, note: "journal", caret: "do with it.", key: "Enter" },
       { at: 0.65, note: "journal", key: "Enter" },
@@ -351,7 +352,7 @@ Read the beta notes again over coffee. Nobody asks for more features. They ask w
     size: [760, 620],
     length: 15,
     still: 3.4,
-    notes: { roadmap: { ...roadmap, text: ROADMAP }, books: { ...books, text: BOOKS }, loops: { folder: "", title: "Gödel, Escher, Bach", text: LOOPS } },
+    notes: { roadmap: { ...roadmap, text: ROADMAP }, books: { ...books, text: BOOKS }, loops: { ...loops, text: LOOPS } },
     ui: { tabs: ["roadmap", "loops", "books"], active: "loops", single: true },
     steps: [
       { at: 2, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
