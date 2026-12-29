@@ -40,29 +40,17 @@ const { label } = Astro.props;
     compare.addEventListener("pointermove", (event) => compare.hasPointerCapture(event.pointerId) && drag(event));
     range.addEventListener("input", () => ((held = true), set(range.valueAsNumber)));
 
-    // Until somebody takes it, it goes from one side to the other, resting at each.
+    // Until somebody takes it, it goes with the page: over the file as that comes up, over Bytes as it leaves,
+    // and halfway when the window is in the middle of the screen.
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    set(97);
-    let t = 0;
-    let last = 0;
-    let frame = 0;
-    const step = (now: number) => {
-      if (held) return;
-      t = (t + Math.min(0.1, (now - last) / 1000)) % 11;
-      last = now;
-      const ease = (since: number) => {
-        const p = Math.max(0, Math.min(1, since / 2.5));
-        return p * p * (3 - 2 * p);
-      };
-      set(97 - 94 * (ease(t - 2.5) - ease(t - 8.5)));
-      frame = requestAnimationFrame(step);
+    const scrolled = () => {
+      if (held) return removeEventListener("scroll", scrolled);
+      const { top, height } = area.getBoundingClientRect();
+      const middle = (top + height / 2) / innerHeight;
+      set(Math.max(3, Math.min(97, 50 + (middle - 0.55) * 120)));
     };
-    new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(frame);
-      if (!entry.isIntersecting || held) return;
-      last = performance.now();
-      frame = requestAnimationFrame(step);
-    }).observe(area);
+    addEventListener("scroll", scrolled, { passive: true });
+    scrolled();
   });
 </script>
 
