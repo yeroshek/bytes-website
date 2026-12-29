@@ -101,13 +101,13 @@ h2 {
 }
 /* Small words: a name and what it does. */
 h3 {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
 }
 .grid p:not([class]) {
   color: var(--muted);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.45;
 }
 p {
