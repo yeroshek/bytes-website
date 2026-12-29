@@ -570,6 +570,15 @@
   line-height: 16px;
   text-align: center;
 }
+/* An empty field's caret stands in the middle, over its prompt. */
+.when .field em {
+  position: relative;
+}
+.when em .caret {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+}
 .when .day {
   display: flex;
   align-items: center;

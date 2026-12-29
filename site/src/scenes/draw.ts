@@ -203,7 +203,7 @@ const month = (ahead: number, chosen = 0, noted = false) => {
 
 /** The day picker: a field, then the days it reads in what is typed, or the months. */
 const when = ({ query }: Palette) => {
-  const field = `<p class="field">${query || "<em>When</em>"}</p>`;
+  const field = `<p class="field">${query ? `${query}<i class="caret"></i>` : '<em>When<i class="caret"></i></em>'}</p>`;
   if (query === "+") return field;
   if (query) {
     const day = icon("0 0 14 14", 14, '<rect x="1" y="2" width="12" height="11" rx="2.500"/><path d="M1 5.500h12M4 .8v2M10 .8v2"/>', 1.4);
