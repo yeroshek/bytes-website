@@ -30,7 +30,7 @@
 :root {
   --canvas: light-dark(#fff, color-mix(in srgb, var(--bg), #000 62%));
   --ink: light-dark(#1a1d32, var(--text));
-  --surface: light-dark(color-mix(in srgb, var(--canvas), var(--primary) 12%), color-mix(in srgb, var(--bg), #000 32%));
+  --surface: light-dark(color-mix(in srgb, var(--canvas), var(--primary) 12%), color-mix(in srgb, var(--bg), var(--primary) 24%));
   --border: color-mix(in srgb, transparent, var(--text) 12%);
   --gap: clamp(6px, 0.8vw, 14px);
   --pad: clamp(20px, 2.4vw, 40px);
@@ -54,7 +54,7 @@
   --agent: #bcade0;
   --ink: var(--text);
   --canvas: color-mix(in srgb, var(--bg), #000 45%);
-  --surface: color-mix(in srgb, var(--bg), #000 20%);
+  --surface: color-mix(in srgb, var(--bg), var(--primary) 24%);
 }
 body,
 .night {
