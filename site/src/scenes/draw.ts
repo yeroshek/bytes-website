@@ -47,6 +47,8 @@ export interface Ui {
   single?: boolean;
   status?: Record<string, string>;
   palette?: Palette | null;
+  /** The iPhone's search. */
+  sheet?: Palette | null;
   popover?: Popover | null;
   /** The notes a `[[` being typed could name, listed at it. */
   links?: { query: string; rows: Row[] } | null;
@@ -271,7 +273,7 @@ const card = (icon: string, name: string, day: string, count: string) =>
   `<div class="card"><div>${icon}<strong class="count">${count}</strong></div>${name}<em>${day}</em></div>`;
 const calendar = `<b class="round">${icon("0 0 18 18", 18, '<rect x="2" y="3" width="14" height="13" rx="2.500"/><path d="M2 7h14M6 1.500v3M12 1.500v3"/>', 1.6)}</b>`;
 /** The iPhone's first screen: search, today in each daily folder, pinned and recent notes. */
-export const home = `<div class="pulled"><p class="search">${glass}Search…</p><div class="today-cards">${card(calendar, "Daily", "Today", "")}${card(calendar, "Journal", "Yesterday", "")}</div><h5>Pinned</h5><div class="rows"><div class="pin"><span>🚀 2.0 Launch</span><u class="acts"><u>Rename</u><u>Move</u><u>Delete</u></u></div><div><span>📚 Books</span></div></div><h5>Recent</h5><div class="rows"><div class="fresh" hidden></div><div><span>🐝 Bugs</span><em>Orbit</em></div><div><span>Acme pilot</span><em>Customers</em></div><div><span>Why plain files</span><em>Writing</em></div><div><span>Board update</span><em>Meetings</em></div></div></div>`;
+export const home = `<div class="pulled"><p class="search">${glass}Search…</p><div class="today-cards">${card(calendar, "Daily", "Today", "")}${card(calendar, "Journal", "Yesterday", "")}</div><h5>Pinned</h5><div class="rows"><div class="pin"><span>🥥 Goals</span><u class="acts"><u>Rename</u><u>Move</u><u>Delete</u></u></div><div><span>📚 Books</span></div></div><h5>Recent</h5><div class="rows"><div class="fresh" hidden></div><div><span>Half marathon</span><em>Life</em></div><div><span>🍿 Movies</span><em>Lists</em></div><div><span>Why plain files</span><em>Writing</em></div><div><span>Board update</span><em>Meetings</em></div></div></div>`;
 
 /** The bar over the keyboard: `on-text` has what a paragraph takes, a task what a task does. */
 const tools = [

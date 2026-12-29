@@ -269,7 +269,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
       (["keyboard", "home", "swiped", "pulled"] as const).forEach((key) =>
         phone.style.setProperty(`--${key}`, String(turned(key, t, key === "pulled" || key === "swiped" ? 1.5 : 1))),
       );
-      if (!mac) draw(sheet, palette(state.palette));
+      draw(sheet, palette(state.sheet));
       const page = state.page ?? scene.phone![0];
       phone.querySelectorAll<HTMLElement>(".page").forEach((el) => (el.hidden = el.dataset.note !== page));
       const fresh = find(".fresh");

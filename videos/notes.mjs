@@ -134,11 +134,12 @@ const play = async (name, scene) => {
   const hands = [];
   const scrolls = [];
   const drags = [];
-  let { palette = null, chat = null } = scene.ui;
+  let { palette = null, sheet: search = null, chat = null } = scene.ui;
   const show = (t, patch) => {
     if (patch.chat !== undefined) chat = patch.chat;
     if ("select" in patch) patch = { ...patch, palette: { ...palette, selected: patch.select }, select: undefined };
     if (patch.palette !== undefined) palette = patch.palette;
+    if (patch.sheet !== undefined) search = patch.sheet;
     ui.push([t, patch]);
   };
   const keep = async (sheet, t, move) => {
@@ -174,7 +175,7 @@ const play = async (name, scene) => {
     if (step.ask) {
       [...step.ask].forEach((letter, i) => {
         const query = step.ask.slice(0, i + 1);
-        show(t, { palette: { ...palette, query: (step.folder ?? "") + query, selected: 0, section: undefined, rows: matching(step.rows, query) }, ...(i ? {} : { preview: step.preview }) });
+        show(t, { [on === "phone" ? "sheet" : "palette"]: { ...(on === "phone" ? search : palette), query: (step.folder ?? "") + query, selected: 0, section: undefined, rows: matching(step.rows, query) }, ...(i ? {} : { preview: step.preview }) });
         t += 0.16;
       });
     }
@@ -257,17 +258,9 @@ const play = async (name, scene) => {
         await keep(sheet, t);
       }
     } else await keep(sheet, t, step.move);
-    const sync = async (at, move) => {
-      const other = `${on === "mac" ? "phone" : "mac"}/${note}`;
-      const text = await page.evaluate(() => ed.text());
-      await pages[other].evaluate((text) => ed.update(text), text);
-      await keep(other, at, move);
-    };
-    if (step.sync) await sync(step.sync);
     if (step.tick || step.sinks) {
       await new Promise((sunk) => setTimeout(sunk, 1150));
       await keep(sheet, t + 1, true);
-      if (step.sync) await sync(step.sync + 1, true);
     }
   }
   Object.values(frames).forEach((each) => each.sort(([a], [b]) => a - b));

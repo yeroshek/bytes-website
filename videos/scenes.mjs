@@ -8,9 +8,8 @@
  *   key, type, run, text   keys, letters, an editor command, or a new text
  *   tick          a click on that task's box; a second later it sinks to the finished ones, as set in Bytes
  *   link          [[ and a few letters typed, the notes listed at them, and the first chosen
- *   sync          when the other device shows it
  *   ui            what changes in the window: tabs, active, single, palette, popover, keys, status
- *   ask           letters typed in the open palette, after its `folder`, the rows left at each, and the note it previews
+ *   ask           letters typed in the open palette (the iPhone's is `sheet`), after its `folder`, the rows left at each, and the note it previews
  *   ask Jay       asks: typed in the chat's field; doing: what it is at; answer: what it says
  *   drag          a task dragged above another, over `takes` seconds
  *   point, tap    where the pointer clicks on the Mac, or a finger on the iPhone
@@ -62,6 +61,8 @@ const notes = [
   row("Half marathon", "Life"),
   row("Apps to watch", "Lists"),
 ];
+/** Those of them that are not work. */
+const own = notes.filter(({ right }) => !/^(Orbit|Daily)/.test(right));
 /** What the folder of the note on screen holds. */
 const orbit = [
   row("Customers", "", { folder: true, within: "Orbit" }),
@@ -145,6 +146,27 @@ const BOOKS = `# 📚 Books
 - [x] Deep Work
 - [x] Zen and the Art of Motorcycle Maintenance
 `;
+const ICELAND = `# 🏔️ Iceland
+
+Ten days round the island, and nothing planned after four.
+
+## Before
+- [ ] Renew the passport
+- [ ] Rent a car
+- [ ] Pack
+    Layers, no big coat.
+    - [ ] Swimsuit
+    - [ ] Headlamp
+    - [x] Wool socks
+- [ ] Find a cat sitter
+- [x] Take the days off
+- [x] Ask Leo about the roads
+
+## To see
+- The black beach at Vík
+- A hot spring with nobody in it
+- Puffins, if they are still there
+`;
 const ROADMAP = `# Roadmap
 
 - [[🚀 2.0 Launch]]
@@ -165,17 +187,24 @@ const ROADMAP = `# Roadmap
 ## Not now
 Chat. Everybody asks, nobody would switch.
 `;
+/** Today, with a task that holds a checklist. */
+const MORNING = TODAY.replace("- [ ] Review", `- [ ] Write the launch post
+    Short, and no big words.
+    - [ ] Pick three screenshots
+    - [ ] Ask Ana to read it
+    - [x] First draft
+- [ ] Review`);
 
 export const SCENES = {
   /**
    * A morning. On the Mac a thought in the journal becomes a task in the launch note, is given a day, and is done there
-   * among that day's tasks, yesterday's rolled over; the iPhone goes its own way, as on a phone it is seen alone: a thought
-   * written down, a list, the same day.
+   * among that day's tasks, yesterday's rolled over. The iPhone has a story and notes of its own: a gift idea written
+   * down, a trip found by search, a list of books. Each is watched alone, so nothing done on one shows on the other.
    */
   main: {
     size: [760, 860],
-    length: 44.6,
-    still: 39,
+    length: 43.6,
+    still: 37.2,
     notes: {
       journal: { folder: "Journal", title: "Today", text: `# {weekday:0} at 07:40, at home
 
@@ -184,28 +213,19 @@ Slept well. Rain all night, and the street is still empty.
 Read the beta notes again over coffee. Nobody asks for more features. They ask what others do with it.
 ` },
       launch: { ...launch, text: LAUNCH },
-      today: { ...today, text: TODAY.replace("- [ ] Review", `- [ ] Write the launch post
-    Short, and no big words.
-    - [ ] Pick three screenshots
-    - [ ] Ask Ana to read it
-    - [x] First draft
-- [ ] Review`) },
+      today: { ...today, text: MORNING },
       bugs: { ...bugs, text: BUGS },
       roadmap: { ...roadmap, text: ROADMAP },
       books: { ...books, text: BOOKS, phone: true },
+      iceland: { folder: "Life", title: "🏔️ Iceland", text: ICELAND, phone: true },
       fresh: { folder: "", title: "Untitled", text: "# ", phone: true },
     },
-    phone: ["today", "books", "fresh"],
+    phone: ["fresh", "iceland", "books"],
     ui: { tabs: ["journal", "bugs", "roadmap"], active: "journal", single: true, home: true, count: "3 of 6", status: { today: "→ 2" } },
     steps: [
       { at: 0.6, note: "journal", caret: "do with it.", key: "Enter" },
       { at: 0.65, note: "journal", key: "Enter" },
       { at: 0.9, note: "journal", type: "So the launch should open with one team's story." },
-      { at: 1.2, tap: ".add", ui: { page: "fresh", home: false, keyboard: true, text: true } },
-      { at: 2, note: "fresh", on: "phone", caret: "# ", type: "Gift for Ana", slow: 1.5 },
-      { at: 4.2, note: "fresh", on: "phone", key: "Enter", tap: "#return", ui: { fresh: "Gift for Ana" } },
-      { at: 4.7, note: "fresh", on: "phone", type: "That teapot from the market", slow: 1.4 },
-      { at: 8.8, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true, keyboard: false } },
 
       { at: 5.8, ui: { palette: list("Search notes", notes, { section: "Recent" }), keys: "⌘O" } },
       { at: 6.8, ask: "lau", rows: notes, preview: "launch" },
@@ -215,12 +235,7 @@ Read the beta notes again over coffee. Nobody asks for more features. They ask w
       { at: 12, ui: { palette: { kind: "when", query: "", rows: [], selected: 0 }, keys: "⌘R" } },
       { at: 13.6, ui: { palette: null, keys: "↩" } },
       { at: 13.65, note: "launch", text: (was) => was.replace("team's story", `team's story [[${day(0)}]]`) },
-      { at: 13.7, note: "today", text: (was) => was.replace("[[Pricing]]", "[[Pricing]]\n- [ ] Tell one team's story [[🚀 2.0 Launch]]"), sync: 14, ui: { count: "3 of 7" } },
-
-      { at: 10.4, tap: ".home .pin + div", ui: { page: "books", home: false } },
-      { at: 12, note: "books", on: "phone", tick: "Gödel" },
-      { at: 14, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true } },
-      { at: 16.6, tap: ".card", ui: { page: "today", home: false } },
+      { at: 13.7, note: "today", text: (was) => was.replace("[[Pricing]]", "[[Pricing]]\n- [ ] Tell one team's story [[🚀 2.0 Launch]]") },
 
       { at: 15.4, ui: { palette: { kind: "calendar", folder: "Daily", query: "", rows: [], selected: 0 }, preview: "today", keys: "⌘⇧C" } },
       { at: 15.5, note: "launch", caret: "woken up at night." },
@@ -229,36 +244,53 @@ Read the beta notes again over coffee. Nobody asks for more features. They ask w
         row("Send the investor update", "", { checked: true }),
         row("Book flights", "", { checked: true }),
       ], { action: "Roll Over Tasks (2) ⌘↩" }) } },
-      { at: 20.2, point: ".palette .action", ui: { palette: null, status: {}, count: "3 of 9" } },
-      { at: 20.22, note: "today", text: (was) => was.replace("2.0 Launch]]", "2.0 Launch]]\n- [ ] Send the investor update\n- [ ] Book flights [[🏔️ Iceland]]"), sync: 20.8 },
+      { at: 20.2, point: ".palette .action", ui: { palette: null, status: {} } },
+      { at: 20.22, note: "today", text: (was) => was.replace("2.0 Launch]]", "2.0 Launch]]\n- [ ] Send the investor update\n- [ ] Book flights [[🏔️ Iceland]]") },
 
-      { at: 21.8, note: "today", on: "phone", tick: "Review the pricing", sync: 22.2 },
-      { at: 23.6, note: "today", tick: "Reply to Acme", sync: 24 },
-      { at: 25.2, note: "today", pick: "Write the launch post" },
-      { at: 25.8, note: "today", run: "note.unfold", ui: { keys: "⌥⌘→" } },
-      { at: 26, note: "today", on: "phone", line: "Write the launch post", run: "note.unfold", tap: "[data-note=today] .bytes-fold-count" },
-      { at: 27, note: "today", tick: "Pick three screenshots", sync: 27.4 },
-      { at: 28.8, note: "today", tick: "Ask Ana to read it", sync: 29.2 },
-      { at: 30.6, note: "today", run: "note.fold", line: "Write the launch post", ui: { keys: "⌥⌘←" } },
+      { at: 21.8, note: "today", tick: "Reply to Acme" },
+      { at: 23.4, note: "today", pick: "Write the launch post" },
+      { at: 24, note: "today", run: "note.unfold", ui: { keys: "⌥⌘→" } },
+      { at: 25.2, note: "today", tick: "Pick three screenshots" },
+      { at: 27, note: "today", tick: "Ask Ana to read it" },
+      { at: 28.8, note: "today", run: "note.fold", line: "Write the launch post", ui: { keys: "⌥⌘←" } },
 
-      { at: 32, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
-      { at: 32.2, note: "today", on: "phone", tap: "Tell one team's story", caret: "Tell one team's story [[🚀 2.0 Launch]]", ui: { keyboard: true, text: false } },
-      { at: 33.2, note: "today", on: "phone", key: "Enter", tap: "#return" },
-      { at: 33.7, note: "today", on: "phone", type: "Pay the rent", slow: 1.5, sync: 38 },
-      { at: 36.6, tap: "#hide", ui: { keyboard: false } },
+      { at: 30.2, point: ".switch", ui: { single: false, keys: "⌘⇧↩" } },
 
-      { at: 33.4, point: '.tab[data-note="bugs"]', ui: { active: "bugs" } },
-      { at: 34.4, ui: { palette: list("Folder or note", orbit, { query: "Orbit/", hangs: true, selected: 2 }), keys: "⌘L" } },
-      { at: 35.6, ask: "lau", folder: "Orbit/", rows: orbit, preview: "launch" },
-      { at: 37.2, ui: { palette: null, keys: "↩" } },
-      // One task in two notes and on two devices.
-      { at: 39.6, note: "today", on: "phone", tick: "Tell one team's story", sync: 40 },
-      { at: 42.4, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true, count: "6 of 10" } },
-      { at: 40.05, note: "launch", text: (was) => was.replace("[ ] Tell", "[x] Tell") },
-      { at: 41.05, note: "launch", move: true, text: (was) => {
+      { at: 31.6, point: '.tab[data-note="bugs"]', ui: { active: "bugs" } },
+      { at: 32.6, ui: { palette: list("Folder or note", orbit, { query: "Orbit/", hangs: true, selected: 2 }), keys: "⌘L" } },
+      { at: 33.8, ask: "lau", folder: "Orbit/", rows: orbit, preview: "launch" },
+      { at: 35.4, ui: { palette: null, keys: "↩" } },
+      // The task is one in both notes.
+      { at: 37.8, note: "today", tick: "Tell one team's story", ui: { active: "today" } },
+      { at: 38.25, note: "launch", text: (was) => was.replace("[ ] Tell", "[x] Tell") },
+      { at: 39.25, note: "launch", move: true, text: (was) => {
         const [done] = was.match(/- \[x\] Tell.*\n/);
         return was.replace(done, "").replace("- [x] New", `${done}- [x] New`);
       } },
+
+      { at: 1.2, tap: ".add", ui: { page: "fresh", home: false, keyboard: true, text: true } },
+      { at: 2, note: "fresh", on: "phone", caret: "# ", type: "Gift for Ana", slow: 1.5 },
+      { at: 4.2, note: "fresh", on: "phone", key: "Enter", tap: "#return", ui: { fresh: "Gift for Ana" } },
+      { at: 4.7, note: "fresh", on: "phone", type: "That teapot from the market", slow: 1.4 },
+      { at: 8.8, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true, keyboard: false } },
+      { at: 10.4, tap: ".home .search", moves: [0, 120, 0.8], ui: { pulled: true } },
+      { at: 11.3, ui: { pulled: false, keyboard: true, sheet: list("Search notes", own, { section: "Recent" }) } },
+      { at: 12.4, on: "phone", ask: "ice", rows: own },
+      { at: 14, tap: ".palette li", ui: { sheet: null, page: "iceland", home: false, keyboard: false } },
+      { at: 15.8, note: "iceland", on: "phone", tick: "Renew the passport" },
+      { at: 17.8, note: "iceland", on: "phone", line: "Pack", run: "note.unfold", tap: "[data-note=iceland] .bytes-fold-count" },
+      { at: 19.4, note: "iceland", on: "phone", tick: "Swimsuit" },
+      { at: 21.2, note: "iceland", on: "phone", tick: "Headlamp" },
+      { at: 23.4, note: "iceland", on: "phone", tap: "Rent a car", caret: "Rent a car", ui: { keyboard: true, text: false } },
+      { at: 24.4, note: "iceland", on: "phone", key: "Enter", tap: "#return" },
+      { at: 24.9, note: "iceland", on: "phone", type: "Save the map offline", slow: 1.5 },
+      { at: 29, tap: "#hide", ui: { keyboard: false } },
+      { at: 30.4, note: "iceland", on: "phone", tick: "Rent a car" },
+      { at: 32.8, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true } },
+      { at: 34.4, tap: ".home .pin + div", ui: { page: "books", home: false } },
+      { at: 36, note: "books", on: "phone", tick: "Gödel" },
+      { at: 38, note: "books", on: "phone", tick: "Meditations" },
+      { at: 40.4, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true } },
     ],
   },
 
@@ -570,9 +602,9 @@ What we say instead of no: *not yet, and here is why*.
       { at: 1.4, tap: ".home .pin", moves: [-170, 0, 0.6], ui: { swiped: true } },
       { at: 3.6, tap: ".home .pin", moves: [170, 0, 0.5], ui: { swiped: false } },
       { at: 5, tap: ".home .search", moves: [0, 120, 0.8], ui: { pulled: true } },
-      { at: 5.9, ui: { pulled: false, keyboard: true, palette: list("Search notes", notes.slice(1), { section: "Recent" }) } },
-      { at: 6.9, ask: "tod", rows: notes },
-      { at: 8.4, tap: ".palette li", ui: { palette: null, home: false, keyboard: false } },
+      { at: 5.9, ui: { pulled: false, keyboard: true, sheet: list("Search notes", notes.slice(1), { section: "Recent" }) } },
+      { at: 6.9, on: "phone", ask: "tod", rows: notes },
+      { at: 8.4, tap: ".palette li", ui: { sheet: null, home: false, keyboard: false } },
       { at: 10, note: "today", on: "phone", tap: "Reply to Acme", caret: "Reply to Acme about the pilot", ui: { keyboard: true } },
       { at: 11, note: "today", on: "phone", key: "Enter", tap: "#return" },
       { at: 11.6, note: "today", on: "phone", type: "Send Marc the deck", slow: 1.5 },
