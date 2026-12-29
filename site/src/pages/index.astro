@@ -39,15 +39,6 @@ const more = [
   ["Any agent", "Codex and others edit the same files.", "M3 4h14v12H3zM6 8l2.500 2L6 12M10.500 12H14"],
 ];
 
-/** Whose photos the journal and the shared page show. */
-const photos = [
-  ["Basheer Tome", "basheertome/19150583171"],
-  ["Mike Slone", "mikeslone/15562911881"],
-  ["Christopher Michel", "cmichel67/13573264883"],
-  ["Justin McLachlan", "fifteenminutes/7976558113"],
-  ["Alessio Maffeis", "imaffo/15036887544"],
-];
-
 const questions = [
   [
     "Will it work with my Obsidian vault?",
@@ -207,9 +198,6 @@ const questions = [
     </main>
     <footer class="wide">
       <span>Bytes © {new Date().getFullYear()}</span>
-      <span>
-        Photos: {photos.map(([who, page], i) => <>{i ? ", " : ""}<a href={`https://www.flickr.com/photos/${page}`}>{who}</a></>)} (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>)
-      </span>
       <span>Made for macOS 26 and iOS 26</span>
       <span><a href="/privacy">Privacy</a>, <a href="/terms">Terms</a></span>
     </footer>

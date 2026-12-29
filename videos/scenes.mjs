@@ -430,17 +430,17 @@ What we say instead of no: *not yet, and here is why*.
 
 Coffee on the balcony, sun already on the wall.
 ` },
-      past: { folder: "Journal", title: "{day:-365}", past: true, text: `# {weekday:-365} at 21:44, in Vík
+      past: { folder: "Journal", title: "{day:-365}", past: true, text: `# {weekday:-365} at 21:44, in New York
 
-Fifth day on the road, and I have stopped checking the time. We drove until the cloud came down to the grass, and had a waterfall to ourselves.
+Fifth day here, and I have stopped checking the map. We walked up from the Village, got lost in Times Square, and caught a show. Then we sat by the lawn in Bryant Park.
 
-![](/photos/valley.jpg)
-![](/photos/house.jpg)
-![](/photos/horse.jpg)
-![](/photos/falls.jpg)
-![](/photos/church.jpg)
+![](/photos/brownstone.jpg)
+![](/photos/square.jpg)
+![](/photos/park.jpg)
+![](/photos/skyline.jpg)
+![](/photos/theater.jpg)
 
-Idea for [[Onboarding]], written on a petrol receipt: show one thing, then get out of the way.
+Idea for [[Onboarding]], written on a coffee receipt: show one thing, then get out of the way.
 ` },
       yesterday: { folder: "Journal", title: "Yesterday", past: true, text: `# {weekday:-1} at 23:10, at home
 
@@ -583,9 +583,9 @@ Thursday at ten. Half an hour, five slides, no demo.
   share: {
     length: 13,
     still: 5.6,
-    notes: { found: { folder: "Inbox", title: "Five days on the south coast", text: `# Five days on the south coast
+    notes: { found: { folder: "Inbox", title: "Five days in New York", text: `# Five days in New York
 
-https://slowroads.example/iceland
+https://slowroads.example/new-york
 ` } },
     phone: "found",
     ui: { tabs: [], active: "found", web: true },
