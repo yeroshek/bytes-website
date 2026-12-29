@@ -43,8 +43,8 @@
   --canvas: light-dark(var(--bg), color-mix(in srgb, var(--bg), #000 62%));
   --ink: var(--text);
 }
-/* The night theme, whatever the page wears. */
-.night {
+/* The night theme, by day too, until a theme is picked: then these blocks wear that one, as the rest does. */
+:root:not([data-picked]) .night {
   color-scheme: dark;
   --bg: #1a1d32;
   --text: #e2eeff;
@@ -54,6 +54,10 @@
   --agent: #bcade0;
   --ink: var(--text);
   --canvas: color-mix(in srgb, var(--bg), #000 45%);
+  --surface: color-mix(in srgb, var(--bg), var(--primary) 24%);
+}
+:root[data-picked] .night {
+  --canvas: light-dark(color-mix(in srgb, var(--bg), var(--primary) 12%), color-mix(in srgb, var(--bg), #000 45%));
   --surface: color-mix(in srgb, var(--bg), var(--primary) 24%);
 }
 body,
