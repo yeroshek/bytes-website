@@ -185,11 +185,6 @@ const questions = [
         <div class="stage"><Scene name="jay" label={shows.jay} /></div>
       </section>
 
-      <section class="block grid plugins">
-        <h2 class="script">plugins</h2>
-        <p>Soon you will be able to write your own plugins for Bytes.</p>
-      </section>
-
       <section class="grid questions">
         <h2>Questions</h2>
         <div>
@@ -326,8 +321,7 @@ const questions = [
     line-height: 1;
     letter-spacing: 0;
   }
-  .phones .script,
-  .plugins .script {
+  .phones .script {
     color: inherit;
   }
   p + h3 {
@@ -455,8 +449,7 @@ const questions = [
     line-height: 1;
     letter-spacing: -0.06em;
   }
-  .day,
-  .plugins {
+  .day {
     --muted: currentColor;
   }
 
@@ -478,16 +471,6 @@ const questions = [
   .phones ul {
     display: grid;
     gap: 28px;
-  }
-  .plugins {
-    align-items: center;
-    padding-block: calc(var(--pad) * 0.6);
-    background: var(--primary);
-    color: var(--on-primary);
-  }
-  .plugins > * {
-    margin: 0;
-    padding-inline: var(--pad);
   }
 
   .questions {
@@ -580,7 +563,6 @@ const questions = [
     }
     .grid > .stage:not(.half, .day),
     .close > :global(.scene),
-    .plugins > p,
     .questions > div,
     .end > :global(.get) {
       grid-column: span 9;
