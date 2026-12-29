@@ -2,7 +2,7 @@
 /** A scene of the app, drawn as HTML and played in place: a Mac's window, an iPhone, or both in step. */
 import "../scenes/note.css";
 import "../scenes/scene.css";
-import { bar, dated, home, jayButton, layout, phone, terminal, uiAt, web, type Scene } from "../scenes/draw";
+import { bar, dated, home, jayButton, layout, phone, uiAt, web, type Scene } from "../scenes/draw";
 
 interface Props {
   name: string;
@@ -20,7 +20,7 @@ const bars = scene.phone && phone(scene.notes[scene.phone]);
 <div class:list={["scene", { both: scene.size && bars }]} data-scene={name} role="img" aria-label={label}>
   {
     scene.size && (
-      <div class="side" style={`--w:${scene.size[0]};--h:${scene.size[1]};--term:${scene.terminal?.[0]};--term-h:${scene.terminal?.[1]}`}>
+      <div class="side" style={`--w:${scene.size[0]};--h:${scene.size[1]}`}>
         <div class="fit">
           <div class="mac twin">
             <div class="bar" set:html={bar(scene, state)} />
@@ -36,11 +36,13 @@ const bars = scene.phone && phone(scene.notes[scene.phone]);
             })}
             <Fragment set:html={jayButton} />
             <div class="float" />
-            <svg class="pointer" viewBox="0 0 20 28" width="20" height="28">
-              <path d="M1.500 1.500v20.500l4.800-4.400 3.100 7.300 3.800-1.600-3.100-7.200h6.500z" fill="#000" stroke="#fff" stroke-width="1.500"></path>
-            </svg>
+            {scene.hands.length > 0 && (
+              <svg class="pointer" viewBox="0 0 20 28" width="20" height="28">
+                <path d="M1.500 1.500v20.500l4.800-4.400 3.100 7.300 3.800-1.600-3.100-7.200h6.500z" fill="#000" stroke="#fff" stroke-width="1.500"></path>
+              </svg>
+            )}
           </div>
-          {state.terminal && <div class="terminal" set:html={terminal(state.terminal)} />}
+          <slot />
         </div>
         <kbd class="keys" />
       </div>
@@ -50,7 +52,7 @@ const bars = scene.phone && phone(scene.notes[scene.phone]);
     bars && (
       <div class="side" style="--w:402;--h:874">
         <div class="fit">
-          <div class="phone twin" data-note={scene.phone}>
+          <div class:list={["phone twin", { "on-text": state.text }]} data-note={scene.phone}>
             <Fragment set:html={bars.clock} />
             {state.home && <div class="home" set:html={home} />}
             <div class="page">

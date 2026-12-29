@@ -134,10 +134,9 @@ const play = async (name, scene) => {
   const hands = [];
   const scrolls = [];
   const drags = [];
-  let { palette = null, chat = null, terminal = null } = scene.ui;
+  let { palette = null, chat = null } = scene.ui;
   const show = (t, patch) => {
     if (patch.chat !== undefined) chat = patch.chat;
-    if (patch.terminal) terminal = patch.terminal;
     if ("select" in patch) patch = { ...patch, palette: { ...palette, selected: patch.select }, select: undefined };
     if (patch.palette !== undefined) palette = patch.palette;
     ui.push([t, patch]);
@@ -175,19 +174,10 @@ const play = async (name, scene) => {
     if (step.ask) {
       [...step.ask].forEach((letter, i) => {
         const query = step.ask.slice(0, i + 1);
-        show(t, { palette: { ...palette, query, section: undefined, rows: matching(step.rows, query) }, ...(i ? {} : { preview: step.preview }) });
+        show(t, { palette: { ...palette, query: (step.folder ?? "") + query, selected: 0, section: undefined, rows: matching(step.rows, query) }, ...(i ? {} : { preview: step.preview }) });
         t += 0.16;
       });
     }
-    if (step.shell) {
-      const line = { at: step.prompt ?? "$", text: "" };
-      show(t, { terminal: [...terminal, line] });
-      t += 0.4;
-      [...step.shell].forEach((letter, i) => {
-        show((t += pause(letter, i) * 0.7), { terminal: [...terminal.slice(0, -1), { ...line, text: step.shell.slice(0, i + 1) }] });
-      });
-    }
-    if (step.out) show(t, { terminal: [...terminal, { text: step.out }] });
     if (step.asks) {
       [...step.asks].forEach((letter, i) => show((t += pause(letter, i) * 0.8), { chat: { ...chat, field: step.asks.slice(0, i + 1) } }));
       show(t + 0.5, { chat: { field: "", lines: [...chat.lines, { asked: step.asks }], doing: "Working" }, keys: "↩" });
@@ -284,10 +274,10 @@ const play = async (name, scene) => {
   ui.sort(([a], [b]) => a - b);
 
   await Promise.all(Object.values(pages).map((page) => page.close()));
-  const { size, length, still, phone, terminal: window } = scene;
+  const { size, length, still, phone, raw } = scene;
   const notes = Object.fromEntries(Object.entries(scene.notes).map(([id, { folder, title }]) => [id, { folder, title: dated(title) }]));
   mkdirSync(out, { recursive: true });
-  writeFileSync(`${out}/${name}.json`, dated(JSON.stringify({ size, length, still, phone, terminal: window, notes, lines, frames, ui, hands, scrolls, drags })));
+  writeFileSync(`${out}/${name}.json`, dated(JSON.stringify({ size, length, still, phone, raw: scene.notes[raw]?.text, notes, lines, frames, ui, hands, scrolls, drags })));
   console.log(`${name}: ${lines.length} lines, ${Object.values(frames).flat().length} frames`);
 };
 

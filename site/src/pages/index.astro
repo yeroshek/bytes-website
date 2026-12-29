@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import Compare from "../components/Compare.astro";
 import Download from "../components/Download.astro";
 import Scene from "../components/Scene.astro";
 import Themes from "../components/Themes.astro";
@@ -12,32 +13,40 @@ const description =
 /** What each scene shows, for who can't see it. */
 const shows = {
   main: "A morning in Bytes on a Mac, with an iPhone in step: a task is typed, yesterday's are rolled over, a suggestion is accepted, a project note is opened, and the theme is changed.",
+  file: "One note twice: as a plain Markdown file, and as Bytes shows it, with finished tasks and subtasks folded.",
   edit: "A note is typed: a sentence, then tasks, one with a link to another note picked by its first letters.",
   panes: "Three tabs switch between one note over the window and three side by side.",
+  keys: "A note is opened by typing three letters, its headings are folded by a command, a note beside it is opened from its folder, and then the one before it.",
+  days: "The bars fade while a journal entry is typed; the note of the same day last year is opened, with its photos; then the calendar goes through the journal's days and the daily notes'.",
   schedule: "A task is scheduled three days on, appears in that day's note, and is ticked in both.",
   tasks: "A task opens to its notes and checklist, two steps are ticked, and another task is dragged up the list.",
-  days: "The bars fade while a journal entry is typed; the note of the same day last year is opened, with its photos, and then the calendar.",
-  keys: "A note is opened by typing three letters, a command is run the same way.",
+  evening: "Two of yesterday's tasks are rolled over to today, one is moved to the evening, and the other is dragged to the top.",
+  phone: "On an iPhone a note's row is swiped, search is pulled down, and a task is typed and ticked.",
+  format: "On an iPhone a word is made bold and a line a task with the bar over the keyboard, whose buttons change to a task's.",
+  share: "A web page is shared to Bytes on an iPhone and becomes a note.",
   jay: "Jay is asked to file an inbox, and moves two of its lines into the notes open beside it.",
   review: "Jay's first suggestion is accepted, its second is rejected.",
-  agents: "Claude Code, in a terminal, adds three lines to a note open in Bytes; they show in another color.",
-  cli: "From a terminal a note is moved to another folder and a task added to it, and the open window follows.",
-  phone: "On an iPhone a note's row is swiped, search is pulled down, and a task is typed and ticked.",
-  share: "A web page is shared to Bytes on an iPhone and becomes a note.",
 };
-const shortcuts = [["⌘O", "Open any note"], ["⌘P", "Run any command"], ["⌘R", "Schedule a task"], ["⌘⇧C", "Go to any day"], ["⌘J", "Ask Jay"]];
 
-/** What no scene names, each with its mark on a 20 pt square. */
-const more = [
-  ["Fold", "Headings, lists and tasks.", "M4 6h12M7 10h9M7 14h5"],
-  ["Roll over", "Yesterday's open tasks, today.", "M3 10h13M11.500 5.500 16 10l-4.500 4.500"],
-  ["Focus", "The bars fade while you write.", "M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"],
-  ["Search", "Every word in every note.", "M14 8.500a5.500 5.500 0 1 1-11 0a5.500 5.500 0 0 1 11 0M12.500 12.500 17 17"],
-  ["Links", "Move a note and its links follow.", "M8 12l4-4M9 6l2-2a3.500 3.500 0 0 1 5 5l-2 2M11 14l-2 2a3.500 3.500 0 0 1-5-5l2-2"],
-  ["Photos", "Paste them, set them side by side.", "M3 4h14v12H3zM3 13l4-4 4 4 2-2 4 4"],
-  ["Authorship", "See which words an agent wrote.", "M4 16l1-4 8-8 3 3-8 8zM11 6l3 3"],
-  ["Any agent", "Codex and others edit the same files.", "M3 4h14v12H3zM6 8l2.500 2L6 12M10.500 12H14"],
+/** What Bytes is, each with its mark on a 20 pt square. */
+const core = [
+  ["Native app", "Made for the Mac and the iPhone, not a web page in a window.", "M1.500 4h17v10h-17zM7 17h6"],
+  ["Plain Markdown files", "In a folder you choose. Any other app can open them.", "M4 2h8l4 4v12H4zM12 2v4h4M7 10h6M7 13.500h4"],
+  ["Tasks", "With dates, notes and steps, in any note.", "M3 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM6.500 10.500l2.500 2.500 4.500-6"],
+  ["Keys and gestures", "Every action is a few keys away on the Mac, and a swipe or a tap on the iPhone.", "M5 7V5a2 2 0 1 0-2 2h14a2 2 0 1 0-2-2v10a2 2 0 1 0 2-2H3a2 2 0 1 0 2 2V7z"],
+  ["AI that helps you write", "It suggests, you decide. Its words have their own color.", "M4 16l1-4 8-8 3 3-8 8zM11 6l3 3M12 17h5"],
 ];
+const shortcuts = [["⌘O", "Open any note"], ["⌘P", "Run any command"], ["⌘L", "Look around in a folder"], ["⌘G", "Go to a heading"], ["⌘⇧C", "Go to any day"], ["⌘[", "Go back"]];
+
+const everything = {
+  Notes: ["Plain .md files", "Any folder, iCloud Drive too", "Links between notes", "Links follow a renamed note", "Search in every word", "Search forgives typos", "Folder templates", "Pinned notes", "Photos in rows", "Frontmatter"],
+  Writing: ["Markdown drawn as you type", "Folding", "Tables", "Quotes and code", "Comments", "Suggested changes", "Hundreds of themes", "Text size", "Bars that fade as you write"],
+  Tasks: ["Dates", "One task in two notes", "Notes and subtasks", "Roll-over", "Evening", "Drag and drop", "Finished tasks sink and fold", "Cancelled tasks"],
+  Days: ["A note for every day", "Several daily folders", "Calendar with previews", "The same day in past years", "Dates in plain words"],
+  Mac: ["Tabs", "Notes side by side", "A command for everything", "Your own shortcuts", "Peek at the sidebar", "Swipe back and forward"],
+  iPhone: ["Pull to search", "Swipe a row", "Swipe back", "Formatting bar", "Share to Bytes", "Trash"],
+  Jay: ["Edits as suggestions", "Finds and reads your notes", "Files, sorts and shortens", "Chats kept in your folder", "Any model on OpenRouter", "AI words in their own color"],
+};
 
 const questions = [
   [
@@ -90,81 +99,9 @@ const questions = [
         <Scene name="main" label={shows.main} />
       </section>
 
-      <section class="block night close">
-        <h2>
-          Each note is a Markdown file, in a folder you choose.{" "}
-          <span>Other apps can open the same files. To link one note to another, type [[ and the first letters of its name.</span>
-        </h2>
-        <Scene name="edit" label={shows.edit} />
-      </section>
-
-      <section class="wide choose">
-        <div class="stage"><Scene name="panes" label={shows.panes} /></div>
-        <h2>Your tabs can be shown one at a time or side by side. <span>⌘⇧↩ switches between the two.</span></h2>
-        <div>
-          <h2>There are hundreds of color themes. <span>Click one to try it on this page.</span></h2>
-          <Themes />
-        </div>
-      </section>
-
-      <section class="wide pair wide-first">
-        <div>
-          <div class="stage"><Scene name="schedule" label={shows.schedule} /></div>
-          <h2>To give a task a date, press ⌘R and type +3, mon or +2w. <span>It then appears in that day's note. Ticking it in one place ticks it in both.</span></h2>
-        </div>
-        <div>
-          <div class="stage"><Scene name="tasks" label={shows.tasks} /></div>
-          <h2>A task can have notes and subtasks, which stay folded until you open them. <span>Finished tasks can move to the end of the list and fold too.</span></h2>
-        </div>
-      </section>
-
-      <section class="wide pair wide-last">
-        <div class="stage day">
-          <time><span class="script"></span><strong></strong></time>
-          <h2>Every day has its own note, for tasks or a journal. <span>The year at the bottom opens the same day a year ago.</span></h2>
-        </div>
-        <div class="stage"><Scene name="days" label={shows.days} /></div>
-      </section>
-
-      <section class="wide shortcuts">
-        <div>
-          <h2>Everything in Bytes is a command, and ⌘P lists them all. <span>These five get you through most of a day.</span></h2>
-          <dl>
-            {shortcuts.map(([keys, does]) => <div><dt><kbd>{keys}</kbd></dt><dd>{does}</dd></div>)}
-          </dl>
-        </div>
-        <div class="stage"><Scene name="keys" label={shows.keys} /></div>
-      </section>
-
-      <section class="block night jay">
-        <Scene name="jay" label={shows.jay} />
-        <h2>Jay is an AI assistant that can read and edit the notes you have open. <span>Here it sorts an inbox into the other two. It runs on your own OpenRouter key.</span></h2>
-      </section>
-
-      <section class="block night three">
-        <div>
-          <div class="stage"><Scene name="review" label={shows.review} /></div>
-          <h2>Jay edits by suggesting. <span>You accept or reject each change.</span></h2>
-        </div>
-        <div>
-          <div class="stage"><Scene name="agents" label={shows.agents} /></div>
-          <h2>Claude Code can work in the same folder. <span>What an agent wrote is shown in another color.</span></h2>
-        </div>
-        <div>
-          <div class="stage"><Scene name="cli" label={shows.cli} /></div>
-          <h2>The app's commands also run in a terminal. <span>An open note follows its file.</span></h2>
-        </div>
-      </section>
-
-      <section class="block yellow phones">
-        <Scene name="phone" label={shows.phone} />
-        <h2>The iPhone app opens the same folder, through iCloud Drive. <span>You can share a web page to Bytes to save it as a note.</span></h2>
-        <Scene name="share" label={shows.share} />
-      </section>
-
-      <ul class="wide more">
+      <ul class="wide core">
         {
-          more.map(([name, does, path]) => (
+          core.map(([name, does, path]) => (
             <li>
               <svg viewBox="0 0 20 20" width="32" height="32" aria-hidden="true"><path d={path} /></svg>
               <h3>{name}</h3>
@@ -173,6 +110,136 @@ const questions = [
           ))
         }
       </ul>
+
+      <section class="block files">
+        <header>
+          <h2 class="script">files</h2>
+          <p class="say">Every note is a plain file on your disk. <span>Drag the line to see the same file in Bytes. Finished tasks and steps are folded, not lost.</span></p>
+        </header>
+        <Compare label={shows.file} />
+      </section>
+
+      <section class="block night close">
+        <p class="say">Markdown is drawn as you type it. <span>To link one note to another, type [[ and the first letters of its name.</span></p>
+        <Scene name="edit" label={shows.edit} />
+      </section>
+
+      <section class="part">
+        <header class="wide">
+          <h2 class="script">interface</h2>
+          <p class="say">Tabs can be shown one at a time or side by side. <span>⌘⇧↩ switches between the two.</span></p>
+        </header>
+        <div class="wide"><div class="stage"><Scene name="panes" label={shows.panes} /></div></div>
+        <div class="wide pair wide-last">
+          <div class="words-side">
+            <p class="say">You were not born to deal with sidebars. <span>There is one, but every note, folder, day and command is also a few letters away.</span></p>
+            <dl>
+              {shortcuts.map(([keys, does]) => <div><dt><kbd>{keys}</kbd></dt><dd>{does}</dd></div>)}
+            </dl>
+          </div>
+          <div class="stage"><Scene name="keys" label={shows.keys} /></div>
+        </div>
+        <div class="wide choose">
+          <p class="say">There are hundreds of color themes. <span>Click one to try it on this page.</span></p>
+          <Themes />
+        </div>
+      </section>
+
+      <section class="part">
+        <header class="wide">
+          <h2 class="script">days</h2>
+          <p class="say">Every day has its own note. <span>You can keep several sets of them: one for work, say, and one for a journal.</span></p>
+        </header>
+        <div class="wide pair wide-first">
+          <div class="stage"><Scene name="days" label={shows.days} /></div>
+          <div class="stage day">
+            <time><span></span><strong></strong></time>
+            <p class="say">The year under a note opens the same day a year ago. <span>⌘⇧C opens the calendar.</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="part">
+        <header class="wide">
+          <h2 class="script">tasks</h2>
+          <p class="say">To give a task a date, press ⌘R and type +3, mon or +2w. <span>It then shows up in that day's note too.</span></p>
+        </header>
+        <div class="wide"><div class="stage"><Scene name="schedule" label={shows.schedule} /></div></div>
+        <div class="wide choose">
+          <p class="say">There is no database behind it, only text. <span>Scheduling copies the task into that day's note, and the two link to each other. Change or tick one, and Bytes does the same to the other.</span></p>
+          <div class="copies">
+            <figure>
+              <figcaption>Customers/Acme pilot.md</figcaption>
+              <code>- [ ] Send the contract <b>[[<time data-in="3" />]]</b></code>
+            </figure>
+            <svg viewBox="0 0 28 18" width="28" aria-label="linked both ways" role="img"><path d="M8 1 2 6l6 5M2 6h24M20 7l6 5-6 5M26 12H2" /></svg>
+            <figure>
+              <figcaption>Daily/<time data-in="3" />.md</figcaption>
+              <code>- [ ] Send the contract <b>[[Acme pilot]]</b></code>
+            </figure>
+          </div>
+        </div>
+        <div class="wide pair">
+          <div>
+            <div class="stage"><Scene name="tasks" label={shows.tasks} /></div>
+            <p class="say">A task can hold notes and a checklist. <span>They stay folded until you open them. Drag a task to move it with all it holds.</span></p>
+          </div>
+          <div>
+            <div class="stage"><Scene name="evening" label={shows.evening} /></div>
+            <p class="say">What you didn't finish yesterday rolls over to today. <span>What can wait until after dinner goes to Evening, with ⌘E.</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="block yellow phones">
+        <header>
+          <h2 class="script">iphone</h2>
+          <p class="say">The same notes, tasks and days, made for a thumb. <span>It opens the same folder, through iCloud Drive.</span></p>
+        </header>
+        <div>
+          <Scene name="phone" label={shows.phone} />
+          <p class="say">Pull down to search, swipe a row to move or delete it, swipe from the edge to go back.</p>
+        </div>
+        <div>
+          <Scene name="format" label={shows.format} />
+          <p class="say">The bar over the keyboard formats text. On a task it has buttons for notes, steps and dates.</p>
+        </div>
+        <div>
+          <Scene name="share" label={shows.share} />
+          <p class="say">Share a web page to Bytes and it becomes a note.</p>
+        </div>
+      </section>
+
+      <section class="block night jay">
+        <header>
+          <h2 class="script">jay</h2>
+          <p class="say">Jay is an AI for small jobs on your text: shorten it, sort it, check it. <span>Here it sorts an inbox into two other notes. The words it writes have their own color.</span></p>
+        </header>
+        <Scene name="jay" label={shows.jay} />
+        <div class="pair wide-first">
+          <div class="stage"><Scene name="review" label={shows.review} /></div>
+          <p class="say">Jay changes your words by suggesting. <span>You accept or reject each change. It runs on your own OpenRouter key, and without one it stays off.</span></p>
+        </div>
+      </section>
+
+      <section class="block plugins">
+        <h2 class="script">plugins</h2>
+        <p class="say">Soon you will be able to write your own plugins for Bytes.</p>
+      </section>
+
+      <section class="wide everything">
+        <h2>Everything in Bytes</h2>
+        <div>
+          {
+            Object.entries(everything).map(([name, all]) => (
+              <div>
+                <h3>{name}</h3>
+                <ul>{all.map((each) => <li>{each}</li>)}</ul>
+              </div>
+            ))
+          }
+        </div>
+      </section>
 
       <section id="questions" class="wide questions">
         <h2>Questions</h2>
@@ -205,11 +272,14 @@ const questions = [
 </html>
 
 <script>
+  import { dated } from "../scenes/draw";
+
   // Today, wherever the visitor's day has got to.
-  const [month, day] = document.querySelectorAll("time > *");
+  const [month, day] = document.querySelectorAll(".day time > *");
   const now = new Date();
   month.textContent = now.toLocaleDateString("en-US", { month: "long" });
   day.textContent = String(now.getDate());
+  document.querySelectorAll<HTMLElement>("[data-in]").forEach((at) => (at.textContent = dated(`{iso:${at.dataset.in}}`)));
 
   // The bar comes once the first screen, which holds all it does, has gone.
   const nav = document.querySelector("nav")!;
@@ -297,11 +367,14 @@ const questions = [
     grid-template-rows: auto 1fr;
     min-height: 620px;
   }
-  .close h2 {
+  .close .say {
     position: relative;
     z-index: 2;
     max-width: 25em;
     padding: var(--pad) var(--pad) 0;
+    font-size: clamp(22px, 2.1vw, 32px);
+    line-height: 1.25;
+    letter-spacing: -0.018em;
   }
   .close :global(.scene) {
     position: relative;
@@ -332,33 +405,110 @@ const questions = [
     translate: none !important;
   }
 
-  /* Said large, where a sentence has a dark row to itself. */
-  .close h2,
-  .jay h2 {
-    font-size: clamp(23px, 2.4vw, 38px);
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-  }
-
-  .choose,
-  .pair,
-  .three {
+  /* A part of the page: its name written large, and what it is about beside it. */
+  .part {
     display: grid;
-    gap: 40px var(--gap);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
     padding-top: var(--between);
   }
-  .pair {
-    align-items: start;
+  header {
+    display: grid;
+    gap: 12px var(--gap);
   }
-  .stage + h2 {
+  header .script {
+    color: var(--primary);
+    font-size: clamp(64px, 8.5vw, 132px);
+    line-height: 1.1;
+    letter-spacing: 0;
+  }
+  .yellow header .script {
+    color: inherit;
+  }
+  header .say {
+    max-width: 25em;
+    font-size: clamp(22px, 2.1vw, 32px);
+    line-height: 1.25;
+    letter-spacing: -0.018em;
+  }
+  .stage + .say {
     padding: 20px var(--pad) 0;
   }
-  .choose > .stage + h2,
-  .choose > div:last-child {
-    padding: 0 var(--pad);
+  .pair {
+    display: grid;
+    gap: 40px var(--gap);
   }
-  .choose :global(.themes) {
-    margin-top: 24px;
+  .files {
+    background: var(--surface);
+  }
+  .files,
+  .jay {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--pad);
+  }
+  .jay .pair {
+    align-items: center;
+  }
+  .words-side {
+    display: grid;
+    align-content: space-between;
+    gap: 32px;
+    padding-inline: var(--pad);
+  }
+  .choose {
+    display: grid;
+    gap: 24px var(--gap);
+  }
+
+  /* The two files a scheduled task is in, a line of each. */
+  .copies {
+    display: grid;
+    gap: 14px var(--gap);
+    align-items: center;
+    justify-items: center;
+  }
+  figure {
+    width: 100%;
+    margin: 0;
+    padding: 16px 20px 18px;
+    border-radius: var(--round);
+    background: var(--surface);
+  }
+  figcaption {
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  code {
+    font: 14px/1.6 var(--mono);
+  }
+  code b {
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .copies svg {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .core {
+    display: grid;
+    gap: 28px 24px;
+    padding-block: clamp(48px, 5vw, 80px);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .core svg {
+    margin: 0 0 10px -3px;
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .day {
@@ -371,37 +521,26 @@ const questions = [
     background: var(--primary);
     color: var(--on-primary);
   }
-  .day h2 span {
+  .day .say span {
     color: inherit;
     opacity: 0.8;
   }
-  time {
+  .day time {
     display: grid;
   }
-  time span {
-    font-size: clamp(36px, 14cqw, 56px);
+  .day time span {
+    font-size: clamp(28px, 10cqw, 44px);
     line-height: 1.1;
   }
-  time strong {
+  .day time strong {
     margin-left: -0.05em;
-    font-size: min(64cqw, 34svh);
+    font-size: min(64cqw, 26svh);
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.06em;
   }
 
-  .shortcuts {
-    display: grid;
-    gap: 40px var(--gap);
-    padding-block: var(--between);
-  }
-  .shortcuts > div:first-child {
-    padding-inline: var(--pad);
-  }
-  .shortcuts dl {
-    margin-top: 32px;
-  }
-  .shortcuts dl > div {
+  .words-side dl > div {
     display: grid;
     grid-template-columns: 4.5em 1fr;
     align-items: baseline;
@@ -409,7 +548,7 @@ const questions = [
     border-top: 1px solid var(--rule);
     font-size: 19px;
   }
-  .shortcuts dl > :last-child {
+  .words-side dl > :last-child {
     border-bottom: 1px solid var(--rule);
   }
   kbd {
@@ -417,45 +556,68 @@ const questions = [
     font-weight: 500;
   }
 
-  .jay {
-    display: grid;
-    padding: 24px var(--pad) var(--pad);
-  }
-  .jay h2 {
-    max-width: 25em;
-  }
-  .three {
-    padding: var(--gap) var(--gap) var(--pad);
-  }
-
   .phones {
     display: grid;
-    align-items: center;
+    gap: 40px var(--gap);
+    margin-top: var(--between);
+    padding: var(--pad);
   }
-  .phones h2 {
-    padding: 48px 24px 0;
-    text-align: center;
-  }
-  .phones h2 span {
+  .phones .say span {
     color: inherit;
+  }
+  .phones > div {
+    display: grid;
+    align-content: start;
+  }
+  .phones > div .say {
+    padding-inline: 12px;
+    text-align: center;
   }
 
   h3 {
     margin: 0;
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 500;
+    line-height: 1.4;
   }
-  .more {
+  .plugins {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px var(--pad);
+    padding: calc(var(--pad) * 0.7) var(--pad);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .plugins .script {
+    font-size: clamp(44px, 5vw, 72px);
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  .everything {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(36px, 5vw, 72px) 24px;
+    gap: 24px var(--gap);
     padding-block: var(--between);
   }
-  .more svg {
-    margin: 0 0 14px -4px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1;
+  .everything > div {
+    columns: 9.5em 5;
+    column-gap: 24px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .everything > div > div {
+    break-inside: avoid;
+    padding-bottom: 28px;
+  }
+  .everything h3 {
+    margin-bottom: 6px;
+    font-size: inherit;
+    font-weight: 600;
+  }
+  .everything li {
+    padding: 2px 0;
+    color: var(--muted);
   }
 
   .questions {
@@ -598,16 +760,27 @@ const questions = [
       --fit: min(100cqw - 40px, var(--mac) * 0.72 * var(--w) / var(--h));
     }
 
-    .close {
-      height: var(--row);
-    }
+    header,
     .choose {
-      --stage: calc(var(--row) - 190px);
-      grid-template-columns: 1fr 1fr;
-      row-gap: 24px;
+      grid-template-columns: 4fr 8fr;
+      align-items: end;
     }
-    .choose > .stage {
-      grid-column: 1 / -1;
+    header .say {
+      padding-bottom: 0.5em;
+    }
+    .copies {
+      grid-template-columns: 1fr auto 1fr;
+      align-items: stretch;
+    }
+    .copies svg {
+      align-self: center;
+      margin-inline: 8px;
+    }
+    .core {
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .pair {
+      grid-template-columns: 1fr 1fr;
     }
     .wide-first {
       grid-template-columns: 7fr 5fr;
@@ -615,26 +788,27 @@ const questions = [
     .wide-last {
       grid-template-columns: 4fr 8fr;
     }
-    .shortcuts {
-      grid-template-columns: 4fr 8fr;
-    }
-    .jay {
-      --room: calc(var(--row) - 230px);
-    }
-    .three {
-      --stage: clamp(420px, 72svh, 620px);
-      grid-template-columns: repeat(3, 1fr);
-    }
-    .phones {
-      --room: calc(var(--row) - var(--air));
-      grid-template-columns: 1fr minmax(280px, 0.8fr) 1fr;
+    .close {
       height: var(--row);
     }
-    .phones h2 {
-      padding: 0;
+    /* A part's name and its first scene are seen together. */
+    .part,
+    .files,
+    .jay {
+      --stage: calc(var(--row) - 190px);
+      --room: calc(var(--stage) - var(--air));
     }
-    .more {
-      grid-template-columns: repeat(4, 1fr);
+    .phones {
+      --air: 32px;
+      --room: calc(var(--row) - 290px);
+      row-gap: 12px;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .phones header {
+      grid-column: 1 / -1;
+    }
+    .everything {
+      grid-template-columns: 4fr 8fr;
     }
     .questions {
       grid-template-columns: 4fr 8fr;

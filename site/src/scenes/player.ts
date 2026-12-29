@@ -3,7 +3,7 @@
  * else (`seek`), so videos/film.mjs films it frame by frame; under Reduce Motion it stands still at `still`.
  */
 import themes from "../themes.json";
-import { bar, chat, dated, layout, links, palette, popover, terminal, uiAt, type Scene, type Ui } from "./draw";
+import { bar, chat, dated, layout, links, palette, popover, uiAt, type Scene, type Ui } from "./draw";
 
 /** After dark, the themes a scene tries are dark ones. */
 const NIGHT = { "Light Theme": "Dark Theme", "Rose Pine Dawn": "Nord", Everforest: "Tokyo Night", "Catppuccin Latte": "Kanagawa" };
@@ -210,7 +210,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
   const hang = () => {
     const el = float?.firstElementChild as HTMLElement | null;
     if (!el || !mac) return;
-    if (el.matches(".calendar")) return;
+    if (el.matches(".calendar, .hangs")) return;
     if (el.matches(".links")) {
       // Its rows' text lines up with the brackets.
       const line = mac.querySelector(".pane.active .caret")!.closest(".cm-line")!;
@@ -267,7 +267,6 @@ const mount = (root: HTMLElement, scene: Scene) => {
         float!.style.opacity = String(open);
       } else float!.style.opacity = "";
       mac.style.setProperty("--quiet", String(turned("quiet", t, 1.6)));
-      draw(find(".terminal"), terminal(state.terminal));
       hang();
       // On a phone it is seen in part, and what opens over it opens in that part.
       const scale = mac.getBoundingClientRect().width / size[0];
@@ -289,6 +288,7 @@ const mount = (root: HTMLElement, scene: Scene) => {
       const count = find(".count");
       if (count) count.textContent = state.count ?? "";
       phone.classList.toggle("typing", state.keyboard === true);
+      phone.classList.toggle("on-text", state.text === true);
       hand("phone", t);
     }
     const keys = find(".keys")!;

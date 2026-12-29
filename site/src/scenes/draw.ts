@@ -7,6 +7,9 @@ export interface Row {
   title: string;
   right: string;
   checked?: boolean;
+  /** Where the note is, said before its name; and a row that is a folder itself. */
+  within?: string;
+  folder?: boolean;
 }
 export interface Palette {
   kind: "list" | "when" | "calendar";
@@ -15,6 +18,10 @@ export interface Palette {
   section?: string;
   rows: Row[];
   selected: number;
+  /** It hangs under the active tab, not in the corner. */
+  hangs?: boolean;
+  /** The daily folder a calendar shows. */
+  folder?: string;
   /** The row in use, ticked at its end. */
   checked?: number;
   /** What ⌘Return does, as a button under the list. */
@@ -47,12 +54,10 @@ export interface Ui {
   /** The bars, faded while the user writes. */
   quiet?: boolean;
   chat?: Chat | null;
-  /** A terminal in front of the window: what was typed after its prompt, `at`, and what came of it. */
-  terminal?: { at?: string; text: string }[];
-  /** Notes moved or renamed since the scene began. */
-  moved?: Scene["notes"];
   /** The iPhone: the keyboard, the list of notes and what is done to it, and another app sharing to Bytes. */
   keyboard?: boolean;
+  /** The bar over it is for text, not a task. */
+  text?: boolean;
   home?: boolean;
   count?: string;
   swiped?: boolean;
@@ -70,8 +75,8 @@ export interface Scene {
   size?: [number, number];
   length: number;
   still: number;
-  /** The terminal's size, where there is one. */
-  terminal?: [number, number];
+  /** The file as it is on disk. */
+  raw?: string;
   phone?: string;
   notes: Record<string, { folder: string; title: string }>;
   lines: string[];
@@ -166,8 +171,8 @@ const label = ({ folder, title }: { folder: string; title: string }, whole = tru
   `<span>${folder && whole ? `<em>${folder} › </em>` : ""}${dated(title)}</span>`;
 
 /** The toolbar: the tabs in a bar of their own between the buttons, or a lone note's path on the window. */
-export const bar = (scene: Scene, { tabs, active, single, moved }: Ui) => {
-  const notes = { ...scene.notes, ...moved };
+export const bar = (scene: Scene, { tabs, active, single }: Ui) => {
+  const { notes } = scene;
   const arrows = single ? '<path d="M7 1v4h4M5 11V7H1M11 1 7 5M1 11l4-4"/>' : '<path d="M7 1h4v4M5 11H1V7M11 1 7 5M1 11l4-4"/>';
   // The active one's folder is the last to go as the bar narrows.
   const roomy = scene.size![0] / tabs.length > LEAST;
@@ -213,6 +218,7 @@ const when = ({ query }: Palette) => {
 };
 
 const glass = icon("0 0 18 18", 17, '<circle cx="7.500" cy="7.500" r="5.500"/><path d="m12 12 4.500 4.500"/>', 1.8);
+const folder = icon("0 0 18 16", 16, '<path d="M1.500 13V3a1.500 1.500 0 0 1 1.500-1.500h3.500l1.800 2H15A1.500 1.500 0 0 1 16.500 5v8a1.500 1.500 0 0 1-1.500 1.500H3A1.500 1.500 0 0 1 1.500 13z"/>', 1.4);
 const cross = icon("0 0 14 14", 15, '<path d="m1.500 1.500 11 11M12.500 1.500l-11 11"/>', 1.8);
 /** A title with what was typed of it marked. */
 const mark = (title: string, query: string) => {
@@ -225,12 +231,14 @@ export const palette = (shown: Palette | null | undefined) => {
   if (!shown) return "";
   if (shown.kind === "when") return `<div class="palette when">${when(shown)}</div>`;
   if (shown.kind === "calendar")
-    return `<div class="popover when calendar"><p class="folder">Daily</p>${names}<div class="months">${month(-1, shown.selected, true)}${month(0, shown.selected, true)}</div></div>`;
-  const { prompt, query, section, rows, selected, checked, action } = shown;
-  return `<div class="palette${query ? " typed" : ""}"><p class="field">${glass}${query}<i class="caret"></i>${query ? "" : `<em>${prompt}</em>`}</p><ul>${section ? `<h6>${section}</h6>` : ""}${rows
+    return `<div class="popover when calendar"><p class="folders">${["Daily", "Journal"].map((name) => `<u${name === shown.folder ? ' class="on"' : ""}>${name}</u>`).join("")}</p>${names}<div class="months">${month(-1, shown.selected, true)}${month(0, shown.selected, true)}</div></div>`;
+  const { prompt, query, section, rows, selected, checked, action, hangs } = shown;
+  // Of a path only its last part is looked for in the names.
+  const sought = query.split("/").at(-1)!;
+  return `<div class="palette${query ? " typed" : ""}${hangs ? " hangs" : ""}"><p class="field">${glass}${query}<i class="caret"></i>${query ? "" : `<em>${prompt}</em>`}</p><ul>${section ? `<h6>${section}</h6>` : ""}${rows
     .map(
       (row, i) =>
-        `<li${i === selected ? ' class="on"' : ""}>${row.checked === undefined ? "" : box(row.checked)}<span>${mark(row.title, query)}</span><em>${i === checked ? "✓" : row.right}</em></li>`,
+        `<li${i === selected ? ' class="on"' : ""}>${row.checked === undefined ? "" : box(row.checked)}${row.folder ? folder : ""}<span>${row.within ? `<em>${row.within} › </em>` : ""}${mark(row.title, sought)}</span><em>${i === checked ? "✓" : row.right}</em></li>`,
     )
     .join("")}</ul><b>${cross}</b>${action ? `<footer><button class="action" tabindex="-1">${action}</button></footer>` : ""}</div>`;
 };
@@ -257,9 +265,6 @@ export const chat = (shown: Chat | null | undefined) => {
   return `<div class="chat">${page}<p class="ask">${field}<i class="caret"></i>${field ? "" : "<em>Ask Jay</em>"}${doing ? "<u></u>" : ""}</p></div>`;
 };
 
-export const terminal = (lines: Ui["terminal"] = []) =>
-  `<header><i></i><i></i><i></i></header>${lines.map(({ at, text }, i) => `<p>${at ? `<b>${at}</b> ` : ""}${text.replaceAll("<", "&lt;")}${i === lines.length - 1 && at ? '<i class="block"></i>' : ""}</p>`).join("")}${lines.length ? "" : '<p><b>$</b> <i class="block"></i></p>'}`;
-
 const key = (letter: string) => `<span>${letter}</span>`;
 const letters = (row: string) => [...row].map(key).join("");
 const card = (icon: string, name: string, day: string, count: string) =>
@@ -275,18 +280,23 @@ const apps = [
 /** Another app's page, the share sheet over it, and what Bytes makes of it. */
 export const web = `<div class="site"><h4>Five days in New York</h4><p>One subway card, two pairs of shoes, and no plan after four in the afternoon.</p><img loading="lazy" src="/photos/skyline.jpg" alt=""><p>Start downtown and walk north. The museums can wait, the light won't.</p></div><div class="browser"><span>slowroads.example</span><u class="share">${icon("0 0 18 22", 18, '<path d="M9 14V2M5 5.500 9 1.500l4 4M5 9H2.500v11h13V9H13"/>', 1.7)}</u></div><div class="sheet"><p>Five days in New York<em>slowroads.example</em></p><div><span class="bytes"><img src="/icon.svg" alt="">Bytes</span>${apps.join("")}</div></div><div class="compose"><header><u>Cancel</u><strong>Bytes</strong><u class="save">Save</u></header><p>Five days in New York</p><p>https://slowroads.example/new-york<i class="caret"></i></p></div>`;
 
+/** The bar over the keyboard: `on-text` has what a paragraph takes, a task what a task does. */
+const tools = [
+  ["style", "text", '<path d="M1 14 5.500 3 10 14M2.600 10.500h5.800M16.500 8v6M16.500 11a2.700 3 0 1 1-5.400 0a2.700 3 0 1 1 5.400 0"/>'],
+  ["bold", "text", '<path d="M5 3h5a3 3 0 0 1 0 6H5zM5 9h6a3.200 3.200 0 0 1 0 6.500H5z" stroke-width="2.400"/>'],
+  ["italic", "text", '<path d="M7.500 3H14M4 15h6.500M11 3 7 15"/>'],
+  ["task", "", '<rect x="2" y="2" width="14" height="14" rx="3"/><path d="m6 9.300 2.200 2.200L12.500 7"/>'],
+  ["notes", "task", '<path d="M2 3h14M2 7h9M2 11h14M2 15h9"/>'],
+  ["subtask", "task", '<path d="M8 3.500h8M8 9h8M8 14.500h8M2 3.500h2M2 9h2M2 14.500h2"/>'],
+  ["evening", "task", '<path d="M15 11A7 7 0 1 1 7 3a5.600 5.600 0 0 0 8 8z"/>'],
+  ["day", "task", '<rect x="2" y="3" width="14" height="13" rx="2.500"/><path d="M2 7h14M6 1.500v3M12 1.500v3"/>'],
+  ["more", "", '<path d="M6.500 6.500V4A2.500 2.500 0 1 0 4 6.500h10A2.500 2.500 0 1 0 11.500 4v10a2.500 2.500 0 1 0 2.500-2.500H4A2.500 2.500 0 1 0 6.500 14z"/>'],
+].map(([id, on, path]) => `<u id="${id}" class="${on}">${icon("0 0 18 18", 20, path)}</u>`).join("");
 /** The phone's bars and buttons; the keyboard waits under its edge. */
 export const phone = ({ folder, title }: { folder: string; title: string }) => ({
   clock: `<div class="status-bar"><span>9:41</span><s></s><svg viewBox="0 0 52 14" width="52" fill="currentColor"><path d="M9 3.200c2.300 0 4.400.9 6 2.400l1.200-1.300A10.500 10.500 0 0 0 9 1.400a10.500 10.500 0 0 0-7.200 2.900L3 5.600a8.700 8.700 0 0 1 6-2.400zM9 7c1.300 0 2.500.5 3.400 1.300l1.200-1.300A6.700 6.700 0 0 0 9 5.200 6.700 6.700 0 0 0 4.400 7l1.200 1.300A5 5 0 0 1 9 7zM9 9.200c-.8 0-1.500.3-2 .8l2 2.200 2-2.200c-.5-.5-1.200-.8-2-.8z"/><rect x="24.500" y="1" width="23" height="11.500" rx="3.600" fill="none" stroke="currentColor" opacity=".4"/><rect x="26" y="2.500" width="20" height="8.500" rx="2.300"/><path d="M49 5v3.600c.9-.3 1.400-1 1.400-1.800S49.900 5.300 49 5z" opacity=".5"/></svg></div>`,
   top: `<div class="nav"><b>${icon("0 0 12 20", 11, '<path d="M10 2 2 10l8 8"/>', 2.6)}</b><span>${title}<em>${folder}</em></span><b>${icon("0 0 20 4", 20, '<path d="M2 2h.01M10 2h.01M18 2h.01"/>', 4)}</b></div>`,
   buttons: `<b class="jay">${jay}</b><b class="add">${plus}</b>`,
-  keyboard: `<div class="keyboard"><div class="tools">${[
-    '<rect x="2" y="2" width="14" height="14" rx="3"/><path d="m6 9.300 2.200 2.200L12.500 7"/>',
-    '<path d="M2 3h14M2 7h9M2 11h14M2 15h9"/>',
-    '<path d="M8 3.500h8M8 9h8M8 14.500h8M2 3.500h2M2 9h2M2 14.500h2"/>',
-    '<path d="M15 11A7 7 0 1 1 7 3a5.600 5.600 0 0 0 8 8z"/>',
-    '<rect x="2" y="3" width="14" height="13" rx="2.500"/><path d="M2 7h14M6 1.500v3M12 1.500v3"/>',
-    '<path d="M6.500 6.500V4A2.500 2.500 0 1 0 4 6.500h10A2.500 2.500 0 1 0 11.500 4v10a2.500 2.500 0 1 0 2.500-2.500H4A2.500 2.500 0 1 0 6.500 14z"/>',
-  ].map((path) => icon("0 0 18 18", 20, path)).join("")}<u id="hide">${icon("0 0 22 18", 24, '<rect x="1" y="1" width="20" height="11" rx="2.500"/><path d="M5 5h.01M9 5h.01M13 5h.01M17 5h.01M7 8.500h8M9 15l2 2 2-2"/>')}</u></div><div class="guesses"><span>and</span><span>to</span><span>the</span></div><div class="row">${letters("qwertyuiop")}</div><div class="row">${letters("asdfghjkl")}</div><div class="row"><span class="wide shift">${icon("0 0 20 18", 20, '<path d="M10 1.500 2 9.500h4v6h8v-6h4z"/>')}</span>${letters("zxcvbnm")}<span class="wide delete">${icon("0 0 22 16", 22, '<path d="M7 1.500h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7L1 8zM10.500 5.500l5 5M15.500 5.500l-5 5"/>')}</span></div><div class="row"><span class="wide">123</span><span class="wide">${icon("0 0 22 22", 22, '<circle cx="11" cy="11" r="9.500"/><path d="M6.500 12.500a4.600 4.600 0 0 0 9 0zM8 7.500v1M14 7.500v1"/>')}</span><span class="space"></span><span class="wide" id="return">${icon("0 0 22 16", 22, '<path d="M20.500 2v6H2M7 3 2 8l5 5"/>', 1.8)}</span></div><div class="under">${icon("0 0 26 26", 27, '<circle cx="13" cy="13" r="11.500"/><path d="M1.500 13h23M13 1.500c-8 7-8 16 0 23M13 1.500c8 7 8 16 0 23M3.500 7h19M3.500 19h19"/>', 1.5)}${icon("0 0 18 28", 18, '<rect x="5.500" y="1.500" width="7" height="15" rx="3.500"/><path d="M1.500 12v1.500a7.500 7.500 0 0 0 15 0V12M9 21v5M5 26h8"/>', 1.6)}</div></div>`,
+  keyboard: `<div class="keyboard"><div class="tools">${tools}<u id="hide">${icon("0 0 22 18", 24, '<rect x="1" y="1" width="20" height="11" rx="2.500"/><path d="M5 5h.01M9 5h.01M13 5h.01M17 5h.01M7 8.500h8M9 15l2 2 2-2"/>')}</u></div><div class="guesses"><span>and</span><span>to</span><span>the</span></div><div class="row">${letters("qwertyuiop")}</div><div class="row">${letters("asdfghjkl")}</div><div class="row"><span class="wide shift">${icon("0 0 20 18", 20, '<path d="M10 1.500 2 9.500h4v6h8v-6h4z"/>')}</span>${letters("zxcvbnm")}<span class="wide delete">${icon("0 0 22 16", 22, '<path d="M7 1.500h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7L1 8zM10.500 5.500l5 5M15.500 5.500l-5 5"/>')}</span></div><div class="row"><span class="wide">123</span><span class="wide">${icon("0 0 22 22", 22, '<circle cx="11" cy="11" r="9.500"/><path d="M6.500 12.500a4.600 4.600 0 0 0 9 0zM8 7.500v1M14 7.500v1"/>')}</span><span class="space"></span><span class="wide" id="return">${icon("0 0 22 16", 22, '<path d="M20.500 2v6H2M7 3 2 8l5 5"/>', 1.8)}</span></div><div class="under">${icon("0 0 26 26", 27, '<circle cx="13" cy="13" r="11.500"/><path d="M1.500 13h23M13 1.500c-8 7-8 16 0 23M13 1.500c8 7 8 16 0 23M3.500 7h19M3.500 19h19"/>', 1.5)}${icon("0 0 18 28", 18, '<rect x="5.500" y="1.500" width="7" height="15" rx="3.500"/><path d="M1.500 12v1.500a7.500 7.500 0 0 0 15 0V12M9 21v5M5 26h8"/>', 1.6)}</div></div>`,
 });
 export const jayButton = `<b class="jay">${jay}</b>`;

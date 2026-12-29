@@ -472,6 +472,20 @@
   padding: 0 14px;
   border-radius: 14px;
 }
+/* Go to a note or folder, under the active tab. */
+.palette.hangs {
+  inset: 58px 16px auto;
+  width: auto;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.palette li svg {
+  flex: none;
+  color: var(--bytes-text-muted);
+}
+.palette li span em {
+  margin: 0;
+}
 /* The notes a link could name, at its brackets. */
 .palette.links {
   right: auto;
@@ -644,11 +658,25 @@
   top: 57px;
   right: 24px;
 }
-.calendar .folder {
+.calendar .folders {
+  display: flex;
+  gap: 2px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 2px;
+  border-radius: 14px;
+  background: color-mix(in srgb, transparent, var(--text) 4%);
   color: var(--bytes-text-muted);
   font-size: 12px;
-  line-height: 15px;
-  text-align: center;
+  line-height: 24px;
+}
+.folders u {
+  padding: 0 12px;
+  border-radius: 12px;
+}
+.folders .on {
+  background: color-mix(in srgb, transparent, var(--text) 9%);
+  color: var(--text);
 }
 .calendar .names {
   padding-top: 12px;
@@ -756,54 +784,6 @@ ul.said {
   height: 12px;
   border-radius: 3px;
   background: var(--bg);
-}
-
-/* A terminal in front of the window's corner. */
-.terminal {
-  position: absolute;
-  z-index: 2;
-  right: calc(var(--fit) * -0.02);
-  bottom: calc(var(--fit) * -0.03);
-  width: calc(min(var(--term, 460), var(--w) - 24) * 1px);
-  height: calc(var(--term-h, 240) * 1px);
-  transform-origin: 100% 100%;
-  scale: tan(atan2(var(--fit), var(--w) * 1px));
-  padding: 0 16px 14px;
-  overflow: clip;
-  border-radius: 14px;
-  background: #17181f;
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.14),
-    0 24px 60px -12px rgb(0 0 0 / 0.55);
-  color: #e6e6ea;
-  font: 13px/1.6 var(--mono);
-}
-.terminal header {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  height: 34px;
-}
-.terminal header i {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #4a4c57;
-}
-.terminal p {
-  margin: 0;
-  white-space: pre-wrap;
-}
-.terminal b {
-  color: #7fb8ee;
-  font-weight: 600;
-}
-.terminal .block {
-  display: inline-block;
-  width: 8px;
-  height: 16px;
-  vertical-align: -3px;
-  background: #e6e6ea;
 }
 
 /* The iPhone. */
@@ -1195,6 +1175,10 @@ ul.said {
 }
 .tools svg {
   display: block;
+}
+.on-text .tools .task,
+.phone:not(.on-text) .tools .text {
+  display: none;
 }
 .guesses {
   position: absolute;

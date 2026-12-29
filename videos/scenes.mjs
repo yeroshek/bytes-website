@@ -10,8 +10,7 @@
  *   link          [[ and a few letters typed, the notes listed at them, and the first chosen
  *   sync          when the other device shows it
  *   ui            what changes in the window: tabs, active, single, palette, popover, theme, keys, status
- *   ask           letters typed in the open palette, the rows left at each, and the note it previews
- *   shell, out    a command typed in the terminal, and a line it prints
+ *   ask           letters typed in the open palette, after its `folder`, the rows left at each, and the note it previews
  *   ask Jay       asks: typed in the chat's field; doing: what it is at; answer: what it says
  *   drag          a task dragged above another, over `takes` seconds
  *   point, tap    where the pointer clicks on the Mac, or a finger on the iPhone
@@ -63,6 +62,11 @@ const notes = [
   row("Lessons from the 1.0 launch", "Archive"),
   row("Half marathon", "Life"),
   row("Apps to watch", "Lists"),
+];
+/** What the folder of the note on screen holds. */
+const orbit = [
+  row("Customers", "", { folder: true, within: "Orbit" }),
+  ...["🚀 2.0 Launch", "🐝 Bugs", "Launch week, hour by hour", "Metrics", "Onboarding", "Pricing", "Roadmap"].map((name) => row(name, "", { within: "Orbit" })),
 ];
 const commands = [
   row("Add Notes", ""),
@@ -250,6 +254,42 @@ export const SCENES = {
     ],
   },
 
+  /** One note standing still, which the page shows beside the file it is. */
+  file: {
+    size: [600, 640],
+    length: 1e9,
+    still: 1,
+    raw: "launch",
+    notes: { launch: { ...launch, text: `# 🚀 2.0 Launch
+
+**Goal:** a thousand teams in the first month, and *nobody* woken up at night. The plan by the hour is in [[Launch week, hour by hour]].
+
+- [ ] Rewrite the sync engine
+    Two Macs, one note, edits a second apart.
+    - [ ] Merge by paragraph
+    - [ ] Show a conflict, never hide it
+    - [x] Write the failing test
+- [ ] New pricing page [[Pricing]]
+    Three plans, and a price for each.
+    - [ ] Ask Ana for the numbers
+    - [x] Cut the comparison table
+- [ ] Record the demo [[${day(3)}]]
+- [x] New onboarding
+- [x] Yearly plans
+- [x] Audit log
+- [x] Dark mode
+- [x] Faster search
+
+## Nice to have
+- [ ] Weekly digest by email
+- [ ] Custom domains
+- [x] Keyboard shortcuts
+- [x] Slack alerts
+` } },
+    ui: { tabs: ["launch"], active: "launch", single: true },
+    steps: [],
+  },
+
   /** Markdown drawn as it is typed, and a note linked by three letters of its name. */
   edit: {
     size: [600, 480],
@@ -396,34 +436,43 @@ What we say instead of no: *not yet, and here is why*.
     ],
   },
 
-  /** Every note and every command, a few letters away. */
-  keys: {
-    size: [660, 600],
-    length: 15.5,
-    still: 3.4,
-    notes: {
-      today: { ...today, text: TODAY },
-      yesterday: { ...yesterday, text: YESTERDAY },
-      launch: { ...launch, text: LAUNCH },
-    },
-    ui: { tabs: ["today"], active: "today", single: true },
+  /** Yesterday's open tasks brought over, and one of today's left for the evening. */
+  evening: {
+    size: [520, 600],
+    length: 15,
+    still: 7.6,
+    notes: { today: { ...today, text: `# ${day(0)}
+
+- [ ] Reply to Acme about the pilot
+- [ ] Review the pricing page [[Pricing]]
+- [ ] Read the interviews
+- [x] Run, 8 km
+- [x] Inbox to zero
+
+## 🌙 Evening
+- [ ] Call home
+` } },
+    ui: { tabs: ["today"], active: "today", single: true, status: { today: "→ 2" } },
     steps: [
-      { at: 1.2, ui: { palette: list("Search notes", notes, { section: "Recent" }), keys: "⌘O" } },
-      { at: 2.6, ask: "lau", rows: notes, preview: "launch" },
-      { at: 4.6, ui: { palette: null, keys: "↩" } },
-      { at: 6.4, ui: { palette: list("Command", commands), keys: "⌘P" } },
-      { at: 7.3, ask: "fold", rows: commands },
-      { at: 8.8, note: "launch", run: "note.foldAll", ui: { palette: null, keys: "↩" } },
-      { at: 10.8, ui: { palette: list("Search notes", notes, { section: "Recent" }), keys: "⌘O" } },
-      { at: 11.6, ask: "yes", rows: notes, preview: "yesterday" },
-      { at: 13.4, ui: { palette: null, keys: "↩" } },
+      { at: 1.4, point: ".pane.active .status", ui: { palette: list("Roll Over Tasks", [
+        row("Send the investor update", "", { checked: true }),
+        row("Book flights", "", { checked: true }),
+      ], { action: "Roll Over Tasks (2) ⌘↩" }) } },
+      { at: 3.6, point: ".palette .action", ui: { palette: null, status: {} } },
+      { at: 3.62, note: "today", text: (was) => was.replace("the interviews", "the interviews\n- [ ] Send the investor update\n- [ ] Book flights [[🏔️ Iceland]]") },
+      { at: 6, note: "today", pick: "Book flights" },
+      { at: 7.2, note: "today", move: true, ui: { keys: "⌘E" }, text: (was) => {
+        const [flights] = was.match(/- \[ \] Book.*\n/);
+        return was.replace(flights, "").replace("- [ ] Call home\n", `- [ ] Call home\n${flights}`);
+      } },
+      { at: 9.6, note: "today", drag: "Send the investor update", above: "Reply to Acme", takes: 1.6 },
     ],
   },
 
   /** A journal, the same day in other years with its photos, and a calendar of all of them. */
   days: {
     size: [620, 700],
-    length: 24,
+    length: 28,
     still: 11,
     notes: {
       today: { folder: "Journal", title: "Today", text: `# {weekday:0} at 07:40, at home
@@ -452,6 +501,7 @@ Things I want to remember:
 - The first message from a team in Japan
 - Rain on the skylight during the call
 ` },
+      work: { ...today, text: TODAY },
     },
     ui: { tabs: ["today"], active: "today", single: true, status: { today: "↺ {year:-365}" } },
     steps: [
@@ -460,11 +510,38 @@ Things I want to remember:
       { at: 8.4, ui: { quiet: false, status: { today: "↺ {year:-365}" } } },
       { at: 9.4, point: ".pane.active .status", ui: { preview: "past" } },
       { at: 12, scroll: ["past", 150] },
-      { at: 15.4, ui: { palette: { kind: "calendar", query: "", rows: [], selected: 0 }, preview: "today", keys: "⌘⇧C" } },
+      { at: 15.4, ui: { palette: { kind: "calendar", folder: "Journal", query: "", rows: [], selected: 0 }, preview: "today", keys: "⌘⇧C" } },
       { at: 17, ui: { select: -1, preview: "yesterday", keys: "←" } },
       { at: 18.4, ui: { select: 0, preview: "today", keys: "→" } },
       { at: 19.8, ui: { select: -1, preview: "yesterday", keys: "←" } },
-      { at: 21, ui: { palette: null, keys: "↩" } },
+      { at: 21.4, point: ".calendar .folders u", ui: { palette: { kind: "calendar", folder: "Daily", query: "", rows: [], selected: -1 } } },
+      { at: 22.8, ui: { select: 0, preview: "work", keys: "→" } },
+      { at: 25.4, ui: { palette: null, keys: "↩" } },
+    ],
+  },
+
+  /** Anywhere without a sidebar: a note by its letters, a command, a folder, and back. */
+  keys: {
+    size: [700, 640],
+    length: 20,
+    still: 12.4,
+    notes: {
+      today: { ...today, text: TODAY },
+      launch: { ...launch, text: LAUNCH },
+      bugs: { ...bugs, text: BUGS },
+    },
+    ui: { tabs: ["today"], active: "today", single: true },
+    steps: [
+      { at: 1.2, ui: { palette: list("Search notes", notes, { section: "Recent" }), keys: "⌘O" } },
+      { at: 2.6, ask: "lau", rows: notes, preview: "launch" },
+      { at: 4.6, ui: { palette: null, keys: "↩" } },
+      { at: 6, ui: { palette: list("Command", commands), keys: "⌘P" } },
+      { at: 7, ask: "fold", rows: commands },
+      { at: 8.4, note: "launch", run: "note.foldAll", ui: { palette: null, keys: "↩" } },
+      { at: 10.2, ui: { palette: list("Folder or note", orbit, { query: "Orbit/", hangs: true, selected: 1 }), keys: "⌘L" } },
+      { at: 12, ask: "bu", folder: "Orbit/", rows: orbit, preview: "bugs" },
+      { at: 14, ui: { palette: null, keys: "↩" } },
+      { at: 16.4, ui: { preview: "launch", keys: "⌘[" } },
     ],
   },
 
@@ -502,58 +579,6 @@ Things I want to remember:
     ],
   },
 
-  /** Another agent on the same folder: its words are marked, whoever it is. */
-  agents: {
-    size: [560, 640],
-    terminal: [460, 240],
-    length: 18,
-    still: 11.5,
-    notes: { onboarding: { folder: "Orbit", title: "Onboarding", text: `# Onboarding
-
-**Goal:** a page online in two minutes.
-
-## What fourteen people said
-
-## Next
-- [ ] Show one thing at a time
-- [ ] Invite the team first
-- [x] Drop the welcome tour
-- [x] Fill in a sample page
-` } },
-    ui: { tabs: ["onboarding"], active: "onboarding", single: true, terminal: [] },
-    steps: [
-      { at: 0.8, shell: "claude" },
-      { at: 2.2, shell: "Sum up Interviews/ in Onboarding.md", prompt: "›" },
-      { at: 5.4, out: "⏺ Read 14 files" },
-      { at: 7, out: "⏺ Update(Orbit/Onboarding.md)" },
-      { at: 7.4, note: "onboarding", agent: "\n- Nine never found the import\n- Setup took six minutes\n- Everybody liked the sample page", after: "What fourteen people said" },
-      { at: 8.4, out: "  Added 3 lines" },
-      { at: 11, note: "onboarding", caret: "took six minutes", type: ", down from twenty" },
-    ],
-  },
-
-  /** The app's commands on the same folder, with no window. */
-  cli: {
-    size: [560, 580],
-    terminal: [520, 184],
-    length: 13,
-    still: 5.4,
-    notes: { board: { folder: "Inbox", title: "Board", text: `# Board
-
-Thursday at ten. Half an hour, five slides, no demo.
-
-- [ ] Numbers for November [[Metrics]]
-- [ ] Ask for help with hiring
-` } },
-    ui: { tabs: ["board"], active: "board", single: true, terminal: [] },
-    steps: [
-      { at: 1, shell: "bytes notes.move --notes Inbox/Board.md --destination Meetings" },
-      { at: 4.6, ui: { moved: { board: { folder: "Meetings", title: "Board" } } } },
-      { at: 6.4, shell: 'echo "- [ ] Book lunch for six" >> Meetings/Board.md' },
-      { at: 9.2, note: "board", text: (was) => `${was}- [ ] Book lunch for six\n` },
-    ],
-  },
-
   /** An iPhone by its gestures: swipe a row, pull to search, swipe back. */
   phone: {
     length: 24,
@@ -576,6 +601,28 @@ Thursday at ten. Half an hour, five slides, no demo.
       { at: 16.4, note: "today", on: "phone", tick: "Reply to Acme" },
       { at: 18, note: "today", on: "phone", tick: "Send Marc the deck" },
       { at: 20, tap: ".edge", moves: [300, 0, 0.7], ui: { home: true, count: "5 of 6" } },
+    ],
+  },
+
+  /** The bar over the keyboard: bold for text, and on a task its notes, a day and the evening. */
+  format: {
+    length: 17,
+    still: 11.6,
+    notes: { call: { folder: "Meetings", title: "Acme call", text: `# Acme call
+
+Forty seats, if we can start in March. They want one invoice a year and a person to call.
+
+Send Ana the contract
+` } },
+    phone: "call",
+    ui: { tabs: [], active: "call", keyboard: true, text: true },
+    steps: [
+      { at: 1.4, note: "call", on: "phone", tap: "Forty seats", caret: "start in Mar" },
+      { at: 3, note: "call", on: "phone", tap: "#bold", run: "format.bold" },
+      { at: 5, note: "call", on: "phone", tap: "Send Ana", caret: "Ana the contract" },
+      { at: 6.6, note: "call", on: "phone", tap: "#task", run: "format.task", ui: { text: false } },
+      { at: 8.4, note: "call", on: "phone", tap: "#notes", run: "task.addNotes" },
+      { at: 9, note: "call", on: "phone", type: "Hers is the old one", slow: 1.4 },
     ],
   },
 

@@ -28,7 +28,7 @@ OpenRouter sends it on to the company that runs the model. It doesn't come to us
 
 ## Other AI agents
 
-If you let another app, such as Claude Code, work in your notes folder, that app's own privacy policy applies.
+If you let another app or AI agent work in your notes folder, that app's own privacy policy applies.
 
 ## Apple
 

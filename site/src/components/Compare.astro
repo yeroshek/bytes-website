@@ -1,0 +1,145 @@
+---
+/** One note twice: the file on the disk, and Bytes showing it, with a line between them to drag. */
+import Scene from "./Scene.astro";
+import { dated } from "../scenes/draw";
+import file from "../scenes/file.json";
+
+const { label } = Astro.props;
+---
+
+<div class="compare" style="--at:50">
+  <Scene name="file" label={label}>
+    <div class="plain">
+      <div class="bar"><i></i><i></i><i></i><span>🚀 2.0 Launch.md</span></div>
+      <pre>{dated(file.raw)}</pre>
+    </div>
+    <div class="line"><span><svg viewBox="0 0 22 12" width="22"><path d="M6 1 1 6l5 5M16 1l5 5-5 5" /></svg></span></div>
+  </Scene>
+  <input type="range" min="0" max="100" value="50" aria-label="How much of the note is shown as a plain file" />
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".compare").forEach((compare) => {
+    const range = compare.querySelector("input")!;
+    const area = compare.querySelector<HTMLElement>(".fit")!;
+    let held = false;
+    const set = (at: number) => {
+      range.value = String(at);
+      compare.style.setProperty("--at", String(Math.max(0, Math.min(100, at))));
+    };
+    const drag = ({ clientX }: PointerEvent) => {
+      held = true;
+      const { left, width } = area.getBoundingClientRect();
+      set(((clientX - left) / width) * 100);
+    };
+    compare.addEventListener("pointerdown", (event) => {
+      compare.setPointerCapture(event.pointerId);
+      // A finger may only be scrolling the page.
+      if (event.pointerType === "mouse") drag(event);
+    });
+    compare.addEventListener("pointermove", (event) => compare.hasPointerCapture(event.pointerId) && drag(event));
+    range.addEventListener("input", () => ((held = true), set(range.valueAsNumber)));
+
+    // Until somebody takes it, it goes from one side to the other, resting at each.
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    set(97);
+    let t = 0;
+    let last = 0;
+    let frame = 0;
+    const step = (now: number) => {
+      if (held) return;
+      t = (t + Math.min(0.1, (now - last) / 1000)) % 11;
+      last = now;
+      const ease = (since: number) => {
+        const p = Math.max(0, Math.min(1, since / 2.5));
+        return p * p * (3 - 2 * p);
+      };
+      set(97 - 94 * (ease(t - 2.5) - ease(t - 8.5)));
+      frame = requestAnimationFrame(step);
+    };
+    new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (!entry.isIntersecting || held) return;
+      last = performance.now();
+      frame = requestAnimationFrame(step);
+    }).observe(area);
+  });
+</script>
+
+<style>
+  .compare {
+    position: relative;
+    height: 100%;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .compare :global(.scene) {
+    height: 100%;
+  }
+  /* A window of its own, as big, over the left part of the other. */
+  .plain {
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    left: 0;
+    width: calc(var(--w) * 1px);
+    height: calc(var(--h) * 1px);
+    transform-origin: 0 0;
+    scale: tan(atan2(var(--fit), var(--w) * 1px));
+    overflow: clip;
+    clip-path: inset(0 calc(100% - var(--at) * 1%) 0 0);
+    border-radius: 16px;
+    background: light-dark(#fff, #1e1e1e);
+    box-shadow: inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.25), rgb(255 255 255 / 0.2));
+    color: light-dark(#1d1d1f, #e8e8ea);
+  }
+  .plain span {
+    margin: 0 auto;
+    padding-right: 74px;
+    font-weight: 600;
+  }
+  pre {
+    margin: 0;
+    padding: 10px 24px;
+    font: 13px/21px var(--mono);
+    white-space: pre-wrap;
+  }
+  .line {
+    position: absolute;
+    z-index: 6;
+    inset: -14px auto -14px calc(var(--at) * 1%);
+    width: 2px;
+    margin-left: -1px;
+    background: var(--primary);
+  }
+  .line span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -22px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .line svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* For the keyboard; the pointer has the whole of it. */
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .compare:has(:focus-visible) .line span {
+    outline: 2px solid currentColor;
+    outline-offset: -6px;
+  }
+</style>
