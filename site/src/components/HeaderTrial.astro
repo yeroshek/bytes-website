@@ -1,0 +1,283 @@
+---
+/** A trial: other headers over the same post, picked with a switch at the foot of a wide window. Goes once one is chosen. */
+const heads = { now: "Now", width: "1 One width", letter: "2 Letter", side: "3 Side by side", cover: "4 Cover" };
+---
+
+<div class="trial" role="group" aria-label="Header">
+  {Object.entries(heads).map(([id, name]) => <button data-id={id}>{name}</button>)}
+</div>
+
+<script>
+  const root = document.documentElement;
+  const buttons = [...document.querySelectorAll<HTMLElement>(".trial button")];
+  const hero = document.querySelector(".hero")!;
+  const scene = hero.querySelector(".scene")!;
+  const show = (id: string) => {
+    root.dataset.head = id;
+    // The letter has its video after the first words, as any other illustration.
+    if (id === "letter") document.querySelector("article > p:nth-of-type(2)")!.after(scene);
+    else hero.append(scene);
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+    dispatchEvent(new Event("resize"));
+  };
+  const picked = () => buttons.find((b) => `#${b.dataset.id}` === location.hash)?.dataset.id;
+  buttons.forEach((b) =>
+    b.addEventListener("click", () => {
+      history.replaceState(null, "", `#${b.dataset.id}`);
+      show(b.dataset.id!);
+      scrollTo({ top: 0, behavior: "instant" });
+    }),
+  );
+  addEventListener("hashchange", () => picked() && show(picked()!));
+  show(picked() ?? "now");
+</script>
+
+<style>
+  .trial {
+    position: fixed;
+    z-index: 10;
+    bottom: 16px;
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: var(--canvas);
+  }
+  button {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  button[aria-pressed="true"] {
+    background: var(--canvas);
+    color: var(--ink);
+  }
+  @media (max-width: 899px) {
+    .trial {
+      display: none;
+    }
+  }
+</style>
+
+<style is:global>
+  @media (min-width: 900px) {
+    /* 1. The header is as wide as the post's pictures, and nothing on the page is wider. */
+    [data-head="width"] #top .hero {
+      --row: calc(70svh - 92px);
+      width: min(1000px, 100% - 2 * var(--edge));
+      height: 70svh;
+      margin-inline: auto;
+      padding-top: 20px;
+      grid-template-rows: 48px minmax(0, 1fr);
+      row-gap: 24px;
+      .words {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        padding: 0;
+        background: none;
+        overflow: visible;
+      }
+      .words > p {
+        flex: 1;
+        font-size: 17px;
+      }
+      .meet {
+        font-size: 0;
+      }
+      .store {
+        position: relative;
+        overflow: clip;
+      }
+      .name {
+        display: inline;
+        margin: 0;
+        font-size: 46px;
+      }
+      .get p {
+        display: none;
+      }
+      .both {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* 2. No blocks: the name, a line and the buttons open the column, and the video comes after the first words. */
+    [data-head="letter"] #top {
+      .hero {
+        display: block;
+        width: min(640px, 100% - 2 * var(--edge));
+        height: auto;
+        margin-inline: auto;
+        padding-top: clamp(40px, 9svh, 96px);
+      }
+      .words {
+        display: grid;
+        grid-template-rows: none;
+        gap: 18px;
+        padding: 0;
+        background: none;
+        overflow: visible;
+      }
+      .name {
+        display: inline;
+        margin-left: 0.05em;
+        font-size: 1.75em;
+      }
+      article {
+        padding-top: clamp(36px, 7svh, 72px);
+      }
+      article > .both {
+        --row: clamp(400px, 66svh, 620px);
+        --air: 56px;
+        --mac: calc(var(--row) - var(--air));
+        max-width: 1000px;
+        height: var(--row);
+        margin-block: 2.4em;
+        grid-template-columns: 2fr 1fr;
+      }
+      article > .both .side {
+        background: var(--primary);
+      }
+      article > .both .side:has(.phone) {
+        background: var(--warning);
+      }
+      article > .both .fit {
+        --fit: min(100cqw - var(--air), var(--mac) * 1.2);
+        height: var(--mac);
+        margin: 0;
+      }
+      article > .both .side:has(.phone) > .fit {
+        --fit: min(78cqw, var(--mac) * var(--w) / var(--h));
+        height: calc(var(--fit) * var(--h) / var(--w));
+      }
+    }
+
+    /* 3. The header stands on the left and stays while the post goes by on the right. */
+    [data-head="side"] #top {
+      display: grid;
+      grid-template-columns: minmax(340px, 36%) minmax(0, 1fr);
+      .hero {
+        position: sticky;
+        top: var(--gap);
+        align-self: start;
+        grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+        row-gap: 0;
+        height: calc(100svh - 2 * var(--gap));
+        margin: var(--gap) 0 0 var(--gap);
+        padding: 0;
+        border-radius: var(--round);
+        background: var(--surface);
+        overflow: clip;
+      }
+      .words,
+      .both {
+        grid-column: 1;
+      }
+      .words {
+        grid-template-rows: none;
+        gap: 20px;
+        background: none;
+      }
+      .name {
+        display: inline;
+        margin-left: 0.05em;
+        font-size: 1.75em;
+      }
+      .both {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero .side {
+        background: none;
+        place-items: start center;
+      }
+      .hero .side:has(.phone) {
+        display: none;
+      }
+      .hero .fit {
+        --fit: calc(100cqw - 2 * var(--pad));
+        height: calc(100% - var(--pad));
+        margin: 0;
+      }
+      article {
+        padding: clamp(36px, 7svh, 72px) clamp(28px, 4vw, 72px) var(--between);
+      }
+      .hello img {
+        position: static;
+        margin: 6px 14px 0 0;
+      }
+      .end {
+        position: relative;
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* 4. A cover: one colour from edge to edge, all of it on the post's axis, and the post a sheet laid over its foot. */
+    [data-head="cover"] #top {
+      .hero {
+        --ink: var(--on-primary);
+        --canvas: var(--primary);
+        --muted: var(--on-primary);
+        grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+        row-gap: clamp(20px, 4svh, 40px);
+        justify-items: center;
+        height: calc(70svh + 28px);
+        margin: 0;
+        padding-top: clamp(24px, 5svh, 56px);
+        background: var(--primary);
+        color: var(--ink);
+        overflow: clip;
+      }
+      .words,
+      .both {
+        grid-column: 1;
+      }
+      .words {
+        grid-template-rows: none;
+        justify-items: center;
+        gap: clamp(12px, 2svh, 20px);
+        padding: 0;
+        background: none;
+        text-align: center;
+        overflow: visible;
+      }
+      .name {
+        display: inline;
+        color: inherit;
+        margin-left: 0.05em;
+        font-size: 1.75em;
+      }
+      .get p {
+        display: none;
+      }
+      .both {
+        width: min(820px, 100% - 2 * var(--edge));
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero .side {
+        background: none;
+        place-items: start center;
+        overflow: visible;
+      }
+      .hero .side:has(.phone) {
+        display: none;
+      }
+      .hero .fit {
+        --fit: 100cqw;
+        height: calc(var(--fit) * var(--h) / var(--w));
+      }
+      article {
+        position: relative;
+        margin-top: -28px;
+        border-radius: 28px 28px 0 0;
+        background: var(--canvas);
+      }
+    }
+  }
+</style>
