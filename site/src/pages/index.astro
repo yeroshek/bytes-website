@@ -47,8 +47,8 @@ const shows = {
       </header>
 
       <article>
-        <img class="me" src="/photos/rodion.png" alt="Rodion" width="48" height="48" />
-        <p>
+        <p class="hello">
+          <img src="/photos/rodion.png" alt="Rodion" width="48" height="48" />
           Hi! My name is Rodion. I made Bytes, a notes app for Mac and iPhone. In it you are the author, and AI is an editor you can call when you need one.
         </p>
         <p>
@@ -266,10 +266,13 @@ const shows = {
   article > :global(* + *) {
     margin-top: 1.1em;
   }
-  /* On the column's edge, as the text under it. */
-  article > .me {
-    display: block;
-    margin-left: max(0px, 50% - var(--column) / 2);
+  /* Left of the text: in the margin where there is one, level with the first line, or else the text goes round it. */
+  .hello {
+    position: relative;
+  }
+  .hello img {
+    float: left;
+    margin: 6px 12px 0 0;
     border-radius: 50%;
     background: var(--surface);
   }
@@ -377,6 +380,12 @@ const shows = {
     article {
       --room: clamp(420px, 100svh - 64px - 130px, 700px);
       --air: 72px;
+    }
+    .hello img {
+      position: absolute;
+      top: calc((1lh - 48px) / 2);
+      right: 100%;
+      margin: 0 18px 0 0;
     }
     .tall {
       height: calc(var(--room) + var(--air));
