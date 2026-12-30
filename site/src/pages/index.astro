@@ -2,7 +2,6 @@
 import "../styles/global.css";
 import Compare from "../components/Compare.astro";
 import Download from "../components/Download.astro";
-import Feature from "../components/Feature.astro";
 import Head from "../components/Head.astro";
 import Scene from "../components/Scene.astro";
 import Themes from "../components/Themes.astro";
@@ -25,49 +24,6 @@ const shows = {
   phone: "On an iPhone a note's row is swiped, search is pulled down, a task is typed, words are made bold with the bar over the keyboard, and two tasks are ticked.",
   jay: "Jay is asked to move the bugs in an inbox to another note, and does; asked to edit a post, it leaves two suggestions, of which one is accepted and one rejected.",
 };
-
-/** What Bytes is, each with its mark on a 20 pt square. */
-const core = [
-  ["Native app", "Fast, lean apps for macOS and iOS.", "M1.500 4h17v10h-17zM7 17h6"],
-  ["Plain Markdown files", "You own your notes, and you can use Bytes alongside any other markdown app.", "M4 2h8l4 4v12H4zM12 2v4h4M7 10h6M7 13.500h4"],
-  ["First-class tasks", "Task management works out of the box: checklists, notes, scheduling, rollover.", "M3 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM6.500 10.500l2.500 2.500 4.500-6"],
-  ["Keyboard-driven", "You can fully use the app without ever touching the trackpad.", "M5 7V5a2 2 0 1 0-2 2h14a2 2 0 1 0-2-2v10a2 2 0 1 0 2-2H3a2 2 0 1 0 2 2V7z"],
-  ["AI as an editor, not an author", "Your thoughts are sacred. AI text is rendered in a different color.", "M4 16l1-4 8-8 3 3-8 8zM11 6l3 3M12 17h5"],
-];
-/** What the iPhone has of its own, on either side of it. */
-const thumb = [
-  [
-    ["Pull to search", "Pull the list down and type.", "M8.500 3a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11zM12.500 12.500 17 17"],
-    ["Swipe a row", "To rename, move or delete a note.", "M2 5.500h16v9H2zM13 10H6M8.500 7.500 6 10l2.500 2.500"],
-    ["Swipe back", "From the left edge, to the note before.", "M3 3v14M17 10H7M10.500 6.500 7 10l3.500 3.500"],
-  ],
-  [
-    ["Formatting bar", "Bold, headings and lists, over the keyboard.", "M5.500 3.500h5a3 3 0 0 1 0 6h-5zM5.500 9.500h6a3.250 3.250 0 0 1 0 6.500h-6z"],
-    ["Buttons for tasks", "On a task the bar has notes, steps, dates and Evening.", "M3 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM6.500 10.500l2.500 2.500 4.500-6"],
-    ["The same folder", "Your Mac's notes, through iCloud Drive.", "M2 4.500h5.500l2 2.500H18v9.500H2z"],
-  ],
-];
-
-const questions = [
-  [
-    "Will it work with my Obsidian vault?",
-    "Yes. Choose the folder and your notes are there, wikilinks, frontmatter, images and all. You can keep using Obsidian on the same folder.",
-  ],
-  [
-    "Does Bytes change my files?",
-    "It writes what you type, as Markdown. When an AI agent wrote part of a note, Bytes adds one comment at the end of that file to remember which part. Its settings live in a .bytes folder next to your notes.",
-  ],
-  [
-    "Where do my notes live, and how do they sync?",
-    "In a folder you choose. Put it in iCloud Drive and the same notes are on your Mac and iPhone. There is no Bytes account and no Bytes server.",
-  ],
-  [
-    "Do I have to use the AI?",
-    "No. Jay, the assistant in Bytes, does nothing until you add your own OpenRouter key. When you ask it something, the notes it reads go to the model you use through that key.",
-  ],
-  ["What does it run on?", "macOS 26 and iOS 26."],
-];
-
 ---
 
 <!doctype html>
@@ -81,118 +37,131 @@ const questions = [
       <a href="#download" class="button filled join">Download</a>
     </nav>
     <main id="top">
-      <section class="hero grid">
+      <header class="hero grid">
         <div class="block words">
-          <h1>Meet <span class="name"><Wordmark /></span></h1>
+          <p class="meet">Meet <span class="name"><Wordmark /></span></p>
           <p>A fast, native app for your Markdown notes and tasks.</p>
           <Download />
         </div>
         <Scene name="main" label={shows.main} />
-      </section>
+      </header>
 
-      <ul class="grid core">
-        {core.map((each) => <li><Feature of={each} /></li>)}
-      </ul>
+      <article>
+        <h1>I don’t want AI to write my notes</h1>
+        <p class="by muted">Rodion Yeroshek, <time datetime="2026-12-30">December 30, 2026</time></p>
 
-      <section class="block grid files">
-        <div class="text">
-          <h2 class="script">plain <br />markdown</h2>
-          <h3>Every note is a plain file</h3>
-          <p>Drag the line to see the same file in Bytes. Finished tasks and steps are folded, not lost.</p>
-        </div>
-        <div class="stage"><Compare label={shows.file} /></div>
-      </section>
+        <p class="lead">
+          Writing is how I find out what I think. When a model writes for me, I get the text, but I skip the thinking, and the thinking was the reason I sat down.
+        </p>
+        <p>
+          So I made Bytes, a notes app for Mac and iPhone. In it you are the author, and AI is an editor you can call when you need one. This post is about why it works that way, and about the rest of the app.
+        </p>
+        <p>If you only have a minute:</p>
+        <ul>
+          <li><b>AI edits, you write.</b> It suggests changes, and its words have their own color.</li>
+          <li><b>Notes are plain Markdown files</b> in a folder you choose.</li>
+          <li><b>Tasks are built in.</b> Dates, checklists and roll-over work in any note.</li>
+          <li><b>The apps are native.</b> The Mac one is made for the keyboard, the iPhone one for your thumb.</li>
+        </ul>
 
-      <section class="grid part">
-        <div class="text">
-          <h2 class="script">clean <br />interface</h2>
-          <h3>One note or several</h3>
-          <p>Tabs can be shown one at a time or side by side. ⌘⇧↩ switches between the two.</p>
-          <h3>Hundreds of color themes</h3>
-          <p>Click one to try it on this page.</p>
-          <Themes />
-        </div>
-        <div class="stage"><Scene name="panes" label={shows.panes} /></div>
-      </section>
+        <h2>I like AI, and that’s why I’m careful with it</h2>
+        <p>
+          One of the first programs I wrote as a child was a chat in Pascal. You typed “hello”, and it said hello back. In 2022 ChatGPT came out, and I could finally talk to a computer for real. I was very happy about it, and I still am.
+        </p>
+        <p>
+          But a model gives you the median of what people have already written. Often that’s enough. It won’t have the idea you get halfway through your second paragraph, when you notice that the first one was wrong.
+        </p>
+        <p>
+          Asking for a draft is also always the easiest thing to do. You’re tired, the draft is fine, and next time you ask a little sooner. I don’t trust my willpower here, so I’d rather have an app that’s on my side.
+        </p>
+        <h3>What I want from AI in my notes</h3>
+        <ul>
+          <li>Fix typos and grammar.</li>
+          <li>Show me where I’m vague, or where a newcomer would get lost.</li>
+          <li>Cut a text by ten percent.</li>
+          <li>Move the bugs from my inbox to the note about bugs.</li>
+          <li>Ask me questions until I know what I mean.</li>
+        </ul>
+        <h3>What I don’t want</h3>
+        <ul>
+          <li>A first draft of something I haven’t thought about yet.</li>
+          <li>My sentences changed without my seeing it.</li>
+          <li>A folder of notes where, a year later, I can’t tell which thoughts were mine.</li>
+        </ul>
 
-      <section class="block night grid close">
-        <div class="text">
-          <p class="say">You were not born to deal with sidebars.</p>
-          <p>There is one, but every note, folder, day and command is also a few letters away.</p>
-        </div>
-        <Scene name="keys" label={shows.keys} />
-      </section>
+        <h2>An editor, not an author</h2>
+        <p>
+          The assistant in Bytes is called Jay. You press ⌘J and ask. Unless you tell it to just do it, Jay leaves suggestions: you see the old words and the new ones in the note, and accept or reject each change.
+        </p>
+        <figure><div class="night"><Scene name="jay" label={shows.jay} /></div><figcaption>Jay sorts an inbox, then suggests two edits to a post.</figcaption></figure>
+        <p>
+          Whatever Jay writes stays in <span class="agent">a color of its own, like this</span>. Change it, and the words you type are your own. I think this matters more than any single AI feature, because models will change every few weeks, and I want to keep these notes for decades.
+        </p>
+        <p>
+          Jay is off until you add your own OpenRouter key. If you never do, you have a notes app without AI, and nothing else in it is missing.
+        </p>
 
-      <section class="grid part">
-        <div class="text">
-          <h2 class="script">daily <br />notes</h2>
-          <h3>Every day has its own note</h3>
-          <p>You can keep several sets of them: one for work, say, and one for a journal.</p>
-          <h3>The same day a year ago</h3>
-          <p>Click the year under a note to open it.</p>
-        </div>
-        <div class="stage"><Scene name="days" label={shows.days} /></div>
-      </section>
+        <h2>Your notes are files</h2>
+        <p>
+          This is my second notes app. The first was Alternote, a Mac app for Evernote, about ten years ago. The notes in it lived on somebody else’s server. This time they are files on your disk.
+        </p>
+        <figure><div class="tall"><Compare label={shows.file} /></div><figcaption>The same note as a file and in Bytes. Drag the line.</figcaption></figure>
+        <ul>
+          <li>Have an Obsidian vault? Choose its folder, and your notes are there. You can keep using both.</li>
+          <li>Put the folder in iCloud Drive, and the same notes are on your Mac and iPhone.</li>
+          <li>There’s no Bytes account. If I stop working on Bytes one day, any text editor will still open your notes.</li>
+        </ul>
 
-      <section class="grid part">
-        <div class="text">
-          <h2 class="script">built-in <br />tasks</h2>
-          <h3>Ready from the start</h3>
-          <p>No plugins to install, no database to build. Dates, checklists, Evening and roll-over work in any note.</p>
-          <h3>Give a task a date</h3>
-          <p>Press ⌘R and type +3, mon or +2w. It then shows up in that day's note too.</p>
-          <h3>It's all in the files</h3>
-          <p>Scheduling copies the task into that day's note, and the two link to each other. Change or tick one, and Bytes does the same to the other.</p>
-        </div>
-        <div class="stage"><Scene name="schedule" label={shows.schedule} /></div>
-        <div class="half">
-          <div class="stage"><Scene name="tasks" label={shows.tasks} /></div>
-          <h3>Notes and a checklist inside a task</h3>
-          <p>They stay folded until you open them. Drag a task to move it with all it holds.</p>
-        </div>
-        <div class="half">
-          <div class="stage"><Scene name="evening" label={shows.evening} /></div>
-          <h3>Roll-over and Evening</h3>
-          <p>What you didn't finish yesterday rolls over to today. What can wait until after dinner goes to Evening, with ⌘E.</p>
-        </div>
-      </section>
+        <h2>Tasks that work on the first day</h2>
+        <p>
+          I don’t enjoy building a productivity system. It feels like work, and at the end of the day nothing is done. A task in Bytes is a line in a note with a checkbox, and everything I need for it is already there.
+        </p>
+        <figure><div class="yellow"><Scene name="schedule" label={shows.schedule} /></div><figcaption>Press ⌘R and type +3. The task shows up in that day’s note too.</figcaption></figure>
+        <ul>
+          <li><b>Dates.</b> A scheduled task is copied into that day’s note. Tick one, and the other is ticked too.</li>
+          <li><b>Notes and steps.</b> They live inside the task and stay folded until you open them.</li>
+          <li><b>Roll-over.</b> What you didn’t finish yesterday moves to today, when you say so.</li>
+          <li><b>Evening.</b> What can wait until after dinner goes there with ⌘E.</li>
+        </ul>
+        <figure><div class="blue"><Scene name="evening" label={shows.evening} /></div><figcaption>Yesterday’s tasks come over to today, and one of them waits for the evening.</figcaption></figure>
 
-      <section class="block yellow grid phones">
-        <h2 class="script">iphone <br />app</h2>
-        <Scene name="phone" label={shows.phone} />
-        {thumb.map((side) => <ul>{side.map((each) => <li><Feature of={each} /></li>)}</ul>)}
-      </section>
+        <h2>I hate organizing, but I like things organized</h2>
+        <p>
+          You were not born to deal with sidebars. Bytes has one, but every note, folder, day and command is also a few letters away.
+        </p>
+        <figure><div class="night"><Scene name="keys" label={shows.keys} /></div><figcaption>Three letters are enough to open a note.</figcaption></figure>
+        <p>
+          When I don’t know where a thought belongs, it goes into today’s note. Every day has its own, and under it is a link to the same day a year ago. I like that one more than I expected.
+        </p>
+        <figure><div><Scene name="days" label={shows.days} /></div><figcaption>A journal entry, and the same day last year.</figcaption></figure>
+        <p>You can look at one note at a time or put several side by side. There are also hundreds of color themes. Click one, and this page will change too:</p>
+        <Themes />
+        <figure><div class="yellow"><Scene name="panes" label={shows.panes} /></div><figcaption>⌘⇧↩ switches between one note and all of them.</figcaption></figure>
 
-      <section class="block night grid jay">
-        <div class="text">
-          <h2 class="script">
-            jay
-            <!-- Jay's mark in the app, a little bolder beside the letters. -->
-            <svg viewBox="1386 1037 114 107" aria-hidden="true"><path d="M1448.300 1066.900c0 3.500 1 6.700 2.900 9.700l39.500 59.200h-49.800c-22.400 0-40.800-26.300-36.500-50 .8-4.700.6-8.600-.9-11.700l-8.200-12.500h11.300c2.500-9.500 10.900-15.900 20.500-15.900 11.700 0 21.200 9.500 21.200 21.200zM1450 1083.500c-10.500-2.600-18 3.500-18 12.200 0 16 26 20.500 49 31" /><path d="M1426 1066.400h.01" /></svg>
-          </h2>
-          <h3>An AI for small jobs on your text</h3>
-          <p>Press ⌘J and ask it to shorten, sort or check. The words it writes have their own color.</p>
-          <h3>It suggests, you decide</h3>
-          <p>You accept or reject each change to your words.</p>
-          <h3>Off until you want it</h3>
-          <p>It runs on your own OpenRouter key.</p>
-        </div>
-        <div class="stage"><Scene name="jay" label={shows.jay} /></div>
-      </section>
+        <h2>The iPhone app is not a small Mac app</h2>
+        <p>On a phone I write down one line and leave. So the iPhone app has its own ways to do things:</p>
+        <ul>
+          <li>Pull the list down to search.</li>
+          <li>Swipe a note to rename, move or delete it.</li>
+          <li>Swipe from the left edge to go back.</li>
+          <li>With the caret on a task, the bar over the keyboard has dates, steps and Evening.</li>
+        </ul>
+        <figure><div class="blue"><Scene name="phone" label={shows.phone} /></div></figure>
 
-      <section class="grid questions">
-        <h2>Questions</h2>
-        <div>
-          {
-            questions.map(([question, answer]) => (
-              <details>
-                <summary>{question}</summary>
-                <p>{answer}</p>
-              </details>
-            ))
-          }
-        </div>
-      </section>
+        <h2>Who it’s not for</h2>
+        <ul>
+          <li>Bytes needs macOS 26 or iOS 26. There’s no Windows, Android or web version.</li>
+          <li>It’s for one person. There are no shared notes.</li>
+          <li>If you want an app that writes for you, there are many of those, and they are good at it.</li>
+        </ul>
+        <p>
+          We taught sand to think. Now it takes some effort not to forget how to do it ourselves. For me that effort looks like an empty note and a caret, and I wanted a good place for it.
+        </p>
+        <p>
+          If you try Bytes, tell me what’s wrong with it: <a href="mailto:hello@bytesnotes.com">hello@bytesnotes.com</a>. I wrote more about working with AI <a href="https://www.yeroshek.com/en/posts/on-using-ai-for-product-development">on my own site</a>.
+        </p>
+        <p>Rodion</p>
+      </article>
 
       <section id="download" class="block night grid end">
         <h2>Download Bytes</h2>
@@ -245,7 +214,7 @@ const questions = [
     padding: 8px 18px;
   }
 
-  /* Three blocks: the words, the Mac, the iPhone. */
+  /* Who came for the app has it here: a low band, the windows looking in from below. The post starts under it. */
   .hero {
     row-gap: var(--gap);
     padding-top: var(--gap);
@@ -259,205 +228,118 @@ const questions = [
   .words {
     display: grid;
     align-content: space-between;
-    gap: 20px;
+    gap: 14px;
     padding: var(--pad);
     background: var(--surface);
   }
-  h1 {
+  .meet {
     font-size: clamp(30px, 2.7vw, 42px);
     font-weight: 500;
     line-height: 1.1;
     letter-spacing: -0.03em;
   }
-  h1 .name {
+  .meet .name {
     color: var(--primary);
     margin-left: 0.05em;
     font-size: 1.75em;
     line-height: 0.7;
     letter-spacing: 0;
   }
-  .words > p {
+  .words > p:not(.meet) {
     color: inherit;
-    font-size: clamp(18px, 1.6vw, 25px);
+    font-size: clamp(17px, 1.5vw, 22px);
     font-weight: 500;
     line-height: 1.3;
     letter-spacing: -0.012em;
   }
 
-  /* A part of the page: what it is about, small, and beside it the app. */
-  .part {
-    padding-top: var(--between);
+  /* The post: one column of about 65 letters, the app's windows wider than it. */
+  article {
+    --column: 640px;
+    padding: clamp(36px, 7svh, 88px) var(--edge) var(--between);
+    font-size: 19px;
+    line-height: 1.6;
+    letter-spacing: -0.003em;
   }
-  .part,
-  .jay {
-    row-gap: var(--gap);
+  article > :global(*) {
+    max-width: var(--column);
+    margin: 0 auto;
   }
-  .part + .block {
-    margin-top: var(--gap);
+  article > :global(* + *) {
+    margin-top: 1.1em;
   }
-  .text {
-    padding: var(--pad);
+  h1 {
+    font-size: clamp(36px, 4.6vw, 56px);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.032em;
+    text-wrap: balance;
   }
-  .script {
-    margin-bottom: 0.4em;
+  article .by {
+    margin-top: 14px;
+    font-size: 16px;
+  }
+  article .lead {
+    font-size: 23px;
+    line-height: 1.45;
+    letter-spacing: -0.012em;
+  }
+  article > h2 {
+    margin-top: 2.2em;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  article > h3 {
+    margin-top: 1.6em;
+    font-size: 19px;
+  }
+  article > :is(h2, h3) + * {
+    margin-top: 0.65em;
+  }
+  article ul {
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  article li + li {
+    margin-top: 0.4em;
+  }
+  article li::marker {
     color: var(--primary);
-    font-size: clamp(min(52px, 13.2vw), 5vw, 84px);
-    line-height: 1;
-    letter-spacing: 0;
   }
-  .phones .script {
-    color: inherit;
+  article b {
+    font-weight: 600;
   }
-  p + h3 {
-    margin-top: 20px;
+  .agent {
+    color: light-dark(color-mix(in srgb, var(--agent), var(--canvas) 30%), var(--agent));
   }
-  .text :global(.themes) {
-    margin-top: 16px;
+  article > figure {
+    max-width: 1000px;
+    margin-block: 2.4em;
   }
-  .stage :global(.scene) {
-    height: 100%;
+  article > figure + h2 {
+    margin-top: 1.8em;
   }
-  .half h3 {
-    margin: 18px var(--pad) 0;
+  figure > div {
+    border-radius: var(--round);
+    overflow: clip;
   }
-  .half > p {
-    margin: 0 var(--pad) 28px;
-    max-width: 34em;
-  }
-  .files {
+  figure > div:not([class]),
+  .tall {
     background: var(--surface);
   }
-  .files .stage {
-    background: none;
+  .blue {
+    background: var(--primary);
   }
-
-  .core {
-    row-gap: 28px;
-    padding: clamp(40px, 4.5vw, 72px) var(--pad);
-  }
-
-  /* The window from up close, lying down and going off into the dark. */
-  .close {
-    min-height: 620px;
-  }
-  .close .text {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .say {
-    font-size: clamp(22px, 2.1vw, 32px);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.018em;
-  }
-  .close :global(.scene) {
-    position: relative;
-    min-height: 420px;
-    perspective: 1500px;
-  }
-  /* The dark it goes off into is laid over it: a mask, or glass, on a leaning window is drawn anew at every frame. */
-  .close :global(.scene)::after {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    inset: 0 0 0 -60%;
-    background: linear-gradient(var(--canvas), transparent 38%);
-  }
-  .close :global(:is(.mac, .bar)) {
-    box-shadow: none;
-    backdrop-filter: none;
-  }
-  .close :global(.side) {
-    place-items: start;
-  }
-  /* The player moves a palette into the part of a window that is seen, measured on one that stands straight. */
-  .close :global(.palette:not(.hangs)) {
-    right: 16px;
-  }
-  .close :global(.keys) {
-    z-index: 2;
-    justify-self: center;
-  }
-  .close :global(.fit) {
-    --fit: clamp(520px, 72vw, 1240px);
-    flex: none;
-    margin: 0 0 0 9%;
-    transform: rotateX(46deg) rotateZ(-17deg);
-    transform-origin: 20% 40%;
-    translate: none !important;
-  }
-
-  .jay svg {
-    width: 0.6em;
-    margin-left: 0.28em;
-    vertical-align: -0.12em;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 10;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .part + .phones {
-    margin-top: var(--between);
-  }
-  .phones {
-    row-gap: 28px;
-    padding-block: var(--pad);
-  }
-  .phones > :is(h2, ul) {
-    padding-inline: var(--pad);
-  }
-  .phones ul {
-    display: grid;
-    gap: 28px;
-  }
-
-  .questions {
-    padding-block: var(--between);
-  }
-  .questions > * {
-    padding-inline: var(--pad);
-  }
-  details {
-    border-top: 1px solid var(--rule);
-  }
-  details:last-child {
-    border-bottom: 1px solid var(--rule);
-  }
-  summary {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 18px 0;
-    font-size: 17px;
-    cursor: pointer;
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
-  /* A chevron: two edges of a square. */
-  summary::after {
-    content: "";
-    flex: none;
-    width: 9px;
-    height: 9px;
-    margin: 7px 6px 0;
-    border: solid currentColor;
-    border-width: 0 1.5px 1.5px 0;
-    rotate: 45deg;
-  }
-  [open] > summary::after {
-    margin-top: 12px;
-    rotate: 225deg;
-  }
-  details p {
-    max-width: 40em;
-    padding: 0 0 26px;
+  figcaption {
+    max-width: var(--column);
+    margin: 12px auto 0;
     color: var(--muted);
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: center;
   }
 
   .end {
@@ -479,116 +361,65 @@ const questions = [
   }
 
   @media (max-width: 899px) {
-    .script br {
+    article {
+      font-size: 18px;
+    }
+    article .lead {
+      font-size: 21px;
+    }
+    article > h2 {
+      font-size: 26px;
+    }
+    article > figure {
+      margin-inline: calc(var(--gap) - var(--edge));
+    }
+    .hero :global(.both) {
       display: none;
-    }
-    /* The app comes into the first screen. */
-    .hero {
-      --air: 40px;
-    }
-    .hero :global(.side:not(:has(.phone)) > .fit) {
-      --fit: calc(100cqw - var(--air));
-    }
-    .hero :global(.side:has(.phone) > .fit) {
-      margin-block: 36px;
     }
   }
   @media (min-width: 900px) {
-    /* A row and the bar over it fill the window, whatever its height; a scene has the room that leaves. */
-    main {
-      --row: clamp(520px, 100svh - 64px, 960px);
-      --air: clamp(48px, 9svh, 100px);
-      --room: calc(var(--row) - var(--air));
+    article {
+      --room: clamp(420px, 100svh - 64px - 130px, 700px);
+      --air: 72px;
     }
-    /* Everything stands on the same twelve columns: words on three, the app on nine, six or three. */
+    .tall {
+      height: calc(var(--room) + var(--air));
+    }
     .grid > * {
       grid-column: span 3;
     }
-    .grid > .stage:not(.half),
-    .close > :global(.scene),
-    .questions > div,
     .end > :global(.get) {
       grid-column: span 9;
-    }
-    .grid > .half {
-      grid-column: span 6;
     }
     footer > :last-child {
       grid-column: 10 / 13;
       text-align: right;
     }
-    /* Five don't go into twelve: they share the row equally. */
-    .core {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      column-gap: var(--pad);
-    }
-    .core > li {
-      grid-column: auto;
-    }
-    .stage {
-      height: var(--row);
-    }
-    .half > .stage {
-      --row: clamp(420px, 100svh - 180px, 860px);
-      --room: calc(var(--row) - var(--air));
-    }
-    .close {
-      height: var(--row);
-      min-height: 0;
-    }
-    /* The phone stands in the middle, its name over the features on its left. */
-    .phones {
-      --room: calc(var(--row) - var(--pad) * 2);
-      --air: 0px;
-      grid-template-rows: auto 1fr;
-    }
-    .phones > :global(.scene) {
-      grid-area: 1 / 4 / 3 / 10;
-    }
-    .phones ul {
-      grid-area: 2 / 1 / 3 / 4;
-      align-content: end;
-    }
-    .phones ul:last-child {
-      grid-column: 10 / 13;
-    }
-
-    /* The first screen is all the browser shows. The Mac's block is its window and the same room on all four
-       sides: the window is as tall as that leaves it, within reason. */
     .hero {
-      --air: clamp(40px, 4.4vw, 72px);
-      --row: clamp(520px, 100svh - var(--gap) * 2, min(100vw, 1680px) * 0.72);
-      --mac: calc(var(--row) - var(--air));
-      height: var(--row);
+      grid-template-rows: minmax(0, 1fr);
+      height: clamp(258px, 40svh, 380px);
     }
-    /* The name stands over the rest. */
-    .words {
-      grid-template-rows: 1fr auto auto;
+    .hero > .words {
+      grid-column: span 6;
     }
     .words :global(.get a) {
-      height: 46px;
-      padding: 0 14px 0 12px;
-      font-size: clamp(14px, 1.45vw, 17px);
+      height: 44px;
+      padding: 0 16px 0 13px;
+      font-size: 16px;
     }
-    h1 .name {
-      display: block;
-      margin: 0.12em 0 0;
-      font-size: min(2.9em, 9vw);
-      line-height: 0.95;
+    .hero > :global(.both) {
+      grid-column: span 6;
+      grid-template: minmax(0, 1fr) / 2fr 1fr;
     }
-    .hero :global(.both) {
-      grid-column: span 9;
-      grid-template-columns: calc((100% + var(--gap)) * 2 / 3 - var(--gap)) minmax(0, 1fr);
+    .hero :global(.side) {
+      place-items: start center;
     }
     .hero :global(.fit) {
-      --fit: min(100cqw - var(--air), var(--mac) * 1.2);
-      height: var(--mac);
-      margin: 0;
+      --fit: calc(100cqw - 56px);
+      margin: 28px 0 0;
     }
-    /* The phone at two thirds of the Mac's scale. */
     .hero :global(.side:has(.phone) > .fit) {
-      --fit: min(78cqw, var(--mac) * var(--w) / var(--h));
-      height: calc(var(--fit) * var(--h) / var(--w));
+      --fit: calc(100cqw - 44px);
     }
   }
 </style>
