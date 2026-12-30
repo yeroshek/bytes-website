@@ -41,3 +41,7 @@ It has no cookies, no analytics and no forms. Railway, the company that hosts it
 ## If this changes
 
 We'll change this page and the date at the top.
+
+## Questions
+
+Write to [hello@bytesnotes.com](mailto:hello@bytesnotes.com).

@@ -2,7 +2,7 @@
 layout: ../layouts/Text.astro
 title: Terms of use
 description: The few rules for using Bytes, in plain English.
-updated: December 29, 2026
+updated: December 30, 2026
 ---
 
 By using Bytes or this website, you agree to what's on this page.
@@ -36,3 +36,7 @@ If you get Bytes from the App Store, [Apple's standard license](https://www.appl
 Bytes will change, and these terms may too. When they do, we'll change this page and the date at the top. You can stop using Bytes at any time, and your notes stay where they are.
 
 What we do with your data is on the [privacy page](/privacy).
+
+## Questions
+
+Write to [hello@bytesnotes.com](mailto:hello@bytesnotes.com).

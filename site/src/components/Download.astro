@@ -1,32 +1,22 @@
 ---
-/** Where to get Bytes: the Mac app straight from us, the iPhone app from the App Store. */
+/** Where to get Bytes: the Mac app straight from us, the iPhone app from the App Store. Without an address a button does nothing. */
 const mac = import.meta.env.PUBLIC_MAC_URL;
 const ios = import.meta.env.PUBLIC_APP_STORE_URL;
 ---
 
 <div class="get">
   <div>
-    <a class="button filled direct" href={mac ?? "#download"} data-soon={mac ? undefined : "The Mac download isn't ready yet."}>
+    <a class="button filled direct" href={mac}>
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5h11a1 1 0 0 1 1 1v8h-13v-8a1 1 0 0 1 1-1zM1.5 16h17" /></svg>
       Download for Mac
     </a>
-    <a class="button outlined store" href={ios ?? "#download"} data-soon={ios ? undefined : "Bytes isn't on the App Store yet."}>
+    <a class="button outlined store" href={ios}>
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 2h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2zM9 4.5h2" /></svg>
       <span>App Store<span class="sr"> for iPhone</span></span>
     </a>
   </div>
-  <p class="muted" role="status">For macOS 26 and iOS 26.</p>
+  <p class="muted">For macOS 26 and iOS 26.</p>
 </div>
-
-<script>
-  // Until there is something to link to, say so.
-  document.querySelectorAll<HTMLAnchorElement>("[data-soon]").forEach((link) =>
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      link.closest(".get")!.querySelector("[role=status]")!.textContent = link.dataset.soon!;
-    }),
-  );
-</script>
 
 <style>
   /* As wide as the two side by side, so there they keep their widths; where they don't fit, each fills its row. */

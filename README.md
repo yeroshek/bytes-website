@@ -7,7 +7,7 @@ The website for [Bytes](https://github.com/yeroshek/bytes), and the feature vide
 `site/` is the page, in Astro: `cd site && npm install && npm run dev`; `npm run build` writes
 `site/dist/`. Its colours are the Bytes theme's own, in `src/styles/global.css`; `src/themes.json` holds the
 few app themes the page offers. The download buttons link to
-`PUBLIC_MAC_URL` and `PUBLIC_APP_STORE_URL`, set when building; without one its button says it isn't ready.
+`PUBLIC_MAC_URL` and `PUBLIC_APP_STORE_URL`, set when building; without one its button does nothing.
 
 It lives at https://bytesnotes.com, a static Website on Railway with `site` as its root directory: a push to
 `main` puts it live.
