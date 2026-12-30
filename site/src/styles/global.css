@@ -71,10 +71,6 @@ body,
 * {
   box-sizing: border-box;
 }
-/* With the viewport tag, a double tap does not zoom. */
-* {
-  touch-action: manipulation;
-}
 html {
   background: var(--canvas);
   scroll-padding-top: 64px;
