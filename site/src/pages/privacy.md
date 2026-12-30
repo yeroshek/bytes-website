@@ -5,7 +5,7 @@ description: What Bytes does with your notes and your data, in plain English.
 updated: December 30, 2026
 ---
 
-Your notes are yours, and we never see them. Bytes has no account and no server of ours, and neither the app nor this website tracks you.
+Your notes are yours, and we never see them. Bytes has no account and no server of ours. The app doesn't track you, and this website has only basic analytics.
 
 ## Your notes
 
@@ -36,7 +36,9 @@ If you get Bytes from the App Store, Apple handles the download. If you chose in
 
 ## This website
 
-It has no cookies, no analytics and no forms. Railway, the company that hosts it, may keep a log of visits for a while, with IP addresses, to keep it running safely. How it handles data is in [its privacy policy](https://railway.com/legal/privacy).
+It has no cookies and no forms. We use [OpenPanel](https://openpanel.dev/privacy) for basic analytics: page views, where visitors come from, and their device and rough location.
+
+Railway, the company that hosts it, may keep a log of visits for a while, with IP addresses, to keep it running safely. How it handles data is in [its privacy policy](https://railway.com/legal/privacy).
 
 ## If this changes
 
