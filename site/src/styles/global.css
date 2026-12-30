@@ -208,3 +208,8 @@ button {
     scroll-behavior: auto;
   }
 }
+/* Said to screen readers and search engines, not shown. */
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+}

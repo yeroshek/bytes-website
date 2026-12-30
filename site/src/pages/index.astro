@@ -77,13 +77,13 @@ const questions = [
   </head>
   <body>
     <nav aria-label="Bytes" inert>
-      <a href="#top" class="brand"><img src="/icon.svg" alt="" width="28" height="28" />Bytes</a>
+      <a href="#top" class="brand"><Wordmark /></a>
       <a href="#download" class="button filled join">Download</a>
     </nav>
     <main id="top">
       <section class="hero grid">
         <div class="block words">
-          <h1>Meet <span class="name"><Wordmark dot /></span></h1>
+          <h1>Meet <span class="name"><Wordmark /></span></h1>
           <p>A fast, native app for your Markdown notes and tasks.</p>
           <Download />
         </div>
@@ -237,11 +237,8 @@ const questions = [
     white-space: nowrap;
   }
   .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 18px;
-    font-weight: 500;
+    color: var(--primary);
+    font-size: 40px;
   }
   nav .join {
     padding: 8px 18px;
