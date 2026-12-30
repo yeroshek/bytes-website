@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@fontsource/damion": "^6.0.0",
+    "@openpanel/web": "^1.5.0",
     "astro": "^7.5.3"
   }
 }
