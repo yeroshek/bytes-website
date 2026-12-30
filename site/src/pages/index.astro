@@ -372,8 +372,14 @@ const shows = {
     article > figure {
       margin-inline: calc(var(--gap) - var(--edge));
     }
-    .hero :global(.both) {
-      display: none;
+    .hero {
+      --air: 40px;
+    }
+    .hero :global(.side:not(:has(.phone)) > .fit) {
+      --fit: calc(100cqw - var(--air));
+    }
+    .hero :global(.side:has(.phone) > .fit) {
+      margin-block: 36px;
     }
   }
   @media (min-width: 900px) {
