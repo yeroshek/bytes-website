@@ -873,8 +873,10 @@ p + .asked {
 .home {
   position: absolute;
   inset: 0;
-  padding: 76px 16px 0;
-  background: color-mix(in srgb, var(--bg), var(--text) 5%);
+  padding: 77px 16px 0;
+  background: var(--bg);
+  font-size: 15px;
+  line-height: 20px;
   translate: calc((1 - var(--home, 0)) * -30%);
 }
 .pulled {
@@ -888,35 +890,47 @@ p + .asked {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   height: 36px;
   border-radius: 18px;
   background: color-mix(in srgb, color-mix(in srgb, transparent, var(--text) 6%), var(--primary) calc(var(--pulled, 0) * 100%));
   color: color-mix(in srgb, var(--bytes-text-muted), var(--on-primary) calc(var(--pulled, 0) * 100%));
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 500;
+}
+.search svg {
+  width: 14px;
+  height: auto;
 }
 .today-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-top: 20px;
+  margin-top: 42px;
 }
 .card,
 .home .rows {
-  border-radius: 24px;
-  background: var(--panel);
+  border-radius: 26px;
+  background: var(--bytes-code-bg);
 }
 .card {
   padding: 12px;
+  border-radius: 26px 12px 12px 26px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 18px;
+}
+.card + .card {
+  border-radius: 12px 26px 26px 12px;
 }
 .card > div {
   display: flex;
   justify-content: space-between;
   margin-bottom: 10px;
-  font-size: 20px;
+}
+.count {
+  font-size: 18px;
+  font-weight: inherit;
+  line-height: 23px;
 }
 .card .round {
   display: grid;
@@ -927,15 +941,16 @@ p + .asked {
   background: var(--primary);
   color: var(--on-primary);
 }
-.card em {
-  display: block;
-  font-size: 13px;
-  font-weight: 400;
+.round svg {
+  width: 19px;
+  height: auto;
+}
+.card + .card .round {
+  background: var(--bytes-text-muted);
 }
 .home h5 {
-  padding: 22px 16px 8px;
-  color: var(--bytes-text-muted);
-  font-size: 15px;
+  padding: 27px 20px 8.5px;
+  font-size: inherit;
   font-weight: 600;
 }
 .home .rows {
@@ -945,10 +960,17 @@ p + .asked {
   position: relative;
   display: flex;
   justify-content: space-between;
-  padding: 11px 16px;
+  padding: 15px 20px;
 }
-.home .rows > div + div {
-  border-top: 1px solid var(--bytes-border);
+.home .rows em {
+  color: inherit;
+}
+.home .rows > :not([hidden]) ~ div::before {
+  content: "";
+  position: absolute;
+  inset: 0 20px auto;
+  height: 1px;
+  background: color-mix(in srgb, transparent, var(--text) 12%);
 }
 .home .pin span {
   translate: calc(var(--swiped, 0) * -200px);
@@ -1035,22 +1057,26 @@ p + .asked {
 
 .phone > b {
   position: absolute;
-  right: 95px;
+  right: 79px;
   bottom: 34px;
-  width: 52px;
-  height: 52px;
+  width: 51px;
+  height: 51px;
 }
 .phone > b svg {
   width: 24px;
   height: auto;
 }
+/* The agent's is on a note only, and leaves with it. */
+.phone > .jay {
+  translate: calc(var(--home, 0) * 402px);
+}
 .phone > .add {
-  right: 25px;
+  right: 20px;
   background: var(--primary);
   color: var(--on-primary);
 }
 .phone > .add svg {
-  width: 18px;
+  width: 16px;
 }
 .keyboard {
   position: absolute;
