@@ -47,14 +47,16 @@ const shows = {
       </header>
 
       <article>
-        <h1>I don’t want AI to write my notes</h1>
-        <p class="by muted">Rodion Yeroshek, <time datetime="2026-12-30">December 30, 2026</time></p>
+        <div class="hello">
+          <img src="/photos/rodion.png" alt="Rodion" width="240" height="240" />
+          <h1>Hi! My name is Rodion</h1>
+        </div>
 
         <p class="lead">
-          Writing is how I find out what I think. When a model writes for me, I get the text, but I skip the thinking, and the thinking was the reason I sat down.
+          I made Bytes, a notes app for Mac and iPhone. In it you are the author, and AI is an editor you can call when you need one.
         </p>
         <p>
-          So I made Bytes, a notes app for Mac and iPhone. In it you are the author, and AI is an editor you can call when you need one. This post is about why it works that way, and about the rest of the app.
+          Writing is how I find out what I think. When a model writes for me, I get the text, but I skip the thinking, and the thinking was the reason I sat down. This post is about why Bytes works that way, and about the rest of the app.
         </p>
         <p>If you only have a minute:</p>
         <ul>
@@ -214,7 +216,7 @@ const shows = {
     padding: 8px 18px;
   }
 
-  /* Who came for the app has it here: a low band, the windows looking in from below. The post starts under it. */
+  /* Who came for the app has it here: the first seven tenths of the window. The post starts under it. */
   .hero {
     row-gap: var(--gap);
     padding-top: var(--gap);
@@ -269,15 +271,23 @@ const shows = {
     margin-top: 1.1em;
   }
   h1 {
-    font-size: clamp(36px, 4.6vw, 56px);
+    font-size: clamp(30px, 4.4vw, 52px);
     font-weight: 700;
     line-height: 1.06;
     letter-spacing: -0.032em;
     text-wrap: balance;
   }
-  article .by {
-    margin-top: 14px;
-    font-size: 16px;
+  .hello {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .hello img {
+    flex: none;
+    width: clamp(64px, 7vw, 84px);
+    height: auto;
+    border-radius: 50%;
+    background: var(--surface);
   }
   article .lead {
     font-size: 23px;
@@ -395,31 +405,40 @@ const shows = {
       grid-column: 10 / 13;
       text-align: right;
     }
+    /* The Mac's block is its window and the same room on all four sides: the window is as tall as that leaves it. */
     .hero {
-      grid-template-rows: minmax(0, 1fr);
-      height: clamp(258px, 40svh, 380px);
+      --air: clamp(40px, 4.4vw, 72px);
+      --row: max(420px, 70svh);
+      --mac: calc(var(--row) - var(--air));
+      height: var(--row);
     }
-    .hero > .words {
-      grid-column: span 6;
+    .words {
+      grid-template-rows: 1fr auto auto;
     }
     .words :global(.get a) {
-      height: 44px;
-      padding: 0 16px 0 13px;
-      font-size: 16px;
+      height: 46px;
+      padding: 0 14px 0 12px;
+      font-size: clamp(14px, 1.45vw, 17px);
     }
-    .hero > :global(.both) {
-      grid-column: span 6;
-      grid-template: minmax(0, 1fr) / 2fr 1fr;
+    .meet .name {
+      display: block;
+      margin: 0.12em 0 0;
+      font-size: min(2.9em, 9vw);
+      line-height: 0.95;
     }
-    .hero :global(.side) {
-      place-items: start center;
+    .hero :global(.both) {
+      grid-column: span 9;
+      grid-template-columns: calc((100% + var(--gap)) * 2 / 3 - var(--gap)) minmax(0, 1fr);
     }
     .hero :global(.fit) {
-      --fit: calc(100cqw - 56px);
-      margin: 28px 0 0;
+      --fit: min(100cqw - var(--air), var(--mac) * 1.2);
+      height: var(--mac);
+      margin: 0;
     }
+    /* The phone at two thirds of the Mac's scale. */
     .hero :global(.side:has(.phone) > .fit) {
-      --fit: calc(100cqw - 44px);
+      --fit: min(78cqw, var(--mac) * var(--w) / var(--h));
+      height: calc(var(--fit) * var(--h) / var(--w));
     }
   }
 </style>
