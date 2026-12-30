@@ -3,7 +3,6 @@ import "../styles/global.css";
 import Compare from "../components/Compare.astro";
 import Download from "../components/Download.astro";
 import Head from "../components/Head.astro";
-import HeaderTrial from "../components/HeaderTrial.astro";
 import Scene from "../components/Scene.astro";
 import Themes from "../components/Themes.astro";
 import Wordmark from "../components/Wordmark.astro";
@@ -38,13 +37,10 @@ const shows = {
       <a href="#download" class="button filled join">Download</a>
     </nav>
     <main id="top">
-      <header class="hero grid">
-        <div class="block words">
-          <h1 class="meet">Meet <span class="name"><Wordmark /></span></h1>
-          <p>A fast, native app for your Markdown notes and tasks.</p>
-          <Download />
-        </div>
-        <Scene name="main" label={shows.main} />
+      <header class="hero">
+        <h1>Meet <span class="name"><Wordmark /></span></h1>
+        <p>A fast, native app for your Markdown notes and tasks.</p>
+        <Download />
       </header>
 
       <article>
@@ -55,6 +51,7 @@ const shows = {
         <p>
           Writing is how I find out what I think. When a model writes for me, I get the text, but I skip the thinking, and the thinking was the reason I sat down. This post is about why Bytes works that way, and about the rest of the app.
         </p>
+        <figure class="pair"><Scene name="main" label={shows.main} /></figure>
         <p>If you only have a minute:</p>
         <ul>
           <li><b>AI edits, you write.</b> It suggests changes, and its words have their own color.</li>
@@ -171,7 +168,6 @@ const shows = {
       <span>Bytes © {new Date().getFullYear()}</span>
       <span><a href="/privacy">Privacy</a>, <a href="/terms">Terms</a></span>
     </footer>
-    <HeaderTrial />
   </body>
 </html>
 
@@ -214,49 +210,42 @@ const shows = {
     padding: 8px 18px;
   }
 
-  /* Who came for the app has it here: the first seven tenths of the window. The post starts under it. */
+  /* Who came for the app has it here, on the post's own column. */
   .hero {
-    row-gap: var(--gap);
-    padding-top: var(--gap);
-  }
-  .hero :global(.side) {
-    background: var(--primary);
-  }
-  .hero :global(.side:has(.phone)) {
-    background: var(--warning);
-  }
-  .words {
     display: grid;
-    align-content: space-between;
-    gap: 14px;
-    padding: var(--pad);
-    background: var(--surface);
+    gap: 18px;
+    box-sizing: content-box;
+    max-width: var(--column);
+    margin: 0 auto;
+    padding: clamp(36px, 9svh, 96px) var(--edge) 0;
   }
-  .meet {
+  h1 {
     font-size: clamp(30px, 2.7vw, 42px);
     font-weight: 500;
     line-height: 1.1;
     letter-spacing: -0.03em;
   }
-  .meet .name {
+  .name {
     color: var(--primary);
     margin-left: 0.05em;
     font-size: 1.75em;
     line-height: 0.7;
     letter-spacing: 0;
   }
-  .words > p {
+  .hero > p {
     color: inherit;
-    font-size: clamp(17px, 1.5vw, 22px);
+    font-size: clamp(18px, 1.5vw, 22px);
     font-weight: 500;
     line-height: 1.3;
     letter-spacing: -0.012em;
   }
 
   /* The post: one column of about 65 letters, the app's windows wider than it. */
-  article {
+  main {
     --column: 640px;
-    padding: clamp(36px, 7svh, 88px) var(--edge) var(--between);
+  }
+  article {
+    padding: clamp(36px, 7svh, 72px) var(--edge) var(--between);
     font-size: 19px;
     line-height: 1.65;
     letter-spacing: -0.003em;
@@ -337,6 +326,13 @@ const shows = {
   .blue {
     background: var(--primary);
   }
+  /* The Mac and the iPhone, each in its block; on a phone the iPhone alone. */
+  .pair :global(.side) {
+    background: var(--primary);
+  }
+  .pair :global(.side:has(.phone)) {
+    background: var(--warning);
+  }
   figcaption {
     max-width: var(--column);
     margin: 12px auto 0;
@@ -374,7 +370,7 @@ const shows = {
     article > figure {
       margin-inline: calc(var(--gap) - var(--edge));
     }
-    .hero :global(.both) {
+    .pair :global(.side:not(:has(.phone))) {
       display: none;
     }
   }
@@ -402,38 +398,29 @@ const shows = {
       grid-column: 10 / 13;
       text-align: right;
     }
-    /* The Mac's block is its window and the same room on all four sides: the window is as tall as that leaves it. */
-    .hero {
-      --air: clamp(40px, 4.4vw, 72px);
-      --row: max(420px, 70svh);
-      --mac: calc(var(--row) - var(--air));
-      height: var(--row);
-    }
-    .words {
-      grid-template-rows: 1fr auto auto;
-    }
-    .words :global(.get a) {
+    .hero :global(.get a) {
       height: 46px;
       padding: 0 14px 0 12px;
       font-size: clamp(14px, 1.45vw, 17px);
     }
-    .meet .name {
-      display: block;
-      margin: 0.12em 0 0;
-      font-size: min(2.9em, 9vw);
-      line-height: 0.95;
+    /* The Mac's block is its window and the same room on all four sides: the window is as tall as that leaves it. */
+    .pair {
+      --row: clamp(400px, 66svh, 620px);
+      --air: 56px;
+      --mac: calc(var(--row) - var(--air));
+      height: var(--row);
     }
-    .hero :global(.both) {
-      grid-column: span 9;
-      grid-template-columns: calc((100% + var(--gap)) * 2 / 3 - var(--gap)) minmax(0, 1fr);
+    .pair :global(.both) {
+      height: 100%;
+      grid-template-columns: 2fr 1fr;
     }
-    .hero :global(.fit) {
+    .pair :global(.fit) {
       --fit: min(100cqw - var(--air), var(--mac) * 1.2);
       height: var(--mac);
       margin: 0;
     }
     /* The phone at two thirds of the Mac's scale. */
-    .hero :global(.side:has(.phone) > .fit) {
+    .pair :global(.side:has(.phone) > .fit) {
       --fit: min(78cqw, var(--mac) * var(--w) / var(--h));
       height: calc(var(--fit) * var(--h) / var(--w));
     }
