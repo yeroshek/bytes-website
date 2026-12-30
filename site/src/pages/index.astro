@@ -52,7 +52,7 @@ const shows = {
           <h1>Hi! My name is Rodion</h1>
         </div>
 
-        <p class="lead">
+        <p>
           I made Bytes, a notes app for Mac and iPhone. In it you are the author, and AI is an editor you can call when you need one.
         </p>
         <p>
@@ -260,7 +260,7 @@ const shows = {
     --column: 640px;
     padding: clamp(36px, 7svh, 88px) var(--edge) var(--between);
     font-size: 19px;
-    line-height: 1.6;
+    line-height: 1.65;
     letter-spacing: -0.003em;
   }
   article > :global(*) {
@@ -289,11 +289,6 @@ const shows = {
     border-radius: 50%;
     background: var(--surface);
   }
-  article .lead {
-    font-size: 23px;
-    line-height: 1.45;
-    letter-spacing: -0.012em;
-  }
   article > h2 {
     margin-top: 2.2em;
     font-size: 30px;
@@ -309,15 +304,25 @@ const shows = {
   article > :is(h2, h3) + * {
     margin-top: 0.65em;
   }
-  article ul {
-    padding-left: 1.2em;
-    list-style: disc;
+  /* Bullets and links as the app's notes have them. */
+  article li {
+    padding-left: 1em;
+    text-indent: -1em;
   }
-  article li + li {
-    margin-top: 0.4em;
+  article li::before {
+    content: "•";
+    display: inline-block;
+    width: 1em;
+    color: var(--muted);
+    text-indent: 0;
   }
-  article li::marker {
-    color: var(--primary);
+  article a {
+    text-decoration: underline 1.5px color-mix(in srgb, currentcolor 25%, transparent);
+    text-underline-offset: 0.25em;
+  }
+  article a:hover {
+    color: inherit;
+    text-decoration-color: currentcolor;
   }
   article b {
     font-weight: 600;
@@ -373,9 +378,6 @@ const shows = {
   @media (max-width: 899px) {
     article {
       font-size: 18px;
-    }
-    article .lead {
-      font-size: 21px;
     }
     article > h2 {
       font-size: 26px;
