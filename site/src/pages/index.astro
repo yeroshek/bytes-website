@@ -39,7 +39,7 @@ const shows = {
     <main id="top">
       <header class="hero grid">
         <div class="block words">
-          <p class="meet">Meet <span class="name"><Wordmark /></span></p>
+          <h1 class="meet">Meet <span class="name"><Wordmark /></span></h1>
           <p>A fast, native app for your Markdown notes and tasks.</p>
           <Download />
         </div>
@@ -47,13 +47,9 @@ const shows = {
       </header>
 
       <article>
-        <div class="hello">
-          <img src="/photos/rodion.png" alt="Rodion" width="240" height="240" />
-          <h1>Hi! My name is Rodion</h1>
-        </div>
-
+        <img class="me" src="/photos/rodion.png" alt="Rodion" width="48" height="48" />
         <p>
-          I made Bytes, a notes app for Mac and iPhone. In it you are the author, and AI is an editor you can call when you need one.
+          Hi! My name is Rodion. I made Bytes, a notes app for Mac and iPhone. In it you are the author, and AI is an editor you can call when you need one.
         </p>
         <p>
           Writing is how I find out what I think. When a model writes for me, I get the text, but I skip the thinking, and the thinking was the reason I sat down. This post is about why Bytes works that way, and about the rest of the app.
@@ -247,7 +243,7 @@ const shows = {
     line-height: 0.7;
     letter-spacing: 0;
   }
-  .words > p:not(.meet) {
+  .words > p {
     color: inherit;
     font-size: clamp(17px, 1.5vw, 22px);
     font-weight: 500;
@@ -270,22 +266,10 @@ const shows = {
   article > :global(* + *) {
     margin-top: 1.1em;
   }
-  h1 {
-    font-size: clamp(30px, 4.4vw, 52px);
-    font-weight: 700;
-    line-height: 1.06;
-    letter-spacing: -0.032em;
-    text-wrap: balance;
-  }
-  .hello {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-  }
-  .hello img {
-    flex: none;
-    width: clamp(64px, 7vw, 84px);
-    height: auto;
+  /* On the column's edge, as the text under it. */
+  article > .me {
+    display: block;
+    margin-left: max(0px, 50% - var(--column) / 2);
     border-radius: 50%;
     background: var(--surface);
   }
