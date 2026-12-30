@@ -9,6 +9,9 @@ The website for [Bytes](https://github.com/yeroshek/bytes), and the feature vide
 few app themes the page offers. The download buttons link to
 `PUBLIC_MAC_URL` and `PUBLIC_APP_STORE_URL`, set when building; without one its button says it isn't ready.
 
+It lives at https://bytesnotes.com, a static Website on Railway with `site` as its root directory: a push to
+`main` puts it live.
+
 ## The app on the page
 
 The Mac and iPhone on the page are HTML, not recordings, so they are sharp at any size and take the page's
@@ -18,5 +21,5 @@ editor's code comes with them. In the same folder `draw.ts` draws the window, it
 `player.ts` plays them, and `<Scene name="…" />` puts one on the page.
 
 `node videos/film.mjs <scene> out.mp4` films a scene of the built page, `out.png --at 3` takes a still, and with `--card` the picture a
-shared link shows (`site/public/card.jpg`; build with `SITE_URL` set, so the link to it is whole). All of
+shared link shows (`site/public/card.jpg`). All of
 it runs on Linux; there text is set in the machine's font, not SF Pro.

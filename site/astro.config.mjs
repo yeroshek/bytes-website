@@ -1,4 +1,4 @@
 import { defineConfig } from "astro/config";
 
-/** Where the page will live, SITE_URL when building: a shared link's picture needs its whole address. */
-export default defineConfig({ site: process.env.SITE_URL });
+/** Where the site lives: search engines and a shared link's picture need whole addresses. */
+export default defineConfig({ site: "https://bytesnotes.com" });

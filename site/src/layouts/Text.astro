@@ -14,7 +14,7 @@ const { title, description, updated } = Astro.props.frontmatter;
     <main>
       <a href="/" class="brand"><img src="/icon.svg" alt="" width="28" height="28" />Bytes</a>
       <h1>{title}</h1>
-      <p class="muted">Last changed {updated}</p>
+      {updated && <p class="muted">Last changed {updated}</p>}
       <slot />
       <footer class="muted"><a href="/">Home</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
     </main>

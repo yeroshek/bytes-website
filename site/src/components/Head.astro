@@ -1,7 +1,7 @@
 ---
 /** What every page tells the browser, search engines and whoever shows its link. */
 const { title, description } = Astro.props;
-const at = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
+const at = (path: string) => new URL(path, Astro.site).href;
 const address = at(Astro.url.pathname);
 ---
 
@@ -9,7 +9,7 @@ const address = at(Astro.url.pathname);
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{title}</title>
 <meta name="description" content={description} />
-{Astro.site && <link rel="canonical" href={address} />}
+<link rel="canonical" href={address} />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Bytes" />
 <meta property="og:url" content={address} />
