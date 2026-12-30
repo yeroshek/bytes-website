@@ -76,6 +76,7 @@ html {
   scroll-padding-top: 64px;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  touch-action: manipulation; /* a double tap does not zoom; pinching still does */
 }
 body {
   max-width: 1680px;
