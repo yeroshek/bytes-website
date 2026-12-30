@@ -178,6 +178,12 @@ button {
   border-radius: var(--round);
   overflow: clip;
 }
+:is(.block, .hero) + .block {
+  margin-top: var(--gap);
+}
+.hero > .block {
+  margin: 0;
+}
 .stage {
   min-width: 0;
   border-radius: var(--round);
