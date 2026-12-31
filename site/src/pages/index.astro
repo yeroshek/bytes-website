@@ -49,18 +49,27 @@ const shows = {
       <article>
         <p class="hello">
           <img src="/photos/rodion.png" alt="Rodion" width="48" height="48" />
-          Hi! My name is Rodion. I made Bytes, a notes app for Mac and iPhone. In it you are the author, and AI is an editor you can call when you need one.
+          Hello! My name is Rodion, I created Bytes.
         </p>
         <p>
-          Writing is how I find out what I think. When a model writes for me, I get the text, but I skip the thinking, and the thinking was the reason I sat down. This post is about why Bytes works that way, and about the rest of the app.
+          Having used almost all the note-taking & task management software available for the last 20 years, I could not settle on one to fit all my jobs to be done. Lastly, I used Apple Notes for quick notes, Nota in an iCloud folder for journaling + 1writer to access it on iOS, Heptabase for thinking through projects and Things for tasks.
         </p>
-        <p>If you only have a minute:</p>
+        <p>
+          Obsidian felt too geeky and difficult to set up; Notion too slow & not reliable offline. I was always in search for a better solution. 10 years ago I even co-created another note-taking app Alternote, which was an alternative client for Evernote, and tens of thousands of people used it.
+        </p>
+        <p>
+          But Evernote as a backend was not the best solution, once I started journaling, I grasped the advantage of having your notes in files, so that as app change (and they did a lot), your notes stay with you.
+        </p>
+        <p>If only there was software that would be:</p>
         <ul>
-          <li><b>AI edits, you write.</b> It suggests changes, and its words have their own color.</li>
-          <li><b>Notes are plain Markdown files</b> in a folder you choose.</li>
-          <li><b>Tasks are built in.</b> Dates, checklists and roll-over work in any note.</li>
-          <li><b>The apps are native.</b> The Mac one is made for the keyboard, the iPhone one for your thumb.</li>
+          <li>work with local .md files</li>
+          <li>native on macOS and iOS</li>
+          <li>clean interface</li>
+          <li>fast</li>
+          <li>handle <em>both</em> notes and tasks well</li>
+          <li>keyboard-driven</li>
         </ul>
+        <p>But wait, we are living in the age of AI, and I could just prompt software into existence, right?</p>
 
         <h2>I like AI, and that’s why I’m careful with it</h2>
         <p>
@@ -101,7 +110,7 @@ const shows = {
 
         <h2>Your notes are files</h2>
         <p>
-          This is my second notes app. The first was Alternote, a Mac app for Evernote, about ten years ago. The notes in it lived on somebody else’s server. This time they are files on your disk.
+          Bytes works with a folder of .md files on your disk. You choose the folder.
         </p>
         <figure><div class="tall"><Compare label={shows.file} /></div><figcaption>The same note as a file and in Bytes. Drag the line.</figcaption></figure>
         <ul>
@@ -268,6 +277,7 @@ const shows = {
   }
   /* Left of the text: in the margin where there is one, level with the first line, or else the text goes round it. */
   .hello {
+    display: flow-root;
     position: relative;
   }
   .hello img {
