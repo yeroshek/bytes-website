@@ -1,0 +1,75 @@
+---
+/** The waitlist, until there is something to download. It sends the address to a form at Loops, which keeps the list. */
+const list = import.meta.env.PUBLIC_WAITLIST_URL;
+---
+
+<form class="get" action={list} method="post">
+  <div>
+    <label>
+      <span class="sr">Email address</span>
+      <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+    </label>
+    <button class="button filled">Join the waitlist</button>
+  </div>
+  <p class="muted" role="status">For macOS 26 and iOS 26.</p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>("form.get").forEach((form) => {
+    const status = form.querySelector("[role=status]")!;
+    const button = form.querySelector("button")!;
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      const body = new URLSearchParams({ email: form.email.value, source: "bytesnotes.com" });
+      const list = form.getAttribute("action");
+      const sent = list && (await fetch(list, { method: "POST", body }).catch(() => null));
+      button.disabled = false;
+      if (!sent || !sent.ok) {
+        status.textContent = "That didn’t work, so your address isn’t saved. Please try again in a minute.";
+        return;
+      }
+      form.reset();
+      status.textContent = "Thank you! We’ll write to you when Bytes is ready.";
+    });
+  });
+</script>
+
+<style>
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 460px;
+  }
+  label {
+    flex: 1 1 200px;
+  }
+  input,
+  button {
+    height: 52px;
+    border: 1px solid var(--ink);
+    border-radius: 6px;
+  }
+  input {
+    width: 100%;
+    padding: 0 16px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  button {
+    flex: 1 0 auto;
+    padding: 0 22px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  p {
+    padding-top: 14px;
+    font-size: 16px;
+  }
+</style>

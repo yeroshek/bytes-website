@@ -1,11 +1,12 @@
 ---
 import "../styles/global.css";
 import Compare from "../components/Compare.astro";
-import Download from "../components/Download.astro";
+// import Download from "../components/Download.astro";
 import Feature from "../components/Feature.astro";
 import Head from "../components/Head.astro";
 import Scene from "../components/Scene.astro";
 import Themes from "../components/Themes.astro";
+import Waitlist from "../components/Waitlist.astro";
 import Wordmark from "../components/Wordmark.astro";
 
 const title = "Bytes: Markdown notes and tasks for Mac and iPhone";
@@ -78,14 +79,16 @@ const questions = [
   <body>
     <nav aria-label="Bytes" inert>
       <a href="#top" class="brand"><Wordmark /></a>
-      <a href="#download" class="button filled join">Download</a>
+      {/* Back once there is something to download: <a href="#download" class="button filled join">Download</a> */}
+      <a href="#waitlist" class="button filled join">Join the waitlist</a>
     </nav>
     <main id="top">
       <section class="hero grid">
         <div class="block words">
           <h1>Meet <span class="name"><Wordmark /></span></h1>
           <p>A fast, native app for your Markdown notes and tasks.</p>
-          <Download />
+          {/* <Download /> */}
+          <Waitlist />
         </div>
         <Scene name="main" label={shows.main} />
       </section>
@@ -194,9 +197,13 @@ const questions = [
         </div>
       </section>
 
-      <section id="download" class="block night grid end">
+      {/* <section id="download" class="block night grid end">
         <h2>Download Bytes</h2>
         <Download />
+      </section> */}
+      <section id="waitlist" class="block night grid end">
+        <h2>Get Bytes when it’s ready</h2>
+        <Waitlist />
       </section>
     </main>
     <footer class="grid">
@@ -565,7 +572,7 @@ const questions = [
     .words {
       grid-template-rows: 1fr auto auto;
     }
-    .words :global(.get a) {
+    .words :global(.get :is(a, input, button)) {
       height: 46px;
       padding: 0 14px 0 12px;
       font-size: clamp(14px, 1.45vw, 17px);
